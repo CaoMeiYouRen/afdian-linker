@@ -76,8 +76,8 @@ importers:
         specifier: ^4.1.1
         version: 4.1.1
       auth0:
-        specifier: ^7.6.0
-        version: 7.6.0
+        specifier: ^7.9.0
+        version: 7.9.0
       await-to-js:
         specifier: ^3.0.0
         version: 3.0.0
@@ -3238,8 +3238,8 @@ packages:
     resolution: {integrity: sha512-o9ca0P+hHSUbiwOSFW+DS2GmCA5c6T6E1UJZhWcgKmjAI2Aid16wLzY4/y+XNFb7Im1rM+wQc5YkkNZuTy5FOw==}
     engines: {node: '>=18'}
 
-  auth0@7.6.0:
-    resolution: {integrity: sha512-EBkk9LgFF1d5KlpL6Zy4J13g6DJcXJgw4FOOFwMeK/EFpFOiq1ALlbVKJSg/xHbTikaxDG+htzJzwCXbrkae4Q==}
+  auth0@7.9.0:
+    resolution: {integrity: sha512-B9I3VlF4fnpUJGEauvTIn0GHiETDP/IRiGbAe86bs/2VSXLtySZH6+GS6CrdOQ2qkF1+lEdG2SmOWGVHhr0Q3A==}
     engines: {node: ^20.19.0 || ^22.12.0 || ^24.0.0 || ^26.0.0}
 
   autoprefixer@10.6.2:
@@ -11701,7 +11701,7 @@ snapshots:
       undici-types: 6.28.0
       uuid: 11.1.1
 
-  auth0@7.6.0:
+  auth0@7.9.0:
     dependencies:
       auth0-legacy: auth0@4.37.1
       jose: 4.15.9

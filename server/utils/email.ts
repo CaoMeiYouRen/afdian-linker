@@ -2,6 +2,7 @@ import crypto from 'crypto'
 import nodemailer from 'nodemailer'
 import dayjs from 'dayjs'
 import { escapeHtml } from './html'
+import { createEmailVerifyToken } from './email-token'
 import { VerificationCode } from '@/server/entities/verification-code'
 
 interface UserEmailInfo {
@@ -10,13 +11,13 @@ interface UserEmailInfo {
     email: string
 }
 
-export async function sendVerifyEmail(user: UserEmailInfo) {
+export async function sendVerifyEmail(user: UserEmailInfo, targetEmail = user.email) {
     const config = useRuntimeConfig()
-    const { username, email, id } = user
+    const { username, id } = user
     const dataSource = await getDataSource()
     const codeRepo = dataSource.getRepository(VerificationCode)
-    // 生成一次性token
-    const token = crypto.randomBytes(32).toString('hex')
+    // 生成一次性 token，并绑定本次验证的目标邮箱
+    const token = createEmailVerifyToken(config.jwtSecret, id, targetEmail)
     const expires = dayjs().add(1, 'hour') // 1小时有效
 
     // 保存验证码
@@ -28,7 +29,7 @@ export async function sendVerifyEmail(user: UserEmailInfo) {
         expiresAt: expires.toDate(),
     }))
 
-    const verifyUrl = `${config.baseUrl}/api/user/email-verify-callback?token=${token}`
+    const verifyUrl = `${config.baseUrl}/api/user/email-verify-callback?token=${encodeURIComponent(token)}`
 
     const transporter = nodemailer.createTransport({
         host: config.smtpHost,
@@ -49,7 +50,7 @@ export async function sendVerifyEmail(user: UserEmailInfo) {
 
     await transporter.sendMail({
         from: config.smtpFrom,
-        to: email,
+        to: targetEmail,
         subject: '邮箱验证',
         html: `<p>尊敬的用户 <b>${escapeHtml(username)}</b>，</p>
     <p>感谢您使用我们的服务！为了确保您的账户安全，请完成邮箱验证。</p>

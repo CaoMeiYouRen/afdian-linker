@@ -1,12 +1,9 @@
-import crypto from 'crypto'
 import { defineEventHandler, readBody } from 'h3'
 import { z } from 'zod'
-import dayjs from 'dayjs'
 import { getDataSource } from '@/server/utils/database'
 import { User } from '@/server/entities/user'
 import { sendVerifyEmail } from '@/server/utils/email'
 import { createApiResponse } from '@/server/types/api'
-import { VerificationCode } from '@/server/entities/verification-code'
 import type { Session } from '@/server/utils/session'
 
 const schema = z.object({
@@ -24,7 +21,6 @@ export default defineEventHandler(async (event) => {
 
         const dataSource = await getDataSource()
         const repo = dataSource.getRepository(User)
-        const codeRepo = dataSource.getRepository(VerificationCode)
         // 检查邮箱是否已被占用
         const exist = await repo.findOneBy({ email })
         if (exist && exist.id !== auth.id) {
@@ -38,21 +34,8 @@ export default defineEventHandler(async (event) => {
 
         await repo.update({ id: auth.id }, { email, emailVerified: false })
 
-        // 生成一次性token
-        const token = crypto.randomBytes(32).toString('hex')
-        const expires = dayjs().add(1, 'hour') // 1小时有效
-
-        // 保存验证码
-        await codeRepo.save(codeRepo.create({
-            code: token,
-            type: 'email_verify',
-            userId: auth.id,
-            used: false,
-            expiresAt: expires.toDate(),
-        }))
-
-        // 发送验证邮件
-        await sendVerifyEmail(user)
+        // 验证邮件必须发送到新邮箱，且 token 绑定新邮箱，避免新邮箱未经验证却被标记为已验证
+        await sendVerifyEmail({ id: user.id, username: user.username, email }, email)
 
         return createApiResponse(null, 200, '邮箱修改成功，请查收验证邮件')
     } catch (error) {

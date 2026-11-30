@@ -4,6 +4,7 @@ import { MoreThanOrEqual } from 'typeorm'
 import { getDataSource } from '@/server/utils/database'
 import { User } from '@/server/entities/user'
 import { VerificationCode } from '@/server/entities/verification-code'
+import { verifyEmailVerifyToken } from '@/server/utils/email-token'
 
 export default defineEventHandler(async (event) => {
     const { token } = getQuery(event)
@@ -29,6 +30,10 @@ export default defineEventHandler(async (event) => {
         })
 
         if (code && code.user) {
+            // token 必须仍绑定用户当前邮箱，防止改绑邮箱后旧链接把新邮箱标记为已验证
+            if (!verifyEmailVerifyToken(config.jwtSecret, token as string, code.user.id, code.user.email)) {
+                return sendRedirect(event, '/email-verify?status=fail&message=验证链接已失效或邮箱已变更，请重新获取', 302)
+            }
             // 校验通过，标记已用并设置邮箱已验证
             await userRepo.update({ id: code.user.id }, { emailVerified: true })
             code.used = true

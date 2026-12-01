@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { compare } from 'bcrypt'
 import { setAuthSession } from '@/server/utils/session'
+import { assertSameOrigin } from '@/server/utils/request'
 import { getDataSource } from '@/server/utils/database'
 import { User } from '@/server/entities/user'
 import { createApiResponse } from '@/server/types/api'
@@ -12,6 +13,7 @@ const loginSchema = z.object({
 
 export default defineEventHandler(async (event) => {
     try {
+        assertSameOrigin(event)
         const body = loginSchema.parse(await readBody(event))
         const dataSource = await getDataSource()
         const userRepo = dataSource.getRepository(User)

@@ -2,6 +2,8 @@ import { z } from 'zod'
 import bcrypt from 'bcrypt'
 import { getDataSource } from '@/server/utils/database'
 import { User } from '@/server/entities/user'
+import { revokeUserSessions, setAuthSession, type Session } from '@/server/utils/session'
+import { assertSameOrigin } from '@/server/utils/request'
 import { createApiResponse } from '@/server/types/api'
 
 const schema = z.object({
@@ -11,8 +13,10 @@ const schema = z.object({
 
 export default defineEventHandler(async (event) => {
     try {
+        assertSameOrigin(event)
         const body = schema.parse(await readBody(event))
-        const userId = event.context.auth.id
+        const auth = event.context.auth as Session
+        const userId = auth.id
 
         const dataSource = await getDataSource()
         const userRepo = dataSource.getRepository(User)
@@ -33,6 +37,9 @@ export default defineEventHandler(async (event) => {
             password: await bcrypt.hash(body.newPassword, 10),
             initialPassword: false,
         })
+        // 改密后吊销该用户此前签发的所有会话，并为当前设备重新签发会话
+        await revokeUserSessions(userId)
+        setAuthSession(event, { id: userId, role: auth.role })
 
         return createApiResponse({ success: true }, 200, '密码修改成功')
     } catch (error) {

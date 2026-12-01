@@ -3,6 +3,7 @@ import { z, ZodError } from 'zod'
 import { getDataSource } from '@/server/utils/database'
 import { User, UserRole } from '@/server/entities/user'
 import { sendVerifyEmail } from '@/server/utils/email'
+import { assertSameOrigin } from '@/server/utils/request'
 import { createApiResponse } from '@/server/types/api'
 
 const schema = z.object({
@@ -14,6 +15,7 @@ const schema = z.object({
 
 export default defineEventHandler(async (event) => {
     try {
+        assertSameOrigin(event)
         const body = await readBody(event)
         const { username, nickname, email, password } = schema.parse(body)
 

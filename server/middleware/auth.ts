@@ -1,4 +1,4 @@
-import { getAuthSession } from '@/server/utils/session'
+import { clearAuthSession, getAuthSession, isSessionRevoked } from '@/server/utils/session'
 import { isAdminRequestPath, isPathWithin, normalizeRequestPath } from '@/server/utils/path'
 import { UserRole } from '@/types/user'
 import { publicPaths } from '@/utils/public-paths'
@@ -25,7 +25,12 @@ export default defineEventHandler(async (event) => {
     if (publicPaths.some((publicPath) => isPathWithin(path, publicPath))) { // 公共路由直接放通
         return
     }
-    const session = getAuthSession(event)
+    let session = getAuthSession(event)
+    if (session && await isSessionRevoked(session)) {
+        // 改密/重置密码后旧 token 立即失效
+        await clearAuthSession(event)
+        session = null
+    }
     if (!session) {
         // 区分 API 请求和页面请求
         if (path.startsWith('/api')) {

@@ -5,6 +5,8 @@ import { MoreThanOrEqual } from 'typeorm'
 import { getDataSource } from '@/server/utils/database'
 import { User } from '@/server/entities/user'
 import { VerificationCode } from '@/server/entities/verification-code'
+import { revokeUserSessions } from '@/server/utils/session'
+import { assertSameOrigin } from '@/server/utils/request'
 import { createApiResponse } from '@/server/types/api'
 
 const schema = z.object({
@@ -14,7 +16,7 @@ const schema = z.object({
 
 export default defineEventHandler(async (event) => {
     try {
-
+        assertSameOrigin(event)
         const body = schema.parse(await readBody(event))
         const { token, password } = body
         const dataSource = await getDataSource()
@@ -45,6 +47,9 @@ export default defineEventHandler(async (event) => {
         // 标记验证码为已用
         code.used = true
         await codeRepo.save(code)
+
+        // 重置密码后吊销该用户此前签发的所有会话
+        await revokeUserSessions(code.user.id)
 
         return createApiResponse(null, 200, '密码重置成功')
     } catch (error) {

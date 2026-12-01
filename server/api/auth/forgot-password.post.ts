@@ -4,6 +4,7 @@ import { getDataSource } from '@/server/utils/database'
 import { User } from '@/server/entities/user'
 import { createApiResponse } from '@/server/types/api'
 import { sendResetPasswordEmail } from '@/server/utils/email'
+import { assertSameOrigin } from '@/server/utils/request'
 
 const schema = z.object({
     email: z.string().email('邮箱格式不正确').min(1, '邮箱不能为空').max(255, '邮箱长度不能超过255个字符'),
@@ -11,6 +12,7 @@ const schema = z.object({
 
 export default defineEventHandler(async (event) => {
     try {
+        assertSameOrigin(event)
         const body = schema.parse(await readBody(event))
         const email = body.email.trim()
         const dataSource = await getDataSource()

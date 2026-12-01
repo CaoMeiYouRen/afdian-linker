@@ -1,11 +1,34 @@
 import type { H3Event } from 'h3'
 import jwt from 'jsonwebtoken'
+import { getCacheStore } from './cache'
 
 export const SESSION_KEY = 'auth_session'
+
+// 略大于 JWT 最长有效期（24h），保证吊销标记覆盖所有旧 token
+const SESSION_REVOKE_TTL = 1000 * 60 * 60 * 25
 
 export interface Session {
     id: string
     role: string
+    iat?: number
+    exp?: number
+}
+
+/**
+ * 吊销某用户的全部已签发会话。
+ * 使用秒级时间戳；同一秒内新签发的 token 不会被误伤。
+ */
+export async function revokeUserSessions(userId: string) {
+    const revokedAt = Math.floor(Date.now() / 1000) * 1000
+    await getCacheStore().set(`session_revoked_at:${userId}`, revokedAt, SESSION_REVOKE_TTL)
+}
+
+export async function isSessionRevoked(session: Session): Promise<boolean> {
+    if (!session.iat) {
+        return false
+    }
+    const revokedAt = await getCacheStore().get<number>(`session_revoked_at:${session.id}`)
+    return typeof revokedAt === 'number' && session.iat * 1000 < revokedAt
 }
 
 export function setAuthSession(event: H3Event, session: Session) {

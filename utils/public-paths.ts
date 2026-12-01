@@ -11,6 +11,8 @@ export const publicPaths = [
     '/api/afdian/webhook',
     '/api/cron',
     '/api/health',
+    // 邮箱验证链接从邮件客户端打开，不能要求已登录
+    '/api/user/email-verify-callback',
 
     '/login',
     '/about',
@@ -20,4 +22,5 @@ export const publicPaths = [
     '/callback',
     '/auth0-callback',
     '/oauth-callback',
+    '/email-verify',
 ]

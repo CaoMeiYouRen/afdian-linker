@@ -1,4 +1,5 @@
 import { H3Event } from 'h3'
+import { normalizeRequestPath } from './path'
 import { BaseRedisStore, BaseLRUStore } from './cache'
 
 interface RateLimitOptions {
@@ -56,8 +57,12 @@ export function getStore() {
 }
 
 export async function rateLimit(event: H3Event, options: RateLimitOptions) {
-    const ip = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
-    const key = `ratelimit:${ip}:${event.path}`
+    // 仅在可信代理后信任 X-Forwarded-For；Vercel 由平台写入，可自动信任
+    const trustProxy = process.env.TRUST_PROXY === 'true' || Boolean(process.env.VERCEL)
+    const ip = getRequestIP(event, { xForwardedFor: trustProxy }) || 'unknown'
+    // 使用归一化 pathname，避免通过 query string、编码的 ? 或尾斜杠制造独立计数桶
+    const pathname = normalizeRequestPath(event.path).split(/[?#]/, 1)[0]
+    const key = `ratelimit:${ip}:${pathname}`
     const $store = getStore()
     const count = await $store.increment(key, options.window)
 

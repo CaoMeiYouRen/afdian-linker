@@ -57,6 +57,10 @@ vi.mock('@/server/entities/user', () => ({
 vi.stubGlobal('defineEventHandler', <T>(handler: T) => handler)
 vi.stubGlobal('createError', (input: { statusCode?: number, message?: string }) => Object.assign(new Error(input.message), input))
 
+// 模块加载时会读取 Auth0 配置，测试前提供最小可用值
+process.env.VITE_AUTH0_DOMAIN = 'tenant.example.com'
+process.env.VITE_AUTH0_CLIENT_ID = 'test-client-id'
+
 const { default: handler } = await import('@/server/api/auth/auth0-login.post')
 
 function makeEvent() {
@@ -100,8 +104,8 @@ describe('Auth0 login account linking', () => {
         expect(created.emailVerified).toBe(false)
     })
 
-    it('binds an existing unlinked account only when Auth0 verified the email', async () => {
-        const existing: any = { id: 'existing', email: 'user@example.com', emailVerified: false, role: 'USER' }
+    it('binds an existing unlinked account only when both sides verified the email', async () => {
+        const existing: any = { id: 'existing', email: 'user@example.com', emailVerified: true, role: 'USER' }
         mocks.users.push(existing)
 
         await loginWith({
@@ -114,6 +118,21 @@ describe('Auth0 login account linking', () => {
         expect(existing.auth0Id).toBe('auth0|provider-user')
         expect(existing.emailVerified).toBe(true)
         expect((mocks.setAuthSession.mock.calls[0] as any[])[1].id).toBe('existing')
+    })
+
+    it('does not bind an existing local account whose email is not verified', async () => {
+        const existing: any = { id: 'existing', email: 'user@example.com', emailVerified: false, role: 'USER' }
+        mocks.users.push(existing)
+
+        await expect(loginWith({
+            sub: 'auth0|provider-user',
+            email: 'user@example.com',
+            email_verified: true,
+            name: 'User',
+        })).rejects.toMatchObject({ statusCode: 409 })
+
+        expect(existing.auth0Id).toBeUndefined()
+        expect(mocks.setAuthSession).not.toHaveBeenCalled()
     })
 
     it('rejects a verified email that is already bound to another Auth0 identity', async () => {

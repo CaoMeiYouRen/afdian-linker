@@ -126,8 +126,8 @@ describe('OAuth callback account linking', () => {
         expect(created.emailVerified).toBe(false)
     })
 
-    it('binds an existing unlinked account only when the provider verified the email', async () => {
-        const existing: any = { id: 'existing', email: 'user@example.com', emailVerified: false, role: 'USER' }
+    it('binds an existing unlinked account only when both sides verified the email', async () => {
+        const existing: any = { id: 'existing', email: 'user@example.com', emailVerified: true, role: 'USER' }
         mocks.users.push(existing)
 
         await runWithUser({
@@ -139,6 +139,21 @@ describe('OAuth callback account linking', () => {
         expect(existing.oauthId).toBe('oauth_provider-user')
         expect(existing.emailVerified).toBe(true)
         expect((mocks.setAuthSession.mock.calls[0] as any[])[1].id).toBe('existing')
+    })
+
+    it('does not bind an existing local account whose email is not verified', async () => {
+        const existing: any = { id: 'existing', email: 'user@example.com', emailVerified: false, role: 'USER' }
+        mocks.users.push(existing)
+
+        const result: any = await runWithUser({
+            id: 'provider-user',
+            email: 'user@example.com',
+            email_verified: true,
+        })
+
+        expect(existing.oauthId).toBeUndefined()
+        expect(mocks.setAuthSession).not.toHaveBeenCalled()
+        expect(result.location).toContain('status=fail')
     })
 
     it('rejects a verified email that is already bound to another OAuth identity', async () => {

@@ -8,12 +8,18 @@ import { User, UserRole } from '@/server/entities/user'
 import { createApiResponse } from '@/server/types/api'
 import { createSyntheticEmail, getVerifiedOAuthEmail } from '@/server/utils/oauth'
 import { setAuthSession } from '@/server/utils/session'
+import { assertSameOrigin } from '@/server/utils/request'
 import type { JwtPayload } from '@/server/types/auth0'
 
-const AUTH0_DOMAIN = process.env.VITE_AUTH0_DOMAIN || 'YOUR_AUTH0_DOMAIN'
+const AUTH0_DOMAIN = process.env.VITE_AUTH0_DOMAIN || ''
+const AUTH0_CLIENT_ID = process.env.VITE_AUTH0_CLIENT_ID || ''
+const AUTH0_ISSUER = AUTH0_DOMAIN ? `https://${AUTH0_DOMAIN}/` : ''
 
 const jwksClient = new JwksClient({
     jwksUri: `https://${AUTH0_DOMAIN}/.well-known/jwks.json`,
+    cache: true,
+    rateLimit: true,
+    jwksRequestsPerMinute: 10,
 })
 
 async function getSigningKey(kid: string): Promise<string> {
@@ -39,7 +45,12 @@ export async function validateJwt(token: string): Promise<any> {
     const publicKey = await getSigningKey(kid)
 
     return new Promise((resolve, reject) => {
-        jwt.verify(token, publicKey, { algorithms: ['RS256'] }, (err, decoded) => {
+        jwt.verify(token, publicKey, {
+            algorithms: ['RS256'],
+            // 限制 token 必须由当前租户签发、且面向当前 SPA 客户端，避免跨应用 token 复用
+            audience: AUTH0_CLIENT_ID,
+            issuer: AUTH0_ISSUER,
+        }, (err, decoded) => {
             if (err) {
                 reject(err)
                 return
@@ -55,6 +66,10 @@ const schema = z.object({
 
 export default defineEventHandler(async (event) => {
     try {
+        assertSameOrigin(event)
+        if (!AUTH0_DOMAIN || !AUTH0_CLIENT_ID) {
+            throw createError({ statusCode: 503, message: 'Auth0 未配置' })
+        }
         const { token } = schema.parse(await readBody(event))
         if (!token) {
             throw createError({ statusCode: 400, message: '缺少token' })
@@ -106,6 +121,14 @@ export default defineEventHandler(async (event) => {
                 throw createError({
                     statusCode: 409,
                     message: '该邮箱已绑定其他第三方账号，请使用原登录方式',
+                })
+            }
+            // 只有本地账号的邮箱已经验证，才允许按邮箱自动绑定
+            // 否则攻击者可先注册他人邮箱（无需验证）再等待对方 Auth0 登录，形成账号预劫持
+            if (!user.emailVerified) {
+                throw createError({
+                    statusCode: 409,
+                    message: '该邮箱对应的本地账号尚未完成邮箱验证，请先用密码登录并验证邮箱后再绑定第三方账号',
                 })
             }
             // 如果未绑定 auth0Id，但邮箱已验证且相同，则绑定 auth0Id

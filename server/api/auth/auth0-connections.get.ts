@@ -2,10 +2,10 @@ import { ManagementClient } from 'auth0'
 import { createApiResponse } from '@/server/types/api'
 import { getCacheStore } from '@/server/utils/cache'
 
-const AUTH0_CLIENT_ID = process.env.VITE_AUTH0_CLIENT_ID || 'YOUR_AUTH0_CLIENT_ID'
-const AUTH0_DOMAIN = process.env.AUTH0_DOMAIN || process.env.VITE_AUTH0_DOMAIN || 'YOUR_AUTH0_DOMAIN'
-const AUTH0_MGMT_CLIENT_ID = process.env.AUTH0_MGMT_CLIENT_ID || 'YOUR_AUTH0_MGMT_CLIENT_ID'
-const AUTH0_MGMT_CLIENT_SECRET = process.env.AUTH0_MGMT_CLIENT_SECRET || 'YOUR_AUTH0_MGMT_CLIENT_SECRET'
+const AUTH0_CLIENT_ID = process.env.VITE_AUTH0_CLIENT_ID || ''
+const AUTH0_DOMAIN = process.env.AUTH0_DOMAIN || process.env.VITE_AUTH0_DOMAIN || ''
+const AUTH0_MGMT_CLIENT_ID = process.env.AUTH0_MGMT_CLIENT_ID || ''
+const AUTH0_MGMT_CLIENT_SECRET = process.env.AUTH0_MGMT_CLIENT_SECRET || ''
 
 const CACHE_KEY = 'AUTH0_ALL_CONNECTIONS'
 
@@ -17,6 +17,12 @@ export default defineEventHandler(async () => {
                 'GitHub',
                 'Microsoft',
             ],
+        })
+    }
+    // 未配置 Auth0 时直接返回空列表，避免向占位域名发起无意义的外部请求
+    if (!AUTH0_DOMAIN || !AUTH0_CLIENT_ID || !AUTH0_MGMT_CLIENT_ID || !AUTH0_MGMT_CLIENT_SECRET) {
+        return createApiResponse({
+            connections: [],
         })
     }
     const cache = getCacheStore()

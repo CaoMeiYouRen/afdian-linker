@@ -105,6 +105,14 @@ export default defineEventHandler(async (event) => {
                     message: '该邮箱已绑定其他第三方账号，请使用原登录方式',
                 })
             }
+            // 只有本地账号的邮箱已经验证，才允许按邮箱自动绑定
+            // 否则攻击者可先注册他人邮箱（无需验证）再等待对方 OAuth 登录，形成账号预劫持
+            if (!user.emailVerified) {
+                throw createError({
+                    statusCode: 409,
+                    message: '该邮箱对应的本地账号尚未完成邮箱验证，请先用密码登录并验证邮箱后再绑定第三方账号',
+                })
+            }
             // 如果未绑定 OAuth ID，但邮箱已验证且相同，则绑定 OAuth ID
             user.oauthId = oauthId
             if (verifiedEmail) {

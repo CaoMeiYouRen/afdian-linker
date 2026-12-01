@@ -3,6 +3,7 @@ import { getDataSource } from '@/server/utils/database'
 import { Order } from '@/server/entities/order'
 import { verifyApiKey } from '@/server/utils/auth'
 import { createApiResponse } from '@/server/types/api'
+import { toPublicOrder } from '@/server/utils/order'
 
 export default defineEventHandler(async (event) => {
     const apiKey = getHeader(event, 'X-Api-Key') || ''
@@ -40,15 +41,6 @@ export default defineEventHandler(async (event) => {
 
     // 返回过滤后的订单信息
     return createApiResponse({
-        order: {
-            id: order.id,
-            customOrderId: order.customOrderId,
-            status: order.status,
-            amount: Number(order.amount),
-            currency: order.currency,
-            paymentChannel: order.paymentChannel,
-            createdAt: order.createdAt,
-            updatedAt: order.updatedAt,
-        },
+        order: toPublicOrder(order),
     })
 })

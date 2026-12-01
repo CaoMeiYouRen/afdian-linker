@@ -5,6 +5,7 @@ import { Order } from '@/server/entities/order'
 import { verifyApiKey } from '@/server/utils/auth'
 import { createApiResponse } from '@/server/types/api'
 import { orderQuerySchema, queryOrders } from '@/server/utils/query/order'
+import { toPublicOrder } from '@/server/utils/order'
 
 export default defineEventHandler(async (event) => {
     const apiKey = getHeader(event, 'X-Api-Key') || ''
@@ -21,7 +22,10 @@ export default defineEventHandler(async (event) => {
         const orderRepository = dataSource.getRepository(Order)
 
         const result = await queryOrders(orderRepository, query)
-        return createApiResponse(result)
+        return createApiResponse({
+            items: result.items.map(toPublicOrder),
+            pagination: result.pagination,
+        })
     } catch (error) {
         if (error instanceof z.ZodError) {
             throw createError({

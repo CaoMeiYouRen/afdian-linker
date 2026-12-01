@@ -51,6 +51,8 @@ export default defineNuxtConfig({
             },
         },
     },
+    // 注意：这里的 process.env 仅在构建期求值，私密配置会被序列化进服务端构建产物。
+    // 生产运行时请通过 NUXT_ 前缀覆盖（docker-compose.yml 已映射），并确保构建环境不注入生产密钥。
     runtimeConfig: {
         afdianUserId: process.env.AFDIAN_USER_ID,
         afdianToken: process.env.AFDIAN_TOKEN,

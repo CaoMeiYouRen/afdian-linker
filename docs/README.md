@@ -44,14 +44,21 @@ npm install
 复制 `.env.example` 为 `.env`，根据实际情况填写：
 
 -   `DATABASE_URL`：PostgreSQL 数据库连接字符串
--   `JWT_SECRET`：JWT 密钥
+-   `JWT_SECRET`：JWT 密钥（必填，至少 32 位随机字符）
+-   `ADMIN_PASSWORD`：管理员初始密码（必填，至少 12 位随机字符）
 -   `AFDIAN_USER_ID`、`AFDIAN_TOKEN`：爱发电 API 配置
--   `WEBHOOK_TOKEN`：Webhook 安全令牌
+-   `AFDIAN_WEBHOOK_TOKEN`：Webhook 安全令牌（必填且必须足够随机）
+-   `AUTH_API_KEYS`：外部查询 API 的 Key，多个用英文逗号分隔
+-   `TRUST_PROXY`：仅在可信反向代理后设为 `true`
 -   邮件推送、第三方推送等可选配置
+
+> 生产运行 `node .output/server/index.mjs` 时，Nuxt 只接受 `NUXT_` 前缀的运行时变量覆盖；
+> `docker-compose.yml` 已把上述无前缀变量自动映射为对应的 `NUXT_` 变量。
 
 ### 4. 初始化数据库
 
-首次运行会自动初始化数据库和管理员账号（用户名：admin，密码/邮箱见 `.env` 或默认值）。
+首次运行会自动初始化数据库和管理员账号（用户名：`admin`）。请务必在 `.env` 中设置 `ADMIN_PASSWORD`；
+未设置时会生成随机初始密码并输出到启动日志，请立即保存并在首次登录后修改。已有管理员不会被自动改密。
 
 ### 5. 启动开发环境
 
@@ -81,18 +88,31 @@ npm run dev
 docker-compose up -d
 ```
 
+`docker-compose.yml` 会校验 `DATABASE_URL`、`JWT_SECRET`、`ADMIN_PASSWORD` 是否已设置，并自动把
+`AFDIAN_*`、`SMTP_*`、`OAUTH_*` 等变量映射为 Nuxt 运行时需要的 `NUXT_` 前缀。
+
+> 不要在构建镜像时注入生产密钥。项目已通过 `.dockerignore` 排除 `.env`，请在运行时通过环境变量注入。
+
 ### 3. 访问服务
 
 默认端口为 3000，可通过 `http://<服务器IP>:3000` 访问。
 
 ---
 
+## 安全配置建议
+
+-   `JWT_SECRET`、`ADMIN_PASSWORD`、`AFDIAN_WEBHOOK_TOKEN` 必须使用随机生成的高强度值，不要使用示例值。
+-   多实例 / Serverless 部署建议配置 `REDIS_URL`，否则会话吊销和限流只在单实例内生效。
+-   仅在可信反向代理会覆盖 `X-Forwarded-For` 时设置 `TRUST_PROXY=true`；直接暴露端口时保持 `false`。
+-   公共订单查询接口需要 `AUTH_API_KEYS`，未配置时默认拒绝。
+-   构建镜像时不要注入生产密钥；`.dockerignore` 已排除 `.env`。
+
 ## 常用命令
 
 -   `npm run dev`：本地开发启动
 -   `npm run build`：编译生产环境
 -   `npm run lint`：代码检查
--   `npm run start`：生产环境启动
+-   `node .output/server/index.mjs`：运行生产构建（或 `pnpm preview`）
 
 ---
 
@@ -114,7 +134,8 @@ docker-compose up -d
 
 ### 1. 如何修改管理员密码/邮箱？
 
-首次启动会自动创建管理员账号，登录后可在后台修改密码和邮箱。
+首次启动会自动创建管理员账号。推荐在 `.env` 中设置 `ADMIN_PASSWORD` 后再首次启动；
+登录后也可在后台修改密码。若首次启动时未设置，请从启动日志中获取随机初始密码并立即修改。
 
 ### 2. 邮件/推送收不到？
 

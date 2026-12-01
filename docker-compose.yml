@@ -11,29 +11,35 @@ services:
       NODE_ENV: production
       PORT: 3000
       TZ: "Asia/Shanghai"
-      # 爱发电配置
-      AFDIAN_USER_ID: ${AFDIAN_USER_ID}
-      AFDIAN_TOKEN: ${AFDIAN_TOKEN}
-      # 爱发电回调的 webhook token
-      AFDIAN_WEBHOOK_TOKEN: ${AFDIAN_WEBHOOK_TOKEN}
-      # 数据库配置。
-      # 目前支持 PostgreSQL
-      DATABASE_URL: ${DATABASE_URL}
-      # JWT 密钥
-      # 用于加密 cookie 和 session
-      JWT_SECRET: ${JWT_SECRET}
-      # Redis 配置
+      # 直接读取 process.env 的配置
+      # 数据库配置。目前支持 PostgreSQL
+      DATABASE_URL: "${DATABASE_URL:?请设置 DATABASE_URL}"
       REDIS_URL: ${REDIS_URL}
-      # 公网地址
-      BASE_URL: ${BASE_URL}
-      # 邮件配置
-      # SMTP 邮件服务配置
-      SMTP_HOST: ${SMTP_HOST}
-      SMTP_PORT: ${SMTP_PORT}
-      SMTP_USER: ${SMTP_USER}
-      SMTP_PASS: ${SMTP_PASS}
-      SMTP_FROM: ${SMTP_FROM}
-      SMTP_SECURE: ${SMTP_SECURE}
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?请设置 ADMIN_PASSWORD（至少 12 位随机字符）}"
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      CRON_SECRET: ${CRON_SECRET}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      # Nuxt runtimeConfig 在运行时只接受 NUXT_ 前缀覆盖，这里把无前缀变量映射过去
+      NUXT_AFDIAN_USER_ID: ${AFDIAN_USER_ID}
+      NUXT_AFDIAN_TOKEN: ${AFDIAN_TOKEN}
+      NUXT_WEBHOOK_TOKEN: ${AFDIAN_WEBHOOK_TOKEN}
+      NUXT_JWT_SECRET: "${JWT_SECRET:?请设置 JWT_SECRET（至少 32 位随机字符）}"
+      NUXT_API_KEYS: ${AUTH_API_KEYS}
+      NUXT_BASE_URL: ${BASE_URL:-http://localhost:3000}
+      NUXT_SMTP_HOST: ${SMTP_HOST}
+      NUXT_SMTP_PORT: ${SMTP_PORT:-587}
+      NUXT_SMTP_USER: ${SMTP_USER}
+      NUXT_SMTP_PASS: ${SMTP_PASS}
+      NUXT_SMTP_FROM: ${SMTP_FROM}
+      NUXT_SMTP_SECURE: ${SMTP_SECURE:-false}
+      NUXT_OAUTH_CLIENT_ID: ${OAUTH_CLIENT_ID}
+      NUXT_OAUTH_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET}
+      NUXT_OAUTH_AUTHORIZATION_URL: ${OAUTH_AUTHORIZATION_URL}
+      NUXT_OAUTH_TOKEN_URL: ${OAUTH_TOKEN_URL}
+      NUXT_OAUTH_USER_INFO_URL: ${OAUTH_USER_INFO_URL}
+      NUXT_OAUTH_PROVIDER_NAME: ${OAUTH_PROVIDER_NAME}
+      NUXT_OAUTH_PROVIDER_ID: ${OAUTH_PROVIDER_ID}
+      NUXT_OAUTH_SCOPE: ${OAUTH_SCOPE}
 
     volumes:
       - ./logs:/app/logs

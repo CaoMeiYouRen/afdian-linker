@@ -2,7 +2,7 @@
   "name": "afdian-linker",
   "private": true,
   "type": "module",
-  "version": "1.4.5",
+  "version": "1.5.0",
   "main": ".output/server/index.mjs",
   "scripts": {
     "lint:css": "stylelint ./**/*.{html,css,scss,sass,vue} --fix",

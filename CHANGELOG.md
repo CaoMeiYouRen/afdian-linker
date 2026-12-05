@@ -1,5 +1,23 @@
 # afdian-linker
 
+# [1.5.0](https://github.com/CaoMeiYouRen/afdian-linker/compare/v1.4.5...v1.5.0) (2026-12-05)
+
+
+### ✨ 新功能
+
+* **auth:** 新增邮箱验证 token 绑定工具 ([f09988b](https://github.com/CaoMeiYouRen/afdian-linker/commit/f09988b))
+
+
+### 🐛 Bug 修复
+
+* **auth:** 加固第三方登录的账号绑定与令牌校验 ([3222e21](https://github.com/CaoMeiYouRen/afdian-linker/commit/3222e21))
+* **auth:** 增加登录 CSRF 防护与会话吊销 ([e035a8d](https://github.com/CaoMeiYouRen/afdian-linker/commit/e035a8d))
+* **auth:** 移除默认管理员口令并加固部署配置 ([8505a8e](https://github.com/CaoMeiYouRen/afdian-linker/commit/8505a8e))
+* **auth:** 邮箱验证绑定目标邮箱并校验一致性 ([084afd3](https://github.com/CaoMeiYouRen/afdian-linker/commit/084afd3))
+* **security:** 修复 API 限流绕过 ([67c1659](https://github.com/CaoMeiYouRen/afdian-linker/commit/67c1659))
+* **security:** 加固爱发电 Webhook 认证与输入校验 ([d3ae93c](https://github.com/CaoMeiYouRen/afdian-linker/commit/d3ae93c))
+* **security:** 收敛公共订单接口返回字段 ([bcbac36](https://github.com/CaoMeiYouRen/afdian-linker/commit/bcbac36))
+
 ## [1.4.5](https://github.com/CaoMeiYouRen/afdian-linker/compare/v1.4.4...v1.4.5) (2026-11-07)
 
 

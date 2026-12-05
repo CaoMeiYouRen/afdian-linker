@@ -46,6 +46,7 @@ overrides:
   vite: ^8.3.5
   valibot: ^1.4.2
   katex: ^0.18.2
+  glob@13: ^13.0.7
 packageExtensions:
   # primevue@4.5.5 依赖 @primeuix/styles，但 @primevue/core@4.5.5 未声明却直接引用，
   # 补全后避免仅靠提升（hoist）解析导致构建失败。

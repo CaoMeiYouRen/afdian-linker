@@ -147,6 +147,12 @@ docker-compose up -d
 
 ---
 
+## 规划与候选
+
+- [规划文档索引](./plan/README.md)
+- [候选池](./plan/backlog.md)
+- [better-auth 迁移评估（候选草稿）](./plan/drafts/2026-12-20-better-auth-migration-assessment.md)
+
 ## 贡献与支持
 
 欢迎提交 PR、Issue 或建议！详细贡献指南见 [CONTRIBUTING.md](../CONTRIBUTING.md)。

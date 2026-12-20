@@ -24,6 +24,7 @@
   "dependencies": {
     "@auth0/auth0-vue": "^2.14.0",
     "@cao-mei-you-ren/afdian": "^1.0.5",
+    "@lucide/vue": "^1.94.0",
     "@mdi/font": "^7.4.47",
     "@pinia/nuxt": "^1.0.2",
     "@primevue/themes": "~4.5.4",
@@ -35,6 +36,7 @@
     "auth0": "^7.9.0",
     "await-to-js": "^3.0.0",
     "bcrypt": "^6.0.0",
+    "caomei-ui": "^1.9.0",
     "dayjs": "^1.11.23",
     "fs-extra": "^11.4.1",
     "ioredis": "^5.11.0",
@@ -114,7 +116,7 @@
   ],
   "license": "AGPL-3.0",
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "homepage": "https://github.com/CaoMeiYouRen/afdian-linker#readme",
   "repository": {

@@ -1,0 +1,23 @@
+/*
+ * caomei-ui 主题 token 覆盖（S1 基座）。
+ *
+ * 基础层由 caomei-ui/nuxt 注入（caomei-ui/theme.css）；这里只对齐现有品牌主色、语义色、
+ * 圆角与字体，保持现有 Vuetify 观感。暗色与 i18n 后置；控件密度在 S2 起按页面视觉基线逐页校准。
+ * 使用 html:root 提高特异性，确保覆盖顺序在基础层之后生效。
+ */
+html:root {
+    --caomei-color-primary: #1976D2;
+    --caomei-color-primary-solid: #1976D2;
+    --caomei-color-primary-foreground: #FFF;
+    --caomei-color-primary-text: #1565C0;
+    --caomei-color-danger: #B00020;
+    --caomei-color-danger-solid: #B00020;
+    --caomei-color-success: #4CAF50;
+    --caomei-color-success-solid: #4CAF50;
+    --caomei-color-warning: #FB8C00;
+    --caomei-color-warning-solid: #FB8C00;
+    --caomei-radius-sm: 4px;
+    --caomei-radius-md: 4px;
+    --caomei-radius-lg: 4px;
+    --caomei-font-sans: "Roboto", sans-serif;
+}

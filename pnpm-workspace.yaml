@@ -5,6 +5,8 @@ allowBuilds:
   browser-tabs-lock: true
   esbuild: true
   unrs-resolver: true
+minimumReleaseAgeExclude:
+  - caomei-ui@1.9.0
 onlyBuiltDependencies:
   - "@parcel/watcher"
   - "@sentry/cli"

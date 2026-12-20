@@ -1,9 +1,9 @@
 # afdian-linker → caomei-ui 迁移实施方案（阶段 0 落档）
 
-> 日期：2026-12-20
+> 日期：2026-12-20（S1 实施记录追加于 2026-12-21）
 > 状态：**已获用户裁定启动**（方案 B：渐进迁移，最终移除 Vuetify 和 PrimeVue；暗色/i18n 后置）
-> 当前阶段：阶段 0（方案落地 + 迁移前视觉基线 + 必要 AI 基建），**不包含页面迁移或旧 UI 库移除**
-> 规划基线：`master` HEAD `b5c0a80`（阶段 0 开始前本地 HEAD；本地 `origin/master` 引用 `ede9959`，`git ls-remote origin HEAD` 显示远端 HEAD 为 `8281b3a`，本地领先远端 1 个已提交文档提交；未 push；无 fetch/pull）
+> 当前阶段：阶段 0 与 S1 已完成；下一步 S2 登录页试点。**尚未开始页面迁移，未移除 Vuetify/PrimeVue**
+> 规划基线：`master` HEAD `12ba104`（S1 开始前本地 HEAD；阶段 0 开始前为 `b5c0a80`；远端未 fetch/pull，未 push）
 > 关联：[todo.md](./todo.md)、[tests/visual/README.md](../../tests/visual/README.md)、[AGENTS.md](../../AGENTS.md)
 
 ## 1. 目标与非目标
@@ -56,7 +56,7 @@
 | 切片 | 范围 | 主要改动面 | 前置/验收要点 |
 |:---|:---|:---|:---|
 | **S0 方案+基线+AI 基建**（本批） | 本方案、`docs/plan/todo.md`、`AGENTS.md`、`tests/visual/` 脚本/基线/说明 | 仅文档 + 视觉脚本/基线；不改运行代码/依赖 | 视觉脚本可复现（update 后两次 compare 全 PASS）；文档/品质门/独立 Review Gate |
-| **S1 依赖与接入** | `package.json`/lock、`nuxt.config.ts`、主题/token、`@lucide/vue`、Node engines；必要时 `types` | 增加 caomei-ui `1.9.0` + 模块/主题 + 视觉基线刷新；保留旧栈 | build/lint/typecheck/test 通过；不迁移页面时视觉基线无意外变化（仅新增依赖/模块接入验证） |
+| **S1 依赖与接入**（已完成，2026-12-21，见 §8） | `package.json`/lock、`pnpm-workspace.yaml`、`nuxt.config.ts`、`app.vue`、`assets/caomei-theme.css`、`modules/caomei-ui-coexistence.ts` | 增加 caomei-ui `1.9.0` + `@lucide/vue` + Nuxt 模块/Provider/主题 + 共存隔离；保留旧栈 | build/lint/typecheck/test 通过；视觉基线实测 18/18 PASS、diffPixels=0（基线未更新） |
 | **S2 登录页试点** | `pages/login.vue`、`layouts/blank.vue`、`app.vue`（Toast Provider/全局壳最小改动） | Login 改 caomei Form/FormItem/Input/Password/Button/Card/Toast；保留 Auth0/OAuth 配置读取与现有登录 API | 通过视觉基线比对并逐项归因（预期视觉变化接受后更新基线）；验证登录提交/错误/Toast/键盘/390 宽度；作为后续页面模板 |
 | **S3 认证页面** | `pages/register.vue`、`forgot-password.vue`、`reset-password.vue`、`change-password.vue`、`email-verify.vue`、`oauth-callback.vue`、`auth0-callback.vue` | Form/Input/Password/Card/Toast；`layouts/blank.vue` 收口；邮件/认证接口不变 | 表单校验、错误态、链接跳转、Toast、移动端截图；移除这些页面的 PrimeVue/Vuetify 引用 |
 | **S4 应用壳与用户页** | `layouts/default.vue`、`pages/index.vue`、`checkout.vue`、`orders/index.vue`、`orders/[id].vue`、`profile.vue`、`about.vue` | 自建 AppShell/侧栏/顶栏（CaomeiMenu/Cell/Button/Drawer 或 CSS 布局；不长期桥接）；Card/DataTable/Select/Tag/Tooltip/ProgressSpinner；逐页替换图标 | 桌面/390 截图；侧栏、抽屉、订单表格/对话框、套餐卡片、profile 弹窗交互；现有 API 与用户归属不变 |
@@ -97,3 +97,29 @@
 - 阶段 0 完成判定：视觉脚本 update 后连续两次 compare 全 PASS（已实测 18/18、diff 0）；文档门禁/质量门通过；独立 Review Gate Pass；本地提交但未 push。
 - 阶段 0 提交批次计划（每批 ≤10 文件、新增 <800 行）：① 文档/AI 基建（`AGENTS.md`、`docs/README.md`、`docs/plan/README.md`、`docs/plan/backlog.md`、`docs/plan/todo.md`、本方案）；② 视觉工具（`scripts/testing/visual-baseline.mjs`、`tests/visual/README.md`、`package.json` scripts、`.gitignore`）；③ 基线图 9 张；④ 基线图 9 张。
 - 下一批建议：**切片 1（依赖/模块/主题/Node engines）** → **切片 2（登录页试点 + blank/app 最小适配 + 视觉差异归因）**；不要同时启动 better-auth 迁移。
+
+## 8. S1 实施记录（2026-12-21）
+
+### 8.1 已完成改动
+
+- **Node 运行时前置**：`package.json` `engines.node` 由 `>=18` 升至 `>=22`；当前本地 Node `v26.13.1`、pnpm `11.28.5`。CI workflow 使用 `node-version: "lts/*"`、Docker 使用 `caomeiyouren/alpine-nodejs:latest`，本轮未实际启动 Docker 验证镜像内 Node 版本，后续发布前由 CI/镜像构建确认。
+- **依赖与 lockfile**：新增 `caomei-ui@^1.9.0`（锁定 `1.9.0`）与 `@lucide/vue@^1.94.0`（锁定 `1.94.0`）；旧 `vuetify`/`primevue`/`@mdi/font`/`primeicons` 依赖保留。`pnpm-workspace.yaml` 由 pnpm 自动追加 `minimumReleaseAgeExclude: [caomei-ui@1.9.0]` 以放行新发布版本（未改其他 overrides）。
+- **Nuxt 模块与 Provider**：`nuxt.config.ts` `modules` 接入 `caomei-ui/nuxt`，配置 `prefix: 'Caomei'`、`darkMode: false`、`injectStyles: true`；`app.vue` 用 `CaomeiConfigProvider`（`locale="zh-CN"`）与 `CaomeiToastProvider` 包裹现有 `<Toast />` + `NuxtLayout`，保留现有 PrimeVue Toast 与 Vuetify 页面。`CaomeiConfirmDialog`/`CaomeiTooltipProvider` 暂不挂载（S2/S4 按需接入）。
+- **主题 token**：新增 `assets/caomei-theme.css`（`html:root` 覆盖主色 `#1976D2`、语义色对齐现有 Vuetify 默认 error/success/warning、圆角 `4px`、字体 `"Roboto", sans-serif`）。**未使用 `caomeiUI.theme` 配置**：实测该配置生成的 `.nuxt/caomei-theme.css` 在 Nuxt 4.6 dev 下被请求为 `/_nuxt/@fs/.../.nuxt/caomei-theme.css` 返回 404，导致回退到默认 `#2563eb`；静态 `assets/caomei-theme.css` 在 dev/prod 均生效（实测计算值 `#1976D2`）。
+- **PrimeVue 共存隔离**：新增 `modules/caomei-ui-coexistence.ts`，在 `imports:extend` 中过滤 caomei-ui 自动导入的 `useToast`、`useConfirm`（保留 `useLocale`/`useTheme`/`provideLocale`），避免 caomei-ui 覆盖 PrimeVue 自动导入并产生 `Duplicated imports` 警告；附 `tests/unit/caomei-ui-coexistence.spec.ts` 5 例。**移除条件**：S6 卸载 PrimeVue 模块与依赖后删除该模块与测试，并恢复 caomei-ui `useToast`/`useConfirm` 自动导入；S2 起已迁移页面显式从 `caomei-ui` 导入所需 composable。
+
+### 8.2 caomei-ui 1.9.0 迁移/兼容注意项（仅记录，S2 处理）
+
+- **PrimeVue 共存**：当前 `useToast`/`useConfirm` 自动导入仍指向 PrimeVue；现有 19 文件/50 处 `toast.add` 未改，生产实测登录成功 Toast 正常显示。新页面使用 caomei Toast 时显式导入 `useToast`（必要时别名），不要依赖自动导入。
+- **Select / AutoComplete**：`modelValue` 空值为 `null`（Select；`allowEmptyValue` 时清除写 `null`，默认空串选项被丢弃并开发期告警）；`required` 仅输出 `aria-required` 并在提供 `name` 时作用于隐藏原生控件，不自动渲染校验错误；开启 `allowEmptyValue` 后原生 `required` 不生效，需提交前自行校验。
+- **Dialog**：1.9.0 支持 `maximizable`（最大化/还原按钮，`maximize`/`unmaximize` 事件）；默认不显示，不改变现有页面；S2/S4 订单详情/管理弹窗迁移时按需启用并验证层级/滚动锁定。
+- **Locale**：`zh-CN`/`en-US` 预注册；`CaomeiConfigProvider` 当前固定 `zh-CN`，i18n 后置；`registerLocale` 支持运行期响应式更新，后续 i18n 切片再接入。
+- **主色差异**：现有 Vuetify 默认 `primary` 为 `#1867C0`，页面背景渐变硬编码 `#1976D2`；S1 按已批准方案将 caomei 主色映射为 `#1976D2`，S2 登录页试点时按视觉基线与设计意图确认是否统一。
+
+### 8.3 S1 验证证据
+
+- 质量门：`pnpm run typecheck`、`pnpm run lint`、`pnpm test`（11 文件/59 例）、`pnpm build`、`stylelint assets/caomei-theme.css` 均通过。
+- 视觉基线：重新构建后运行 `node scripts/testing/visual-baseline.mjs` → 18/18 PASS，全部 `diffPixels=0`；基线 PNG 未更新、脚本选择器未改（详见 [tests/visual/README.md](../../tests/visual/README.md)）。
+- 真实浏览器（生产 `.output` + Chromium 1259）：`/login` 计算 `--caomei-color-primary=#1976d2`、`--caomei-radius-md=4px`、`.caomei-toast-viewport` 数量 1、Vuetify `.v-application` 存在；模拟登录后 PrimeVue Toast 显示「成功 登录成功」并跳转 `/`；`pageErrors=[]`、`consoleErrors=[]`。
+- dev server（Nuxt 4.6.4 + Vite 8.4.4，`127.0.0.1:3106`）：真实 Chromium 打开 `/login` 返回 200，`--caomei-color-primary=#1976D2`、`.caomei-toast-viewport=1`、页面无 `pageerror`/`console error`/404；测试结束已终止 dev 进程。
+- 未覆盖：Docker 镜像实际 Node 版本、CI 远端执行、暗色/i18n、页面迁移与视觉差异归因（均属后续切片/外部 CI）。

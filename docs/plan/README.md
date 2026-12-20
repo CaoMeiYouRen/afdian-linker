@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-**阶段 0 — 方案落地 + 迁移前视觉基线 + 必要 AI 基建**（用户 2026-12-20 已裁定按方案 B 渐进迁移到 caomei-ui，最终移除 Vuetify 和 PrimeVue；暗色/i18n 后置）。本阶段只完成方案/基线/AI 基建，尚未开始页面迁移；详见 [todo.md](./todo.md) 与 [2026-12-20-caomei-ui-migration-plan.md](./2026-12-20-caomei-ui-migration-plan.md)。
+**阶段 0（方案/视觉基线/AI 基建）与 S1（依赖与 caomei-ui 1.9.0 基座接入）已完成；下一步 S2 登录页试点**（用户 2026-12-20 已裁定按方案 B 渐进迁移到 caomei-ui，最终移除 Vuetify 和 PrimeVue；暗色/i18n 后置）。尚未开始页面迁移；详见 [todo.md](./todo.md) 与 [2026-12-20-caomei-ui-migration-plan.md](./2026-12-20-caomei-ui-migration-plan.md)。
 
 ## 候选池
 

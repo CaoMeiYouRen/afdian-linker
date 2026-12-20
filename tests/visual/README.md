@@ -84,3 +84,9 @@
 - 基线采集：`node scripts/testing/visual-baseline.mjs --update`，18 张 PNG 写入 `tests/visual/__screenshots__/`；
 - 复现校验：连续两次 `node scripts/testing/visual-baseline.mjs`，18/18 全部 PASS，`diffPixels=0`；
 - 环境：Chromium 1259（`/root/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome`），Node `v26.13.1`，pnpm `11.28.5`。
+
+## S1 运行记录（2026-12-21）
+
+- S1 仅接入 caomei-ui 1.9.0 基座（模块/主题/Provider/共存隔离），不迁移页面；新增的 CSS token 与 Provider 不改变现有 Vuetify/PrimeVue 渲染。
+- 重新 `pnpm build` 后运行 `node scripts/testing/visual-baseline.mjs`：18/18 PASS，全部 `diffPixels=0`，基线 PNG 未更新、脚本选择器未改。
+- 生产 `.output` 与 dev server 真实 Chromium 验证：`/login` 无 `pageerror`/`console error`/404，caomei 主题 token 与 `.caomei-toast-viewport` 生效，PrimeVue 登录成功 Toast 仍正常显示。

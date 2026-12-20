@@ -1,10 +1,10 @@
 # afdian-linker 规划文档索引
 
-本目录用于存放规划类文档、候选登记与评估草稿；当前仓库**没有已立项的当前阶段**，本索引不代表任何实施授权。
+本目录用于存放规划类文档、候选登记与评估草稿；当前阶段与待办见 [todo.md](./todo.md)。
 
 ## 当前阶段
 
-无。当前仓库尚未建立阶段/路线图规划；运行代码与依赖保持现状。
+**阶段 0 — 方案落地 + 迁移前视觉基线 + 必要 AI 基建**（用户 2026-12-20 已裁定按方案 B 渐进迁移到 caomei-ui，最终移除 Vuetify 和 PrimeVue；暗色/i18n 后置）。本阶段只完成方案/基线/AI 基建，尚未开始页面迁移；详见 [todo.md](./todo.md) 与 [2026-12-20-caomei-ui-migration-plan.md](./2026-12-20-caomei-ui-migration-plan.md)。
 
 ## 候选池
 
@@ -13,6 +13,10 @@
 ## 评估草稿
 
 - [2026-12-20-better-auth-migration-assessment.md](./drafts/2026-12-20-better-auth-migration-assessment.md)：better-auth 迁移可行性评估（只读调研；推荐暂不迁移/先隔离 PoC，待用户裁定）。
+
+## 迁移基线
+
+- [tests/visual/README.md](../../tests/visual/README.md)：迁移前视觉基线说明、覆盖范围、可复现命令与更新纪律。
 
 ## 约定
 

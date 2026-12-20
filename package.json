@@ -17,6 +17,8 @@
     "prepare": "husky install",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:visual": "pnpm build && node scripts/testing/visual-baseline.mjs",
+    "test:visual:update": "pnpm build && node scripts/testing/visual-baseline.mjs --update",
     "typecheck": "nuxt typecheck --noEmit"
   },
   "dependencies": {

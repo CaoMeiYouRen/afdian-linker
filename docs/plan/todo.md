@@ -1,6 +1,6 @@
 # afdian-linker 规划待办（当前阶段与切片）
 
-> 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2、S3 与 S4 已完成，S5/S6 **未开始**。
+> 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2、S3、S4 与 S5 已完成，S6 **未开始**。
 > 详细实施方案见 [2026-12-20-caomei-ui-migration-plan.md](./2026-12-20-caomei-ui-migration-plan.md)。
 > 当前用户裁定：按方案 B 渐进迁移到 caomei-ui 1.9.0，最终移除 Vuetify 与 PrimeVue；暗色/i18n 后置。
 
@@ -66,9 +66,16 @@
 - [x] 真实浏览器交互验证（生产 `.output` + Chromium 1259，`/tmp/opencode/s4-app-interaction.log`）：AppShell/侧栏/管理员导航、首页、关于、赞助方案选择/留言计数/创建订单/window.open/订单详情跳转、订单表格渲染/排序请求/弹窗/跳转、个人资料/昵称与邮箱弹窗/验证邮件/修改密码跳转、退出登录 Toast/跳转、公共 about/登录入口、390×844 无横向溢出；无 pageerror/console error
 - [x] 质量门、文档同步、独立 Review Gate Pass（无 blocker）、本地中文提交（未 push；批 1 `8f02f80`、批 2 `d972660`、批 3 `10822c2`、批 4 `e7cd0bf`、批 5 `e996ff1` + 文档批次）
 
-## 后续切片（未开始，按顺序推进）
+### S5 — 后台页面迁移（2026-12-21）
 
-- [ ] **S5 后台页面**：admin orders/plans/users/verification-codes/webhook-logs；CaomeiDataTable 服务端分页/排序 API 适配与逐页重写（本轮因工作量/上下文未开始）
+状态：**已完成**；迁移 5 个 admin 页面并移除其 Vuetify/PrimeVue 引用；详情见方案 §12。
+
+- [x] `pages/admin/orders.vue`、`pages/admin/plans.vue`、`pages/admin/users.vue`、`pages/admin/verification-codes.vue`、`pages/admin/webhook-logs.vue` 迁移为 `CaomeiCard/DataTable/Dialog/Form/FormItem/Input/Textarea/Select/Switch/Button/Tag/Tooltip/ProgressSpinner` + caomei Toast；清理这 5 页 Vuetify/PrimeVue/`responsive.scss`/`mdi-*`
+- [x] 保留服务端 DataTable 分页/排序（`lazy`/`manual-sorting`/受控 page/rows/total-records/@page/@sort）、同步爱发电订单（POST `/api/afdian/sync`）、处理超时订单（POST `/api/admin/orders/expire`）、清理无效验证码（POST `/api/admin/verification-codes/cleanup`）、方案新增/编辑/删除/启用切换（POST create/PUT/DELETE）及 Webhook payload 弹窗
+- [x] 补 S4 未覆盖回归：admin/users DataTable 第 2 页翻页请求 `page=2`、390×844 订单详情无溢出、个人中心修改昵称/邮箱后 UI 立即刷新（在既有 `fetchUserInfo` 后合并本地提交字段，保留 API 调用）
+- [x] 视觉脚本保持语义导航/截图，无需旧 admin 页面 DOM 选择器；仅归因更新 5 张 admin 基线，其余 13 张保持 0 diff；连续两次全量 18/18 PASS
+- [x] 真实浏览器交互验证（生产 `.output` + Chromium 1259，`/tmp/opencode/s5-admin-interaction.log`）：admin orders 操作/弹窗/跳转、admin plans 开关/新增 Select/编辑/删除、admin users 多页翻页、verification-codes 清理、webhook-logs payload 弹窗、390 订单详情、无 pageerror/console error；profile 刷新由更新后的 `/tmp/opencode/s4-app-interaction.log` 验证
+- [x] 质量门、文档同步、独立 Review Gate Pass（无 blocker）、本地中文提交（未 push；批 1 `5d98a38`、批 2 `58c70e5`、批 3 `3c77547`、批 4 `97bb952` + 文档批次），随后执行 S6
 - [ ] **S6 旧栈移除与收口**：卸载 Vuetify/PrimeVue/`@mdi/font`/`primeicons`，移除插件/配置/`assets/responsive.scss` 旧类；全量视觉回归、文档同步、最终复审（前置 S5 未完成，本轮未开始）
 
 ## 跳过/待用户确认（本轮未处理）
@@ -81,8 +88,8 @@
 ## 切片通用门禁
 
 - 页面迁移前先跑 `pnpm test:visual`；有意视觉差异须逐项归因并经审查后再 `pnpm test:visual:update`；禁止未归因覆盖基线。
-- 视觉脚本：登录/默认布局/订单详情已使用语义选择器（`input[name="username"/"password"]`、`.caomei-toast`、`.app-nav-toggle`、`.app-sidebar.is-open`、可访问按钮名/`.caomei-dialog`）；S3 公共认证页按标题文本等待；剩余 5 个 admin 页仍含 Vuetify 内容，视觉脚本通过侧栏导航与文本等待截图（`.p-toast-message` 兼容等待保留），S5 迁移 admin 页时同步更新页面交互等待逻辑，S6 后脚本不得再依赖旧 UI DOM。
-- 共存期双 Toast：S2/S3/S4 已迁移页面/布局使用 caomei-ui Toast（显式 `import { useToast as useCaomeiToast } from 'caomei-ui'`）；剩余 5 个 admin 页面仍用 PrimeVue `useToast`（5 文件/17 处 `toast.add`）；caomei-ui 的 `useToast`/`useConfirm` 自动导入仍被 `modules/caomei-ui-coexistence.ts` 临时过滤；S6 卸载 PrimeVue 后删除隔离模块并恢复 caomei-ui 自动导入。
+- 视觉脚本：登录/默认布局/订单详情/认证页已使用语义选择器；S5 admin 页迁移后视觉脚本仍通过侧栏导航与标题文本等待截图（无旧 admin DOM 选择器），仅 `.p-toast-message` 兼容等待待 S6 移除；S6 后脚本不得再依赖旧 UI DOM。
+- 共存期双 Toast：S2-S5 已迁移页面/布局均使用 caomei-ui Toast（显式 `import { useToast as useCaomeiToast } from 'caomei-ui'`）；代码页面中已无 PrimeVue Toast 引用，仅 S6 待移除配置/依赖/coexistence 隔离模块并恢复 caomei-ui `useToast`/`useConfirm` 自动导入。
 - 质量门：`pnpm run lint`、`pnpm run typecheck`、`pnpm test`、`pnpm build`；UI 改动须真实浏览器验证并保留截图证据。
 - 独立 Review Gate Pass；中文 Conventional Commit，单批 ≤10 文件、新增 <800 行；不批量删除；不 push/发布（未获授权）。
 

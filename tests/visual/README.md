@@ -114,4 +114,11 @@
 - 更新前仅 5 张空白布局认证基线（login/register/forgot/reset/login-mobile）diffPixels=0；其余 13 张默认布局基线全部变化：页面尺寸 1440×958→1440×964（新 AppShell 64px 顶栏 + 内部 v-app 900px），`orders-dialog` 维持 1440×900。
 - 归因（相对 S4 前基线，overlap diff 统计）：用户/布局页 about-public 149,619px(10.85%)、home 145,993(10.58%)、checkout 199,896(14.49%)、profile 132,514(9.61%)、orders 134,803(9.77%)、about 156,772(11.36%)、orders-dialog 1,069,513(82.52%)；order-detail 经复审修复嵌套路由高亮后最终为 125,356(9.09%，高亮增量 9,064px bbox 8,127-230,167)；admin 页仅布局变化：admin-orders 159,077(11.53%)、admin-plans 151,145(10.96%)、admin-users 135,950(9.85%)、admin-verification-codes 145,584(10.55%)、admin-webhook-logs 123,853(8.98%)。桌面端侧栏默认收起，基线截图在脚本点击 `.app-nav-toggle` 展开后采集；`app.vue` 仍含 v-app/PrimeVue Toast，S6 移除后需重新基线。
 - 仅更新上述 13 张基线；更新后连续两次全量 `node scripts/testing/visual-baseline.mjs`：18/18 PASS（`/tmp/opencode/s4-final-visual1c.log`、`s4-final-visual2c.log`）。admin 基线仅反映 S4 布局变化，S5 迁移页面内容后再更新。
-- 真实浏览器交互验证（生产 `.output`、Chromium 1259，`/tmp/opencode/s4-app-interaction.log`）：AppShell/侧栏/管理员导航、首页、关于、公共 about/登录入口、赞助方案选择/留言计数/创建订单/window.open/订单详情、订单 DataTable 排序请求/弹窗/跳转、个人中心昵称/邮箱弹窗/验证邮件/修改密码、退出登录 Toast/跳转；390×844 首页/赞助/订单/个人中心/关于无横向溢出；`pageErrors=[]`、`consoleErrors=[]`。
+- 真实浏览器交互验证（生产 `.output`、Chromium 1259，`/tmp/opencode/s4-app-interaction.log`）：AppShell/侧栏/管理员导航、首页、关于、公共 about/登录入口、赞助方案选择/留言计数/创建订单/window.open/订单详情、订单 DataTable 排序请求/弹窗/跳转、个人中心昵称/邮箱弹窗/验证邮件/修改密码（含修改后 UI 刷新断言）、退出登录 Toast/跳转；390×844 首页/赞助/订单/个人中心/关于无横向溢出；`pageErrors=[]`、`consoleErrors=[]`。
+
+## S5 运行记录（2026-12-21）
+
+- S5 迁移 5 个 admin 页面（orders/plans/users/verification-codes/webhook-logs）并补 profile 修改后 UI 刷新；更新前仅这 5 张 admin 基线超阈值，其余 13 张 0 diff。
+- 仅执行 `--grep=admin --update` 更新 5 张基线：admin-orders 60,195px(4.34%) bbox (288,81)-(1391,480)；admin-plans 47,653px(3.43%) bbox (287,81)-(1391,497)；admin-users 29,201px(2.10%) bbox (287,81)-(1391,415)；admin-verification-codes 44,926px(3.24%) bbox (287,81)-(1391,432)；admin-webhook-logs 15,172px(1.09%) bbox (288,81)-(1391,312)。归因均为 Vuetify admin 列表/弹窗/表单/开关/选择器 → caomei 组件与统一 admin 页面布局的预期变化。
+- 更新后连续两次全量 `node scripts/testing/visual-baseline.mjs`：18/18 PASS（复审对齐可排序列后最终日志 `/tmp/opencode/s5-final-visual1b.log`、`s5-final-visual2b.log`；admin-orders/admin-plans 因表头排序图标微调后最终归因 60,133/4.33% 与 47,670/3.43%）。
+- 真实浏览器交互验证（生产 `.output`、Chromium 1259，`/tmp/opencode/s5-admin-interaction.log`）：admin orders 同步/超时/刷新/详情弹窗/跳转；admin plans 开关 PUT/新增 Select+POST/编辑 PUT/删除 DELETE；admin users DataTable 第 2 页 `page=2` 翻页；verification-codes 清理 POST；webhook-logs payload 弹窗；390×844 订单详情无横向溢出；`pageErrors=[]`、`consoleErrors=[]`。

@@ -2,8 +2,8 @@
 
 > 日期：2026-12-20（S1/S2/S3 实施记录追加于 2026-12-21）
 > 状态：**已获用户裁定启动**（方案 B：渐进迁移，最终移除 Vuetify 和 PrimeVue；暗色/i18n 后置）
-> 当前阶段：阶段 0、S1、S2、S3 与 S4 已完成；下一步 S5 后台页面。**已迁移登录/认证/应用壳与用户页，未迁移 5 个后台页面，未移除 Vuetify/PrimeVue**
-> 规划基线：`master` HEAD `2b33e89`（S4 开始前本地 HEAD；阶段 0 前为 `b5c0a80`，S1 前为 `12ba104`，S2 前为 `6e79ce8`，S3 前为 `9c486ee`）
+> 当前阶段：阶段 0、S1、S2、S3、S4 与 S5 已完成；下一步 S6 旧栈移除与收口。**所有页面/布局已迁移 caomei-ui，旧依赖与配置待 S6 移除**
+> 规划基线：`master` HEAD `a1c2034`（S5 开始前本地 HEAD；阶段 0 前为 `b5c0a80`，S1 前为 `12ba104`，S2 前为 `6e79ce8`，S3 前为 `9c486ee`，S4 前为 `2b33e89`）
 > 关联：[todo.md](./todo.md)、[tests/visual/README.md](../../tests/visual/README.md)、[AGENTS.md](../../AGENTS.md)
 
 ## 1. 目标与非目标
@@ -60,7 +60,7 @@
 | **S2 登录页试点**（已完成，2026-12-21，见 §9） | `pages/login.vue`、`layouts/blank.vue`、`scripts/testing/visual-baseline.mjs`、视觉基线（`app.vue` 经核对无需追加改动） | Login 改 caomei Form/FormItem/Input/Password/Button/Card/Toast；保留 Auth0/OAuth 配置读取与现有登录 API；blank 布局迁移 | 仅登录基线归因更新；其他页面无回归；验证登录提交/错误/Toast/键盘/视口；连续两次全量视觉基线通过 |
 | **S3 认证页面**（已完成，2026-12-21，见 §10） | `components/auth-page-card.vue`、`app.vue`、`register.vue`、`forgot-password.vue`、`reset-password.vue`、`change-password.vue`、`email-verify.vue`、`oauth-callback.vue`、`auth0-callback.vue`、视觉基线（登录/认证） | Form/Input/Password/Card/Tooltip/Toast/Result/ProgressSpinner；`layouts/blank.vue` 已在 S2 收口；邮件/认证接口不变 | 7 页真实浏览器交互/错误/成功/回调/视口验证；仅更新 register/forgot/reset 基线；其余页面无回归 |
 | **S4 应用壳与用户页**（已完成，2026-12-21，见 §11） | `layouts/default.vue`、`utils/ui-tone.ts`、`pages/index.vue`、`about.vue`、`checkout.vue`、`orders/index.vue`、`orders/[id].vue`、`profile.vue`、视觉脚本/基线 | 自建 CSS AppShell + caomei Card/DataTable/Tag/Tooltip/Dialog/Form/Alert/Skeleton/ProgressSpinner + lucide 图标；逐页移除 Vuetify/PrimeVue | 交互/响应式/质量门通过；布局影响默认布局基线已归因更新，空白认证页 0 diff |
-| **S5 后台页面** | `pages/admin/orders.vue`、`plans.vue`、`users.vue`、`verification-codes.vue`、`webhook-logs.vue` | 5 个表格页全面改为 CaomeiDataTable（服务端分页/排序/lazy/manualSorting/rowKey/#cell-{key}，必要时局部 composable，不长期保留 Vuetify wrapper）；表单/弹窗/Toast/Tag/Tooltip/Switch | 表格分页/排序/加载/空态/弹窗/操作按钮回归；后台权限与 API 不变；逐页移除 Vuetify/PrimeVue |
+| **S5 后台页面**（已完成，2026-12-21，见 §12） | 5 个 `pages/admin/*.vue`、5 张 admin 基线、`pages/profile.vue` 刷新修正 | 5 个表格页全面改为 CaomeiDataTable（lazy/manualSorting/rowKey/#cell-{key}）+ Card/Dialog/Form/Input/Textarea/Select/Switch/Tag/Tooltip/Toast | 分页/排序/弹窗/开关/清理/同步/超时/增删改回归通过；逐页移除 Vuetify/PrimeVue；仅预期更新 5 张基线 |
 | **S6 旧栈移除与收口** | `package.json`/lock、`nuxt.config.ts`、`plugins/vuetify.ts`、`plugins`/`assets/responsive.scss`、`docs/README.md`、基线 | 卸载 `vuetify`、`vite-plugin-vuetify`、`@mdi/font`、`primeicons`、`primevue`、`@primevue/*`；删除 Vuetify/PrimeVue 配置/imports/类；更新文档 | 全仓无旧库引用；全量视觉基线通过（差异已归因）；lint/typecheck/test/build；打包/体积检查；独立 Review Gate |
 
 **逐页验收通用标准**：页面关键路径和状态在真实浏览器检查；旧 `v-*`/PrimeVue 引用该页清零；`pnpm run typecheck`、`pnpm run lint`、`pnpm test`、`pnpm build` 通过；`pnpm test:visual` 通过（有意差异必须逐项归因并在审查通过后更新基线）；不改变现有 API 契约/用户数据。
@@ -249,3 +249,43 @@
 - 质量门：`pnpm run typecheck`、`pnpm run lint`、`pnpm test`（11 文件/59 例）、`pnpm build`、变更 Vue/TS stylelint、文档 `@lint-md/core` 与相对链接检查、`git diff --check` 均通过（构建日志 `/tmp/opencode/s4-build3.log`）。
 - 独立 Review Gate：**Pass**（无 blocker；已修正残留 Vuetify 工具类、CaomeiTooltip 冗余 prop、方案单选语义、嵌套路由高亮；整改与文档一致性修正后复核维持 Pass）；本地六批中文提交且未 push（批 1 `8f02f80`、批 2 `d972660`、批 3 `10822c2`、批 4 `e7cd0bf`、批 5 `e996ff1`、批 6 文档提交）。
 - **未开始/跳过**：S5（5 个 admin 表格页）本轮因工作量/上下文未开始；S6 前置 S5 未完成，未执行；Docker 钉版本/arm64 优化、AGENTS.md 更新、暗色/i18n、push/发布均跳过/待确认。
+
+## 12. S5 实施记录（2026-12-21）
+
+### 12.1 已完成改动
+
+- **`pages/admin/orders.vue`**：迁移为两个 `CaomeiCard`（"管理后台"操作卡 + "最近订单"表卡）+ `CaomeiDataTable` 11 列（lazy/manual-sorting/受控 page/rows/total-records）+ `CaomeiTooltip`/渠道色块/`CaomeiTag` 状态/`CaomeiButton` 查看（可访问名「查看订单详情」）+ `CaomeiDialog` 订单详情；保留 `/api/admin/orders` 分页/排序查询、`/api/afdian/sync` 请求体 `{page:1,per_page:100}`、`/api/admin/orders/expire`、刷新与 `/orders/:id` 跳转，Toast 全部切换 caomei。
+- **`pages/admin/plans.vue`**：迁移为方案操作卡 + 13 列 `CaomeiDataTable` + `CaomeiSwitch` 启用切换（disabled + `CaomeiProgressSpinner`，保留 `@change` 与 PUT `{enabled}` 加失败回滚）+ `CaomeiDialog` 新增/编辑表单（`CaomeiForm/FormItem/Input/Textarea/CaomeiSelect` 选项 `{title,value}` 通过 `option-label/option-value` 映射，`CaomeiSwitch` 启用）；保留 create POST 与 PUT/DELETE 接口、payload 数值/币种转换、`confirm` 删除确认与 Toast 文案；数字输入使用 `CaomeiInput` + `inputmode`（Caomei Input 不支持 type=number）。
+- **`pages/admin/users.vue`**：迁移为 `CaomeiDataTable` + ID/Auth0Id Tooltip/角色 `CaomeiTag`/时间格式/重置按钮；保留 `/api/admin/users` 分页排序与空实现 `handleResetPassword`（既有逻辑未变）。
+- **`pages/admin/verification-codes.vue`**：迁移为操作卡（`CaomeiButton` 清理无效验证码，`BrushCleaning` 图标）+ 列表卡 `CaomeiDataTable`（类型/验证码/用户/已用 Tag + Tooltip）；保留 GET 列表、POST `/cleanup`、成功 Toast 文案与刷新逻辑。
+- **`pages/admin/webhook-logs.vue`**：迁移为 `CaomeiDataTable` + `CaomeiDialog` payload 预览（`pre.payload-preview`）；保留分页排序、GET 列表、查看数据/关闭逻辑与失败 Toast。
+- **`pages/profile.vue`**（补 S4 未覆盖回归）：修改昵称/邮箱成功后在既有 `userStore.fetchUserInfo()` 调用基础上合并本地已提交字段（`profileOverrides` 累积，优先 fetched 数据再应用本地 trim 后字段），保证 UI 立即刷新且保留原 API 调用；未改变请求体。
+- **复审整改（S5 Review 后）**：对齐 DataTable 可排序列与服务端 enum（users 仅 username/createdAt/updatedAt，plans 仅 createdAt/amount/showAmount，verification-codes 仅 createdAt，orders 增加 amount；admin-orders/admin-plans 基线相应微调并归因）；移除 `plan-form` 无效 `--caomei-font-size-md` 覆盖；profile 本地合并改为 `profileOverrides` + 优先 fetched 数据，并在 mock 始终返回旧 user info 的探针下验证 UI 刷新。
+- **旧栈引用**：5 个 admin 页已无 `<v-*>`/PrimeVue/`mdi-*`/`responsive.scss`；页面层 `mdi-*`/Vuetify/PrimeVue 全部清零。仅剩 S6 待移除的 `plugins/vuetify.ts`、`nuxt.config.ts` Vuetify/PrimeVue 配置、`app.vue` `<v-app>/<Toast/>`、`assets/responsive.scss`、`modules/caomei-ui-coexistence.ts`、`tests/unit/caomei-ui-coexistence.spec.ts` 与 package 依赖。
+
+### 12.2 视觉基线差异归因
+
+- 更新前仅 5 张 admin 基线超出阈值，其余 13 张保持 0 diff；执行 `--grep=admin --update` 仅更新 5 张 admin 基线（未改其他基线）：
+  - `admin-orders`：最终 diff 60,133 px（4.33%），bbox `(288,81)-(1391,480)`（初次更新 60,195；复审对齐 amount 可排序后 header 排序图标微调）
+  - `admin-plans`：最终 diff 47,670 px（3.43%），bbox `(287,81)-(1391,497)`（初次更新 47,653；复审对齐 amount/showAmount 可排序后 header 排序图标微调）
+  - `admin-users`：diff 29,201 px（2.10%），bbox `(287,81)-(1391,415)`
+  - `admin-verification-codes`：diff 44,926 px（3.24%），bbox `(287,81)-(1391,432)`
+  - `admin-webhook-logs`：diff 15,172 px（1.09%），bbox `(288,81)-(1391,312)`
+  - 归因：Vuetify 卡片/按钮/表格/弹窗/开关/选择器/工具类 → caomei 卡片、DataTable、Dialog、Form/Select/Switch 与统一 admin 页面内边距布局的预期变化。
+- 更新后连续两次全量运行 `node scripts/testing/visual-baseline.mjs`：**18/18 PASS**（复审整改后最终日志 `/tmp/opencode/s5-final-visual1b.log`、`s5-final-visual2b.log`），阈值未放宽。
+
+### 12.3 真实浏览器交互验证（生产 `.output` + Chromium 1259）
+
+- 探针 `/tmp/opencode/s5-admin-interaction.log`（全部 PASS）：
+  - admin orders：页面无 Vuetify 节点；同步按钮 POST `/api/afdian/sync` body `{page:1,per_page:100}` 与成功 Toast；处理超时订单 POST `/api/admin/orders/expire`；刷新；订单详情弹窗（含自定义订单号）关闭/查看订单跳转 `/orders/order-1`。
+  - admin plans：开关切换 PUT `/api/admin/plans/plan-1` `{enabled:false}`；新增方案对话框打开 `CaomeiSelect` 选项选择「爱发电」并提交 POST `/api/admin/plans/create`（title/amount/month/description 等正确）；编辑 PUT `{title:'月度支持 Pro'}`；删除确认后 DELETE；均验证无 Vuetify 节点。
+  - admin users：DataTable 渲染；点击「用户名」表头触发 `sort=username` 请求；点击「下一页/第 2 页」触发 `/api/admin/users?...page=2` 请求并渲染第 2 页数据（补 S4 多页翻页缺口）；无 Vuetify 节点。
+  - admin verification-codes：渲染验证码/用户/类型/状态 Tag；清理按钮 POST `/api/admin/verification-codes/cleanup` + 成功 Toast；无 Vuetify 节点。
+  - admin webhook-logs：渲染日志；点击查看数据打开 `CaomeiDialog` payload 预览并关闭；无 Vuetify 节点。
+  - 390×844 订单详情页无横向溢出；全流程 `pageErrors=[]`、`consoleErrors=[]`。
+- S4 漏项复测（`/tmp/opencode/s4-app-interaction.log`）：mock `/api/user/info` 始终返回旧数据时，个人中心修改昵称/邮箱后 UI 仍立即显示新昵称/`new@example.com`（`profileOverrides` 本地合并刷新修复有效），验证邮件/修改密码/登出流程仍通过。
+
+### 12.4 质量门与本轮收口
+
+- 质量门：`pnpm run typecheck`、`pnpm run lint`、`pnpm test`（11 文件/59 例）、`pnpm build`、变更 Vue stylelint、`@lint-md/core` 与相对链接检查、`git diff --check` 均通过；`pnpm build` 最终日志 `/tmp/opencode/s5-build4.log`。
+- 独立 Review Gate：**Pass**（无 blocker；警告项已整改：可排序列对齐服务端 enum、profile 刷新优先 fetched+overrides 并在旧数据 mock 下验证、移除无效 token 覆盖）；本地五批中文提交且未 push（批 1 `5d98a38`、批 2 `58c70e5`、批 3 `3c77547`、批 4 `97bb952`、批 5 文档提交）；S6 随后执行。

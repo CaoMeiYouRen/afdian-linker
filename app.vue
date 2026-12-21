@@ -1,14 +1,16 @@
 <template>
     <div>
         <CaomeiConfigProvider locale="zh-CN">
-            <CaomeiToastProvider>
-                <Toast />
-                <NuxtLayout>
-                    <v-app>
-                        <NuxtPage />
-                    </v-app>
-                </NuxtLayout>
-            </CaomeiToastProvider>
+            <CaomeiTooltipProvider>
+                <CaomeiToastProvider>
+                    <Toast />
+                    <NuxtLayout>
+                        <v-app>
+                            <NuxtPage />
+                        </v-app>
+                    </NuxtLayout>
+                </CaomeiToastProvider>
+            </CaomeiTooltipProvider>
         </CaomeiConfigProvider>
     </div>
 </template>

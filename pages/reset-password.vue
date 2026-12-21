@@ -1,71 +1,90 @@
 <template>
-    <div class="reset-container">
-        <v-card
-            class="mx-auto my-auto reset-card"
-            max-width="800"
-            min-width="500"
-            elevation="8"
+    <AuthPageCard title="重置密码">
+        <template #icon>
+            <KeyRound
+                :size="32"
+                aria-hidden="true"
+            />
+        </template>
+
+        <CaomeiForm
+            class="reset-form"
+            novalidate
+            @submit="handleSubmit"
         >
-            <v-card-title class="font-weight-bold pa-6 text-center text-h5">
-                <v-icon
-                    size="32"
-                    color="primary"
-                    class="mr-2"
+            <div class="reset-body">
+                <CaomeiFormItem
+                    label="新密码"
+                    name="password"
+                    :model-value="form.password"
+                    :validate="validatePassword"
+                    required
                 >
-                    mdi-lock-reset
-                </v-icon>
-                重置密码
-            </v-card-title>
-            <v-form @submit.prevent="handleSubmit">
-                <v-card-text class="pa-6">
-                    <v-text-field
-                        v-model="form.password"
-                        label="新密码"
-                        type="password"
-                        required
-                        outlined
-                        prepend-inner-icon="mdi-lock"
-                        :rules="passwordRules"
-                        class="mb-4"
-                    />
-                    <v-text-field
-                        v-model="form.confirm"
-                        label="确认新密码"
-                        type="password"
-                        required
-                        outlined
-                        prepend-inner-icon="mdi-lock-check"
-                        :rules="[
-                            v => !!v || '请确认新密码',
-                            v => v === form.password || '两次输入的密码不一致'
-                        ]"
-                    />
-                </v-card-text>
-                <v-card-actions class="pb-6 px-6">
-                    <v-btn
-                        type="submit"
-                        color="primary"
-                        block
-                        :loading="loading"
-                        class="reset-btn text-h6"
-                        elevation="2"
-                        variant="elevated"
-                    >
-                        确认重置
-                    </v-btn>
-                </v-card-actions>
-                <div class="pb-6 text-center">
-                    <v-btn
-                        variant="text"
-                        color="primary"
-                        @click="goToLogin"
-                    >
-                        返回登录
-                    </v-btn>
-                </div>
-            </v-form>
-        </v-card>
-    </div>
+                    <template #default="field">
+                        <CaomeiPassword
+                            :id="field.id"
+                            v-model="form.password"
+                            :name="field.name"
+                            autocomplete="new-password"
+                            placeholder="请输入新密码"
+                            :invalid="field.invalid"
+                            :required="field.required"
+                            :aria-required="field['aria-required']"
+                            :aria-labelledby="field['aria-labelledby']"
+                            :aria-describedby="field['aria-describedby']"
+                        />
+                    </template>
+                </CaomeiFormItem>
+
+                <CaomeiFormItem
+                    label="确认新密码"
+                    name="confirm"
+                    :model-value="form.confirm"
+                    :validate="validateConfirm"
+                    required
+                >
+                    <template #default="field">
+                        <CaomeiPassword
+                            :id="field.id"
+                            v-model="form.confirm"
+                            :name="field.name"
+                            autocomplete="new-password"
+                            placeholder="请再次输入新密码"
+                            :invalid="field.invalid"
+                            :required="field.required"
+                            :aria-required="field['aria-required']"
+                            :aria-labelledby="field['aria-labelledby']"
+                            :aria-describedby="field['aria-describedby']"
+                        />
+                    </template>
+                </CaomeiFormItem>
+            </div>
+
+            <div class="reset-actions">
+                <CaomeiButton
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    block
+                    :loading="loading"
+                    class="reset-btn"
+                >
+                    确认重置
+                </CaomeiButton>
+            </div>
+
+            <div class="reset-footer">
+                <CaomeiButton
+                    variant="ghost"
+                    tone="primary"
+                    class="reset-link"
+                    @click="goToLogin"
+                >
+                    返回登录
+                </CaomeiButton>
+            </div>
+        </CaomeiForm>
+    </AuthPageCard>
 </template>
 
 <script setup lang="ts">
@@ -73,21 +92,41 @@ definePageMeta({
     layout: 'blank',
 })
 
-import { useToast } from 'primevue/usetoast'
+import { useToast as useCaomeiToast } from 'caomei-ui'
+import { KeyRound } from '@lucide/vue'
+
 const route = useRoute()
-const toast = useToast()
+const toast = useCaomeiToast()
 const loading = ref(false)
 const form = reactive({ password: '', confirm: '' })
-const passwordRules = [
-    (v: string) => !!v || '新密码不能为空',
-    (v: string) => v.length >= 6 || '密码长度至少为6位',
-]
+
+function validatePassword(value: unknown) {
+    const password = typeof value === 'string' ? value : ''
+    if (!password) {
+        return '新密码不能为空'
+    }
+    return password.length >= 6 ? '' : '密码长度至少为6位'
+}
+
+function validateConfirm(value: unknown) {
+    const confirm = typeof value === 'string' ? value : ''
+    if (!confirm) {
+        return '请确认新密码'
+    }
+    return confirm === form.password ? '' : '两次输入的密码不一致'
+}
+
 function goToLogin() {
     navigateTo('/login')
 }
+
 async function handleSubmit() {
     if (form.password !== form.confirm) {
-        toast.add({ severity: 'warn', summary: '警告', detail: '两次输入的密码不一致', life: 5000 })
+        toast.warning({
+            title: '警告',
+            description: '两次输入的密码不一致',
+            duration: 5000,
+        })
         return
     }
     loading.value = true
@@ -97,13 +136,21 @@ async function handleSubmit() {
             body: { token: route.query.token, password: form.password },
         })
         if (data.value?.statusCode === 200) {
-            toast.add({ severity: 'success', summary: '成功', detail: '密码重置成功', life: 3000 })
+            toast.success({
+                title: '成功',
+                description: '密码重置成功',
+                duration: 3000,
+            })
             navigateTo('/login')
             return
         }
         throw new Error(getErrorMessage(error.value) || '重置失败')
     } catch (e: any) {
-        toast.add({ severity: 'error', summary: '错误', detail: e.message || '重置失败', life: 5000 })
+        toast.danger({
+            title: '错误',
+            description: e.message || '重置失败',
+            duration: 5000,
+        })
     } finally {
         loading.value = false
     }
@@ -111,29 +158,66 @@ async function handleSubmit() {
 </script>
 
 <style lang="scss" scoped>
-.reset-container {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, #1976D2  0%, #764ba2 100%);
-    padding: 20px;
+.reset-form {
+    --caomei-form-gap: 0;
+    --caomei-font-size-md: 16px;
+    --caomei-control-height-md: 48px;
+    --caomei-input-radius: 8px;
+    --caomei-form-item-label-font-size: 14px;
+    --caomei-form-item-label-line-height: 1.4;
+    --caomei-form-item-label-gap: 6px;
+    --caomei-form-item-message-font-size: 12px;
+    --caomei-form-item-message-line-height: 1.4;
+    --caomei-form-item-message-gap: 4px;
 }
 
-.reset-card {
-    border-radius: 16px !important;
-    backdrop-filter: blur(10px);
-    background: rgb(255, 255, 255, 0.95) !important;
+.reset-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 0 24px;
+}
+
+.reset-actions {
+    padding: 16px 24px 0;
+}
+
+.reset-footer {
+    display: flex;
+    justify-content: center;
+    padding: 12px 24px 24px;
 }
 
 .reset-btn {
+    --caomei-button-height: 52px;
+    --caomei-button-radius: 8px;
+    --caomei-button-font-size: 16px;
+    --caomei-button-padding-x: 16px;
+
+    font-weight: 500;
     letter-spacing: 2px;
-    text-transform: none;
-    border-radius: 8px;
-    height: 52px !important;
 }
 
-.v-text-field {
-    border-radius: 8px;
+.reset-link {
+    --caomei-button-height: 36px;
+    --caomei-button-padding-x: 12px;
+}
+
+@media (width <= 600px) {
+    .reset-body {
+        padding: 0 12px;
+    }
+
+    .reset-actions {
+        padding: 16px 12px 0;
+    }
+
+    .reset-footer {
+        padding: 8px 12px 16px;
+    }
+
+    .reset-btn {
+        --caomei-button-height: 44px;
+    }
 }
 </style>

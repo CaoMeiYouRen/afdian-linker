@@ -1,90 +1,156 @@
 <template>
-    <v-card
-        class="mx-auto my-12"
-    >
-        <v-card-title class="pa-6 text-center text-h5">
-            修改密码
-        </v-card-title>
-        <v-divider />
-        <p class="pa-4 text-center">
-            请填写当前密码和新密码，密码长度至少为6位。
-            <br>
-            密码建议包含大写字母、小写字母和数字。
-            <br>
-            <span class="text-red-darken-2">注意：通过第三方注册的用户，请通过「忘记密码」页面重置初始密码。</span>
-        </p>
-        <v-divider />
-        <v-form @submit.prevent="handleSubmit">
-            <v-card-text>
-                <v-text-field
-                    v-model="form.oldPassword"
-                    label="当前密码"
-                    type="password"
-                    required
-                    outlined
-                    prepend-inner-icon="mdi-lock"
-                    :rules="[v => !!v || '当前密码不能为空']"
-                />
-
-                <v-text-field
-                    v-model="form.newPassword"
-                    label="新密码"
-                    type="password"
-                    required
-                    outlined
-                    prepend-inner-icon="mdi-lock-plus"
-                    :rules="passwordRules"
-                />
-
-                <v-text-field
-                    v-model="form.confirmPassword"
-                    label="确认新密码"
-                    type="password"
-                    required
-                    outlined
-                    prepend-inner-icon="mdi-lock-check"
-                    :rules="[
-                        v => !!v || '请确认新密码',
-                        v => v === form.newPassword || '两次输入的密码不一致'
-                    ]"
-                />
-            </v-card-text>
-
-            <v-card-actions class="pb-6 px-6">
-                <v-btn
-                    type="submit"
-                    color="primary"
-                    variant="elevated"
-                    block
-                    large
-                    :loading="loading"
-                    elevation="2"
-                >
-                    确认修改
-                </v-btn>
-            </v-card-actions>
-
-            <div class="pb-6 text-center">
-                <v-tooltip text="点击前往「忘记密码」页面重置初始密码" location="top">
-                    <template #activator="{props}">
-                        <v-btn
-                            variant="text"
-                            color="secondary"
-                            class="ml-2"
-                            v-bind="props"
-                            @click="goToForgot"
-                        >
-                            忘记密码？
-                        </v-btn>
-                    </template>
-                </v-tooltip>
+    <div class="change-password-page">
+        <CaomeiCard
+            class="change-password-card"
+            variant="elevated"
+            padding="none"
+        >
+            <div class="change-password-header">
+                <span class="change-password-icon">
+                    <KeyRound
+                        :size="32"
+                        aria-hidden="true"
+                    />
+                </span>
+                <h1 class="change-password-title">
+                    修改密码
+                </h1>
             </div>
-        </v-form>
-    </v-card>
+
+            <CaomeiDivider />
+
+            <p class="change-password-hint">
+                请填写当前密码和新密码，密码长度至少为6位。
+                <br>
+                密码建议包含大写字母、小写字母和数字。
+                <br>
+                <span class="change-password-warning">
+                    注意：通过第三方注册的用户，请通过「忘记密码」页面重置初始密码。
+                </span>
+            </p>
+
+            <CaomeiDivider />
+
+            <CaomeiForm
+                class="change-password-form"
+                novalidate
+                @submit="handleSubmit"
+            >
+                <div class="change-password-body">
+                    <CaomeiFormItem
+                        label="当前密码"
+                        name="oldPassword"
+                        :model-value="form.oldPassword"
+                        :validate="validateOldPassword"
+                        required
+                    >
+                        <template #default="field">
+                            <CaomeiPassword
+                                :id="field.id"
+                                v-model="form.oldPassword"
+                                :name="field.name"
+                                autocomplete="current-password"
+                                placeholder="请输入当前密码"
+                                :invalid="field.invalid"
+                                :required="field.required"
+                                :aria-required="field['aria-required']"
+                                :aria-labelledby="field['aria-labelledby']"
+                                :aria-describedby="field['aria-describedby']"
+                            />
+                        </template>
+                    </CaomeiFormItem>
+
+                    <CaomeiFormItem
+                        label="新密码"
+                        name="newPassword"
+                        :model-value="form.newPassword"
+                        :validate="validateNewPassword"
+                        required
+                    >
+                        <template #default="field">
+                            <CaomeiPassword
+                                :id="field.id"
+                                v-model="form.newPassword"
+                                :name="field.name"
+                                autocomplete="new-password"
+                                placeholder="请输入新密码"
+                                :invalid="field.invalid"
+                                :required="field.required"
+                                :aria-required="field['aria-required']"
+                                :aria-labelledby="field['aria-labelledby']"
+                                :aria-describedby="field['aria-describedby']"
+                            />
+                        </template>
+                    </CaomeiFormItem>
+
+                    <CaomeiFormItem
+                        label="确认新密码"
+                        name="confirmPassword"
+                        :model-value="form.confirmPassword"
+                        :validate="validateConfirmPassword"
+                        required
+                    >
+                        <template #default="field">
+                            <CaomeiPassword
+                                :id="field.id"
+                                v-model="form.confirmPassword"
+                                :name="field.name"
+                                autocomplete="new-password"
+                                placeholder="请再次输入新密码"
+                                :invalid="field.invalid"
+                                :required="field.required"
+                                :aria-required="field['aria-required']"
+                                :aria-labelledby="field['aria-labelledby']"
+                                :aria-describedby="field['aria-describedby']"
+                            />
+                        </template>
+                    </CaomeiFormItem>
+                </div>
+
+                <div class="change-password-actions">
+                    <CaomeiButton
+                        type="submit"
+                        variant="primary"
+                        size="lg"
+                        block
+                        :loading="loading"
+                        class="change-password-btn"
+                    >
+                        确认修改
+                    </CaomeiButton>
+                </div>
+
+                <div class="change-password-footer">
+                    <CaomeiTooltip
+                        content="点击前往「忘记密码」页面重置初始密码"
+                        :delay-duration="300"
+                    >
+                        <CaomeiTooltipTrigger
+                            as-child
+                            unstyled
+                        >
+                            <CaomeiButton
+                                variant="ghost"
+                                tone="neutral"
+                                class="change-password-link"
+                                @click="goToForgot"
+                            >
+                                忘记密码？
+                            </CaomeiButton>
+                        </CaomeiTooltipTrigger>
+                        <CaomeiTooltipContent side="top">
+                            点击前往「忘记密码」页面重置初始密码
+                        </CaomeiTooltipContent>
+                    </CaomeiTooltip>
+                </div>
+            </CaomeiForm>
+        </CaomeiCard>
+    </div>
 </template>
 
 <script setup lang="ts">
-import { useToast } from 'primevue/usetoast'
+import { useToast as useCaomeiToast } from 'caomei-ui'
+import { KeyRound } from '@lucide/vue'
 
 const form = reactive({
     oldPassword: '',
@@ -93,23 +159,34 @@ const form = reactive({
 })
 
 const loading = ref(false)
-const toast = useToast()
+const toast = useCaomeiToast()
 
-const passwordRules = [
-    (v: string) => !!v || '新密码不能为空',
-    (v: string) => v.length >= 6 || '密码长度至少为6位',
-    // (v: string) => /[A-Z]/.test(v) || '密码需包含大写字母',
-    // (v: string) => /[a-z]/.test(v) || '密码需包含小写字母',
-    // (v: string) => /[0-9]/.test(v) || '密码需包含数字',
-]
+function validateOldPassword(value: unknown) {
+    return value ? '' : '当前密码不能为空'
+}
+
+function validateNewPassword(value: unknown) {
+    const password = typeof value === 'string' ? value : ''
+    if (!password) {
+        return '新密码不能为空'
+    }
+    return password.length >= 6 ? '' : '密码长度至少为6位'
+}
+
+function validateConfirmPassword(value: unknown) {
+    const confirmPassword = typeof value === 'string' ? value : ''
+    if (!confirmPassword) {
+        return '请确认新密码'
+    }
+    return confirmPassword === form.newPassword ? '' : '两次输入的密码不一致'
+}
 
 async function handleSubmit() {
     if (form.newPassword !== form.confirmPassword) {
-        toast.add({
-            severity: 'warn',
-            summary: '警告',
-            detail: '两次输入的密码不一致',
-            life: 5000,
+        toast.warning({
+            title: '警告',
+            description: '两次输入的密码不一致',
+            duration: 5000,
         })
         return
     }
@@ -124,22 +201,20 @@ async function handleSubmit() {
             },
         })
         if (data.value?.statusCode === 200) {
-            toast.add({
-                severity: 'success',
-                summary: '成功',
-                detail: '密码修改成功',
-                life: 3000,
+            toast.success({
+                title: '成功',
+                description: '密码修改成功',
+                duration: 3000,
             })
             navigateTo('/')
             return
         }
         throw new Error(getErrorMessage(error.value) || '修改密码失败')
     } catch (error: any) {
-        toast.add({
-            severity: 'error',
-            summary: '错误',
-            detail: error.message || '修改密码失败',
-            life: 5000,
+        toast.danger({
+            title: '错误',
+            description: error.message || '修改密码失败',
+            duration: 5000,
         })
     } finally {
         loading.value = false
@@ -149,30 +224,146 @@ async function handleSubmit() {
 function goToForgot() {
     navigateTo('/forgot-password')
 }
-
 </script>
 
 <style lang="scss" scoped>
-@import "@/assets/responsive";
+.change-password-page {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 48px 16px;
+    box-sizing: border-box;
+}
 
-.v-card {
+.change-password-card {
+    --caomei-card-radius: 16px;
+    --caomei-card-bg: rgb(255, 255, 255, 0.95);
+    --caomei-card-shadow: 0 1px 2px rgb(0, 0, 0, 0.3), 0 1px 3px 1px rgb(0, 0, 0, 0.15);
+
     width: 100%;
     max-width: 600px;
     min-width: 320px;
     box-sizing: border-box;
-    border-radius: 16px !important;
     backdrop-filter: blur(10px);
-    background: rgb(255, 255, 255, 0.95) !important;
+    overflow: hidden;
 }
 
-.v-btn {
+.change-password-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    color: var(--caomei-color-text);
+}
+
+.change-password-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--caomei-color-primary);
+}
+
+.change-password-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.change-password-hint {
+    margin: 0;
+    padding: 16px 24px;
+    color: var(--caomei-color-text);
+    font-size: 14px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+.change-password-warning {
+    color: var(--caomei-color-danger-text);
+}
+
+.change-password-form {
+    --caomei-form-gap: 0;
+    --caomei-font-size-md: 16px;
+    --caomei-control-height-md: 48px;
+    --caomei-input-radius: 8px;
+    --caomei-form-item-label-font-size: 14px;
+    --caomei-form-item-label-line-height: 1.4;
+    --caomei-form-item-label-gap: 6px;
+    --caomei-form-item-message-font-size: 12px;
+    --caomei-form-item-message-line-height: 1.4;
+    --caomei-form-item-message-gap: 4px;
+}
+
+.change-password-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 24px 0;
+}
+
+.change-password-actions {
+    padding: 16px 24px 0;
+}
+
+.change-password-footer {
+    display: flex;
+    justify-content: center;
+    padding: 12px 24px 24px;
+}
+
+.change-password-btn {
+    --caomei-button-height: 52px;
+    --caomei-button-radius: 8px;
+    --caomei-button-font-size: 16px;
+    --caomei-button-padding-x: 16px;
+
+    font-weight: 500;
     letter-spacing: 2px;
-    text-transform: none;
-    border-radius: 8px;
-    height: 52px !important;
 }
 
-.v-text-field {
-    border-radius: 8px;
+.change-password-link {
+    --caomei-button-height: 36px;
+    --caomei-button-padding-x: 12px;
+    --caomei-button-text: #48A9A6;
+}
+
+@media (width <= 600px) {
+    .change-password-page {
+        padding: 16px 8px;
+    }
+
+    .change-password-card {
+        --caomei-card-radius: 0;
+        --caomei-card-shadow: none;
+
+        max-width: 100vw;
+        min-width: 0;
+    }
+
+    .change-password-header {
+        padding: 16px 12px;
+    }
+
+    .change-password-hint {
+        padding: 12px;
+    }
+
+    .change-password-body {
+        padding: 16px 12px 0;
+    }
+
+    .change-password-actions {
+        padding: 16px 12px 0;
+    }
+
+    .change-password-footer {
+        padding: 8px 12px 16px;
+    }
+
+    .change-password-btn {
+        --caomei-button-height: 44px;
+    }
 }
 </style>

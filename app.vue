@@ -3,11 +3,8 @@
         <CaomeiConfigProvider locale="zh-CN">
             <CaomeiTooltipProvider>
                 <CaomeiToastProvider>
-                    <Toast />
                     <NuxtLayout>
-                        <v-app>
-                            <NuxtPage />
-                        </v-app>
+                        <NuxtPage />
                     </NuxtLayout>
                 </CaomeiToastProvider>
             </CaomeiTooltipProvider>

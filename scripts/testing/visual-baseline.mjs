@@ -417,7 +417,6 @@ async function loginAsAdmin(page) {
     await page.waitForLoadState('networkidle')
     // 等待登录成功的 caomei-ui Toast（duration=3000）消失，避免 Toast 进入基线。
     await page.locator('.caomei-toast').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {})
-    await page.locator('.p-toast-message').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {})
 }
 
 async function captureAuthenticatedPages(page) {

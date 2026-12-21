@@ -1,24 +1,14 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { defineNuxtConfig } from 'nuxt/config'
-import vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
-import Aura from '@primevue/themes/aura'
 
 export default defineNuxtConfig({
     compatibilityDate: '2025-03-15',
     devtools: { enabled: true },
     css: [
         '@/assets/caomei-theme.css',
+        '@/assets/base.css',
     ],
-    build: {
-        transpile: ['vuetify'],
-    },
     modules: [
-        (_options, nuxt) => {
-            nuxt.hooks.hook('vite:extendConfig', (config) => {
-                config.plugins?.push(vuetify({ autoImport: true }))
-            })
-        },
-        '@primevue/nuxt-module',
         'caomei-ui/nuxt',
         '@pinia/nuxt',
         '@sentry/nuxt/module',
@@ -33,11 +23,6 @@ export default defineNuxtConfig({
         componentIslands: true,
     },
     vite: {
-        vue: {
-            template: {
-                transformAssetUrls,
-            },
-        },
         resolve: {
             alias: {
             },
@@ -109,19 +94,9 @@ export default defineNuxtConfig({
             },
         },
     },
-    primevue: {
-        components: {
-            include: ['Toast'],
-        },
-        options: {
-            theme: {
-                preset: Aura,
-            },
-        },
-    },
-    // caomei-ui 基座：与 Vuetify/PrimeVue 共存，页面迁移按切片进行；暗色/i18n 后置。
+    // caomei-ui 统一组件库（Vuetify/PrimeVue 已在 S6 移除）；暗色/i18n 后置。
     // 主题 token 覆盖在 assets/caomei-theme.css，避免 caomeiUI.theme 生成的虚拟 CSS 在 dev 下 404。
-    // 控件密度在 S2 起按页面视觉基线逐页校准。
+    // 控件密度按页面视觉基线逐页校准。
     caomeiUI: {
         prefix: 'Caomei',
         darkMode: false,

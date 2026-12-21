@@ -51,7 +51,7 @@
     "nuxt": "^4.6.4",
     "p-queue": "^10.0.0",
     "pg": "^8.23.1",
-    "pinia": "^4.1.0",
+    "pinia": "^4.1.1",
     "push-all-in-one": "^4.8.0",
     "reflect-metadata": "^0.2.2",
     "typeorm": "^0.3.31",

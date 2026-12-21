@@ -1,6 +1,6 @@
 # afdian-linker 视觉基线与截图回归
 
-> 本目录维护 caomei-ui 迁移的视觉基线：阶段 0 采集迁移前（Vuetify + PrimeVue）基线；S2 起登录页已迁移为 caomei-ui，因此 `login.png` / `login-mobile.png` 已按差异归因更新为 S2 后基线，其余页面仍为迁移前基线。用于后续逐页迁移识别意外回归与记录已接受的有意视觉变化。
+> 本目录维护 caomei-ui 迁移的视觉基线：阶段 0 采集迁移前（Vuetify + PrimeVue）基线；S2 起登录页迁移为 caomei-ui（`login.png` / `login-mobile.png` 更新）；S3 迁移 register/forgot-password/reset-password（对应 3 张基线已按归因更新），其余页面仍为迁移前基线。用于后续逐页迁移识别意外回归与记录已接受的有意视觉变化。
 > 迁移方案见 [docs/plan/2026-12-20-caomei-ui-migration-plan.md](../../docs/plan/2026-12-20-caomei-ui-migration-plan.md)；阶段与切片见 [docs/plan/todo.md](../../docs/plan/todo.md)。
 
 ## 入口与命令
@@ -36,9 +36,9 @@
 |:---|:---|:---|
 | `login.png` | `/login` | **S2 后**公开登录页（caomei-ui Card/Form/Input/Password/Button，空白布局） |
 | `login-mobile.png` | `/login`（390×844） | **S2 后**登录页移动端基础布局 |
-| `register.png` | `/register` | 注册页表单（tooltip/输入框/按钮） |
-| `forgot-password.png` | `/forgot-password` | 找回密码页 |
-| `reset-password.png` | `/reset-password?token=visual-token` | 重置密码页 |
+| `register.png` | `/register` | **S3 后**注册页表单（caomei AuthPageCard/Form/Tooltip/Input/Password/Button） |
+| `forgot-password.png` | `/forgot-password` | **S3 后**找回密码页（caomei 表单/按钮） |
+| `reset-password.png` | `/reset-password?token=visual-token` | **S3 后**重置密码页（caomei 双密码表单） |
 | `about-public.png` | `/about`（未登录） | 公开关于页（布局顶栏未登录态） |
 | `home.png` | `/`（管理员已登录） | 首页欢迎区与管理员/赞助入口（侧栏打开态） |
 | `checkout.png` | `/checkout` | 赞助页（套餐卡片/表单） |
@@ -58,7 +58,7 @@
 - 脚本在浏览器上下文对 `**/api/**` 统一注册确定性 mock（包括 `auth0-connections`、`oauth-config`、用户、套餐、订单、验证码、Webhook 数据；固定日期 2026-01-01～04）；公开页 SSR 期间由服务端内部发起的请求不经过浏览器 route，由服务自身处理（未配置环境返回空/禁用状态）。
 - 登录后页面通过真实登录页触发客户端会话：`/api/auth/login` mock 返回成功、`/api/user/info` mock 返回管理员用户，随后通过侧栏真实点击进行客户端导航。因此页面渲染的是真实 Vuetify 页面，但业务数据是确定性的测试夹具，不代表生产数据。
 - 等待登录成功 caomei-ui Toast（`duration=3000ms`，`.caomei-toast` detached）消失后才开始截图，同时保留 `.p-toast-message` 兼容等待，避免 Toast 进入基线。
-- **迁移期间维护约束**：登录流程已改用语义选择器（`input[name="username"/"password"]`、`button` 登录、`.caomei-toast` detached 等待），不再依赖登录页已移除的 Vuetify/PrimeVue DOM；其余未迁移页面/默认布局仍使用 Vuetify/PrimeVue DOM 选择器（`.v-navigation-drawer--active`、`.v-app-bar-nav-icon`、`button:has(.mdi-eye)`、`.v-dialog`、`.p-toast-message` 等）。S3/S4/S5 迁移对应页面/布局时必须同步更新这些选择器与等待条件，S6 完成移除旧 UI 后脚本不得再依赖 `.v-*`/PrimeVue DOM，并重新验证基线可复现。
+- **迁移期间维护约束**：登录流程已改用语义选择器（`input[name="username"/"password"]`、`button` 登录、`.caomei-toast` detached 等待），不再依赖登录页已移除的 Vuetify/PrimeVue DOM；S3 的 register/forgot/reset 公共页仅按标题文本等待，不需旧 UI 选择器（表单交互由 S3 浏览器探针覆盖）；其余未迁移页面/默认布局仍使用 Vuetify/PrimeVue DOM 选择器（`.v-navigation-drawer--active`、`.v-app-bar-nav-icon`、`button:has(.mdi-eye)`、`.v-dialog`、`.p-toast-message` 等）。S4/S5 迁移对应页面/布局时必须同步更新这些选择器与等待条件，S6 完成移除旧 UI 后脚本不得再依赖 `.v-*`/PrimeVue DOM，并重新验证基线可复现。
 
 ## 未覆盖边界（阶段 0 明确接受）
 
@@ -99,3 +99,11 @@
 - `orders-dialog` 的 96px 差异：仅状态 `v-chip`（支付成功）上下各 1 行背景像素（芯片高度 26px→24px），来自本次构建 CSS chunk 顺序对 Vuetify `.v-field .v-chip` 与 `.v-chip--size-small` 等高特异性规则的排序变化；芯片文字/位置不变，阈值内通过且未更新基线；S4/S6 迁移该页时自然消除。
 - 更新后连续两次全量 `node scripts/testing/visual-baseline.mjs`：18/18 PASS；`login` / `login-mobile` 及其余 15 张为 `diffPixels=0`，`orders-dialog` 为 96px（阈值内）。
 - 真实浏览器交互验证（生产 `.output`、Chromium 1259）：空表单必填错误、部分填写校验、错误清除、密码显隐、回车提交、loading（`aria-busy`/disabled/spinner）、caomei Toast success/warning/danger、跳转 `/` 与 `/change-password`、401 失败停留并复位、OAuth 条件按钮；1280×720/768×1024/390×844/320×640 无横向溢出；各流程无 `pageerror`，成功流程/生产探针无 `console.error`（401 失败流程保留既有 `console.error(error)` 日志）。dev server `/login` 200，无错误/404，主色 `#1976D2`。
+
+## S3 运行记录（2026-12-21）
+
+- S3 迁移 7 个认证页面（register/forgot-password/reset-password/change-password/email-verify/oauth-callback/auth0-callback）与新增 `components/auth-page-card.vue`；先运行未更新比对，仅 `register` / `forgot-password` / `reset-password` 超阈值，其余 15 张通过（`orders-dialog` 96px ≤100px 阈值，未更新）。
+- 仅更新 3 张认证页基线：执行 `--grep=password --update`（forgot/reset）与 `--grep=register --update`（register）；未更新其他页面基线。
+- 差异归因（相对 S3 前基线）：`register.png` 164,295 / 1,296,000 px（12.68%），bbox `(419,81)-(1020,820)`；`forgot-password.png` 103,825 / 1,296,000 px（8.01%），bbox `(419,267)-(1020,634)`；`reset-password.png` 136,473 / 1,296,000 px（10.53%），bbox `(419,228)-(1020,673)`；三者均仅覆盖卡片区域且页面渐变背景/1440×900 视口不变，归因于 Vuetify → caomei 卡片/表单标签/输入/密码组件/按钮/图标与 reset 卡片宽度（800→600）的预期变化。
+- 更新后连续两次全量运行 `node scripts/testing/visual-baseline.mjs`：18/18 PASS；`orders-dialog` 仍为 96px（阈值内未更新）；其他 17 张 diffPixels=0（含 S2 登录基线）。
+- 真实浏览器交互验证（生产 `.output`、Chromium 1259，`/tmp/opencode/s3-auth-interaction2.log`）：register 校验/tooltip/loading/success+失败 Toast/API 请求体；forgot/reset/change-password 校验/请求体/Toast/跳转；email-verify/OAuth/Auth0 回调成功与失败分支/定时跳转；1280×720/768×1024/390×844/320×640 公开认证页无横向溢出，390×844 change-password 与回调页无横向溢出；所有流程无 `pageerror`，register/forgot/reset 成功与常规流程无 `console.error`（register 失败分支保留既有日志）；change-password/OAuth/Auth0 流程未单独断言 console，仅断言 pageerror/DOM/Toast。

@@ -1,6 +1,6 @@
 # afdian-linker 规划待办（当前阶段与切片）
 
-> 本文件登记用户已批准启动的迁移阶段；阶段 0、S1 与 S2 已完成，S3 及后续切片均**未开始**。
+> 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2 与 S3 已完成，S4/S5/S6 **未开始**。
 > 详细实施方案见 [2026-12-20-caomei-ui-migration-plan.md](./2026-12-20-caomei-ui-migration-plan.md)。
 > 当前用户裁定：按方案 B 渐进迁移到 caomei-ui 1.9.0，最终移除 Vuetify 与 PrimeVue；暗色/i18n 后置。
 
@@ -41,18 +41,37 @@
 - [x] 工程前置核验：`engines.node >=22`、CI `node-version: lts/*`、caomei-ui 要求 Node>=22；本地 Docker 缓存基础镜像 `caomeiyouren/alpine-nodejs:latest` Node `v24.18.1`；arm64/QEMU 构建超时风险仅记录，不扩范围优化
 - [x] 质量门、文档同步、独立 Review Gate Pass（无 blocker）、本地中文提交（未 push；批 1 `6ae6de0` + 文档批次）
 
-## 后续切片（均未开始，按顺序推进）
+### S3 — 认证页面迁移（2026-12-21）
 
-- [ ] **S3 认证页面**：register/forgot-password/reset-password/change-password/email-verify/oauth-callback/auth0-callback；移除这些页面 PrimeVue/Vuetify 引用
-- [ ] **S4 应用壳与用户页**：`layouts/default.vue` AppShell/导航 + index/checkout/orders/orders[id]/profile/about；逐页迁移数据表格/卡片/弹窗/图标
-- [ ] **S5 后台页面**：admin orders/plans/users/verification-codes/webhook-logs；CaomeiDataTable 服务端分页/排序 API 适配与逐页重写
-- [ ] **S6 旧栈移除与收口**：卸载 Vuetify/PrimeVue/`@mdi/font`/`primeicons`，移除插件/配置/`assets/responsive.scss` 旧类；全量视觉回归、文档同步、最终复审
+状态：**已完成**；迁移 7 个认证页面与新增项目级 `AuthPageCard` 布局组件；未迁移用户/后台页面，未移除 Vuetify/PrimeVue；详情见方案 §10。
+
+- [x] 新增 `components/auth-page-card.vue`（项目自有渐变容器/卡片/标题布局，基于 caomei-ui，不是 Vuetify→caomei 桥接层）；`app.vue` 补充 `CaomeiTooltipProvider`（tooltip 共享配置；无额外 DOM）
+- [x] `pages/register.vue`：迁移为 `AuthPageCard` + `CaomeiForm/FormItem/Input/Password/Button/Tooltip`；保留用户名/昵称/邮箱/密码/确认密码校验与 `/api/auth/register` 请求体；Tooltip 使用 caomei；Toast 使用显式 caomei `useToast`
+- [x] `pages/forgot-password.vue`、`pages/reset-password.vue`：迁移为 caomei 表单/密码/按钮/Toast；保留 `/api/auth/forgot-password`、`/api/auth/reset-password` 请求与跳转；清理 Vuetify/PrimeVue/`responsive.scss`
+- [x] `pages/change-password.vue`：迁移为 `CaomeiCard/Divider/Form/Password/Button/Tooltip` + caomei Toast；保留默认布局（S4 再迁移）与 `/api/auth/change-password` 逻辑
+- [x] `pages/email-verify.vue`、`pages/oauth-callback.vue`、`pages/auth0-callback.vue`：迁移为 `CaomeiResult`/`CaomeiProgressSpinner` + caomei Toast；保留邮箱验证状态、OAuth/Auth0 回调与定时跳转逻辑（OAuth 回调 route 读取移至 setup 顶层以稳定注入）
+- [x] 视觉基线：更新前仅 `register`/`forgot-password`/`reset-password` 超出阈值，其余 15 张通过；仅更新这 3 张并记录归因（见方案 §10.2/视觉 README）；全量连续两次 18/18 PASS（`orders-dialog` 96px ≤100px 阈值未更新）
+- [x] 真实浏览器交互验证（Chromium 1259，生产 `.output`，日志 `/tmp/opencode/s3-auth-interaction2.log`）：7 个页面校验/错误/loading/Toast/跳转/API 请求体、注册 tooltip、修改密码路由、邮箱验证/OAuth/Auth0 回调成功与失败分支、4 个视口公开认证页无溢出 + 390 宽度修改密码/回调页无溢出；无 pageerror（register 失败分支沿用既有 console.error 日志）
+- [x] 质量门、文档同步、独立 Review Gate Pass（无 blocker）、本地中文提交（未 push；批 1 `68b2e74`、批 2 `98874ee`、批 3 `4212c3f` + 文档批次）
+
+## 后续切片（未开始，按顺序推进）
+
+- [ ] **S4 应用壳与用户页**：`layouts/default.vue` AppShell/导航 + index/checkout/orders/orders[id]/profile/about；逐页迁移数据表格/卡片/弹窗/图标（本轮因工作量/上下文未开始）
+- [ ] **S5 后台页面**：admin orders/plans/users/verification-codes/webhook-logs；CaomeiDataTable 服务端分页/排序 API 适配与逐页重写（本轮未开始）
+- [ ] **S6 旧栈移除与收口**：卸载 Vuetify/PrimeVue/`@mdi/font`/`primeicons`，移除插件/配置/`assets/responsive.scss` 旧类；全量视觉回归、文档同步、最终复审（前置 S4/S5 未完成，本轮未开始）
+
+## 跳过/待用户确认（本轮未处理）
+
+- 暗色主题 / i18n：用户已裁定后置。
+- `AGENTS.md` 项目现状计数同步：修改需用户明确授权。
+- Docker 基础镜像钉版本 / arm64/QEMU 构建优化：远端 Registry 不可达、涉及镜像版本选择与发布策略，仅保留风险记录。
+- push、发布、Release、合并 PR/issue：本轮未获授权。
 
 ## 切片通用门禁
 
 - 页面迁移前先跑 `pnpm test:visual`；有意视觉差异须逐项归因并经审查后再 `pnpm test:visual:update`；禁止未归因覆盖基线。
-- 视觉脚本已对登录页改用语义选择器（`input[name="username"/"password"]`、`.caomei-toast`）；其余未迁移页面/默认布局仍依赖 Vuetify/PrimeVue DOM 选择器（`.v-navigation-drawer--active`、`.v-app-bar-nav-icon`、`button:has(.mdi-eye)`、`.v-dialog`、`.p-toast-message` 等），S3/S4/S5 迁移对应页面/布局时同步更新等待/导航逻辑，S6 后脚本不得再依赖旧 UI DOM。
-- 共存期双 Toast：S2 起已迁移的登录页使用 caomei-ui Toast（显式 `import { useToast as useCaomeiToast } from 'caomei-ui'`）；其余未迁移页面继续用 PrimeVue `useToast`；caomei-ui 的 `useToast`/`useConfirm` 自动导入仍被 `modules/caomei-ui-coexistence.ts` 临时过滤；S6 卸载 PrimeVue 后删除隔离模块并恢复 caomei-ui 自动导入。
+- 视觉脚本：登录页使用语义选择器（`input[name="username"/"password"]`、`.caomei-toast`）；S3 的 `register`/`forgot-password`/`reset-password` 仅按标题文本等待公共页截图，无需旧 Vuetify/PrimeVue 选择器由交互探针覆盖；其余未迁移页面/默认布局仍依赖 Vuetify/PrimeVue DOM 选择器（`.v-navigation-drawer--active`、`.v-app-bar-nav-icon`、`button:has(.mdi-eye)`、`.v-dialog`、`.p-toast-message` 等），S4/S5 迁移对应页面/布局时同步更新等待/导航逻辑，S6 后脚本不得再依赖旧 UI DOM。
+- 共存期双 Toast：S2/S3 已迁移页面使用 caomei-ui Toast（显式 `import { useToast as useCaomeiToast } from 'caomei-ui'`）；其余 11 个页面/布局仍用 PrimeVue `useToast`（28 处 `toast.add`）；caomei-ui 的 `useToast`/`useConfirm` 自动导入仍被 `modules/caomei-ui-coexistence.ts` 临时过滤；S6 卸载 PrimeVue 后删除隔离模块并恢复 caomei-ui 自动导入。
 - 质量门：`pnpm run lint`、`pnpm run typecheck`、`pnpm test`、`pnpm build`；UI 改动须真实浏览器验证并保留截图证据。
 - 独立 Review Gate Pass；中文 Conventional Commit，单批 ≤10 文件、新增 <800 行；不批量删除；不 push/发布（未获授权）。
 

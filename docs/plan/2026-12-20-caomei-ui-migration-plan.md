@@ -1,9 +1,9 @@
 # afdian-linker → caomei-ui 迁移实施方案（阶段 0 落档）
 
-> 日期：2026-12-20（S1 实施记录追加于 2026-12-21；S2 实施记录追加于 2026-12-21）
+> 日期：2026-12-20（S1/S2/S3 实施记录追加于 2026-12-21）
 > 状态：**已获用户裁定启动**（方案 B：渐进迁移，最终移除 Vuetify 和 PrimeVue；暗色/i18n 后置）
-> 当前阶段：阶段 0、S1 与 S2 已完成；下一步 S3 认证页面。**已迁移登录页，未迁移其他页面，未移除 Vuetify/PrimeVue**
-> 规划基线：`master` HEAD `6e79ce8`（S2 开始前本地/远端 HEAD；阶段 0 开始前为 `b5c0a80`，S1 开始前为 `12ba104`）
+> 当前阶段：阶段 0、S1、S2 与 S3 已完成；下一步 S4 应用壳与用户页。**已迁移登录与认证页面，未迁移用户/后台页面，未移除 Vuetify/PrimeVue**
+> 规划基线：`master` HEAD `9c486ee`（S3 开始前本地 HEAD；阶段 0 开始前为 `b5c0a80`，S1 开始前为 `12ba104`，S2 开始前为 `6e79ce8`）
 > 关联：[todo.md](./todo.md)、[tests/visual/README.md](../../tests/visual/README.md)、[AGENTS.md](../../AGENTS.md)
 
 ## 1. 目标与非目标
@@ -58,7 +58,7 @@
 | **S0 方案+基线+AI 基建**（本批） | 本方案、`docs/plan/todo.md`、`AGENTS.md`、`tests/visual/` 脚本/基线/说明 | 仅文档 + 视觉脚本/基线；不改运行代码/依赖 | 视觉脚本可复现（update 后两次 compare 全 PASS）；文档/品质门/独立 Review Gate |
 | **S1 依赖与接入**（已完成，2026-12-21，见 §8） | `package.json`/lock、`pnpm-workspace.yaml`、`nuxt.config.ts`、`app.vue`、`assets/caomei-theme.css`、`modules/caomei-ui-coexistence.ts` | 增加 caomei-ui `1.9.0` + `@lucide/vue` + Nuxt 模块/Provider/主题 + 共存隔离；保留旧栈 | build/lint/typecheck/test 通过；视觉基线实测 18/18 PASS、diffPixels=0（基线未更新） |
 | **S2 登录页试点**（已完成，2026-12-21，见 §9） | `pages/login.vue`、`layouts/blank.vue`、`scripts/testing/visual-baseline.mjs`、视觉基线（`app.vue` 经核对无需追加改动） | Login 改 caomei Form/FormItem/Input/Password/Button/Card/Toast；保留 Auth0/OAuth 配置读取与现有登录 API；blank 布局迁移 | 仅登录基线归因更新；其他页面无回归；验证登录提交/错误/Toast/键盘/视口；连续两次全量视觉基线通过 |
-| **S3 认证页面** | `pages/register.vue`、`forgot-password.vue`、`reset-password.vue`、`change-password.vue`、`email-verify.vue`、`oauth-callback.vue`、`auth0-callback.vue` | Form/Input/Password/Card/Toast；`layouts/blank.vue` 收口；邮件/认证接口不变 | 表单校验、错误态、链接跳转、Toast、移动端截图；移除这些页面的 PrimeVue/Vuetify 引用 |
+| **S3 认证页面**（已完成，2026-12-21，见 §10） | `components/auth-page-card.vue`、`app.vue`、`register.vue`、`forgot-password.vue`、`reset-password.vue`、`change-password.vue`、`email-verify.vue`、`oauth-callback.vue`、`auth0-callback.vue`、视觉基线（登录/认证） | Form/Input/Password/Card/Tooltip/Toast/Result/ProgressSpinner；`layouts/blank.vue` 已在 S2 收口；邮件/认证接口不变 | 7 页真实浏览器交互/错误/成功/回调/视口验证；仅更新 register/forgot/reset 基线；其余页面无回归 |
 | **S4 应用壳与用户页** | `layouts/default.vue`、`pages/index.vue`、`checkout.vue`、`orders/index.vue`、`orders/[id].vue`、`profile.vue`、`about.vue` | 自建 AppShell/侧栏/顶栏（CaomeiMenu/Cell/Button/Drawer 或 CSS 布局；不长期桥接）；Card/DataTable/Select/Tag/Tooltip/ProgressSpinner；逐页替换图标 | 桌面/390 截图；侧栏、抽屉、订单表格/对话框、套餐卡片、profile 弹窗交互；现有 API 与用户归属不变 |
 | **S5 后台页面** | `pages/admin/orders.vue`、`plans.vue`、`users.vue`、`verification-codes.vue`、`webhook-logs.vue` | 5 个表格页全面改为 CaomeiDataTable（服务端分页/排序/lazy/manualSorting/rowKey/#cell-{key}，必要时局部 composable，不长期保留 Vuetify wrapper）；表单/弹窗/Toast/Tag/Tooltip/Switch | 表格分页/排序/加载/空态/弹窗/操作按钮回归；后台权限与 API 不变；逐页移除 Vuetify/PrimeVue |
 | **S6 旧栈移除与收口** | `package.json`/lock、`nuxt.config.ts`、`plugins/vuetify.ts`、`plugins`/`assets/responsive.scss`、`docs/README.md`、基线 | 卸载 `vuetify`、`vite-plugin-vuetify`、`@mdi/font`、`primeicons`、`primevue`、`@primevue/*`；删除 Vuetify/PrimeVue 配置/imports/类；更新文档 | 全仓无旧库引用；全量视觉基线通过（差异已归因）；lint/typecheck/test/build；打包/体积检查；独立 Review Gate |
@@ -162,3 +162,48 @@
 
 - `pnpm run typecheck`、`pnpm run lint`、`pnpm test`（11 文件/59 例）、`pnpm build`、`stylelint pages/login.vue layouts/blank.vue`、`pnpm install --frozen-lockfile`、文档 `@lint-md/core` 与相对链接检查均通过。
 - 独立 Review Gate：**Pass**（无 blocker；代码/视觉基线经独立 reviewer 复审，文档表述与一致性修正后仅复核文档 diff）；本地两批中文提交且未 push（批 1 `6ae6de0` `feat(auth): 迁移登录页至 caomei-ui`；批 2 为文档提交）。
+
+## 10. S3 实施记录（2026-12-21）
+
+### 10.1 已完成改动
+
+- **新增 `components/auth-page-card.vue`**：项目自有渐变容器/卡片/标题布局（基于 caomei-ui `CaomeiCard` + 主题 token），供 `register`/`forgot-password`/`reset-password` 复用；**不是** Vuetify→caomei 桥接包装层，页面仍直接使用 caomei 表单组件。
+- **`app.vue`**：在既有 `CaomeiConfigProvider` 与 `CaomeiToastProvider` 之间补充 `CaomeiTooltipProvider`，为 S3 注册页/修改密码页 tooltip 提供共享延迟配置（无额外 DOM，视觉基线无变化）。
+- **`pages/register.vue`**：迁移为 `AuthPageCard` + `CaomeiForm/CaomeiFormItem/CaomeiInput/CaomeiPassword/CaomeiButton/CaomeiTooltip`；保留 5 字段校验（用户名/昵称/邮箱/密码/确认密码）与 `/api/auth/register` 请求体；用户名/昵称 Tooltip 内容保持不变；Toast 改为显式 `useToast as useCaomeiToast from 'caomei-ui'`（warning/success/danger 映射）。
+- **`pages/forgot-password.vue`**：迁移为 `AuthPageCard` + caomei 表单/输入/按钮/Toast；保留 `/api/auth/forgot-password`、邮箱必填校验与「返回登录」；清理 Vuetify/PrimeVue/`responsive.scss`。
+- **`pages/reset-password.vue`**：迁移为 `AuthPageCard` + caomei 密码/按钮/Toast；保留 route token 传递、`/api/auth/reset-password`、新密码长度与确认密码校验、返回登录。
+- **`pages/change-password.vue`**：迁移为 `CaomeiCard/CaomeiDivider/CaomeiForm/CaomeiPassword/CaomeiButton/CaomeiTooltip` + caomei Toast；保留默认布局（S4 再迁移 AppShell）与 `/api/auth/change-password` 逻辑、第三方注册提示与忘记密码跳转。
+- **`pages/email-verify.vue`**：迁移为 `CaomeiResult`（success/danger）+ 文本描述；保留 route query 状态/message 与 2 秒跳转 `/profile`。
+- **`pages/oauth-callback.vue` / `pages/auth0-callback.vue`**：迁移为 `CaomeiProgressSpinner`（loading）+ `CaomeiResult` 状态页 + caomei Toast；保留 OAuth/Auth0 回调处理、用户信息拉取、initialPassword 跳转 `/change-password`、失败跳转 `/login` 与 1.5s/2s 定时逻辑；OAuth 回调的 `useRoute()` 移至 setup 顶层（仅在挂载回调中读取 query 的注入稳定性修正，查询逻辑不变）。
+- **旧栈状态**：S3 7 页与 `login`/`blank`、`components/auth-page-card.vue` 均无 Vuetify/PrimeVue 引用；未迁移页面/默认布局仍保留 Vuetify（11 个文件：`layouts/default.vue`、`index.vue`、`checkout.vue`、`orders/index.vue`、`orders/[id].vue`、`profile.vue`、5 个 `admin/*.vue`）与 PrimeVue Toast（11 个文件/28 处 `toast.add`）；未卸载依赖，未新增临时桥接层。
+
+### 10.2 视觉基线差异归因
+
+- 先运行未更新比对（构建后 `node scripts/testing/visual-baseline.mjs`）：仅 `register`、`forgot-password`、`reset-password` 超出阈值，其余 15 张通过；随后执行 `--grep=password --update`（更新 forgot/reset）与 `--grep=register --update`（更新 register），未更新其他基线。
+- `register.png`（1440×900）相对 S3 前基线：`diffPixels=164,295 / 1,296,000`（12.68%），bbox `(419,81)-(1020,820)`，仅渐变页面中的注册卡片/表单区域；页面背景与视口尺寸不变。归因：Vuetify 浮动标签输入/卡片/按钮 → caomei 卡片、页头标签、48px 输入、5 个字段 + 密码组件、tooltip 表单结构与按钮样式。
+- `forgot-password.png`（1440×900）：`diffPixels=103,825 / 1,296,000`（8.01%），bbox `(419,267)-(1020,634)`，仅卡片区域；归因：同上，单邮箱表单 + 52px 主按钮。
+- `reset-password.png`（1440×900）：`diffPixels=136,473 / 1,296,000`（10.53%），bbox `(419,228)-(1020,673)`，仅卡片区域；原卡片 max-width 800/min-width 500 调整为与登录一致的 600px 最大宽度，归因：卡片宽度 + caomei 双密码表单布局。
+- 其他页面：`login`、`login-mobile`、`about-public`、`home`、`checkout`、`profile`、`orders`、`order-detail`、`about`、`admin-orders`、`admin-plans`、`admin-users`、`admin-verification-codes`、`admin-webhook-logs` 均 `diffPixels=0`；`orders-dialog` 维持 `96 / 1,296,000`（≤100 阈值，未更新基线，同 S2 的 v-chip 高度构建排序差异）。
+- 更新后连续两次全量运行 `node scripts/testing/visual-baseline.mjs`：18/18 PASS；阈值（`maxDiffPixels=100`、通道阈值 16）未放宽。S3 公共认证页视觉脚本仅通过标题文本等待，不需要旧 Vuetify/PrimeVue DOM 选择器；交互细节由 S3 浏览器探针覆盖。
+
+### 10.3 真实浏览器交互验证（生产 `.output` + Chromium 1259）
+
+- `register`：空提交显示 5 个必填错误且不调用 API；非法邮箱/短密码/不一致确认显示对应错误；tooltip（用户名注册后不可修改）可悬停显示；有效提交进入 loading（`aria-busy`/禁用）→ success Toast「注册成功 请查收验证邮件」→ `/login`；请求体严格为 `{ username, nickname, email, password }`；服务端错误（400 用户名已存在）显示 danger Toast、停留 `/register` 并复位 loading。
+- `forgot-password`：空提交显示「请输入邮箱」且不调用 API；有效提交显示 success Toast（提示）并保持页面；点击「返回登录」跳转 `/login`。
+- `reset-password?token=visual-token`：空提交显示新密码/确认密码错误；短密码与不一致显示对应错误；有效提交请求体 `{ token: 'visual-token', password: 'newpass1' }`，success Toast → `/login`。
+- `change-password`（登录后客户端路由进入）：空提交显示当前/新/确认密码错误；确认密码不一致显示错误；有效提交 loading → success Toast「密码修改成功」→ `/`；请求体 `{ oldPassword, newPassword }` 不变。
+- `email-verify`：success 状态显示「邮箱验证成功」并 2 秒后跳转 `/profile`；fail 状态显示自定义 message；无旧 UI DOM。
+- `oauth-callback`：fail 状态显示结果/危险 Toast 并在 2 秒后跳转 `/login`；success 状态显示「登录成功」并在 1.5 秒后跳转 `/`。
+- `auth0-callback`：未配置 Auth0 环境走失败分支，显示结果/danger Toast 并在 2 秒后跳转 `/login`。
+- 视口/稳定性：1280×720、768×1024、390×844、320×640 下 register/forgot/reset 无横向溢出、卡片在视口内；390×844 下 change-password 与 3 个回调页无横向溢出；所有流程无 `pageerror`；register/forgot/reset 成功/常规流程无 `console.error`（register 失败分支保留既有 `console.error(error)` 日志）；change-password/OAuth/Auth0 流程未单独断言 console，仅断言 pageerror/DOM/Toast。
+- 未单独浏览器覆盖：OAuth/Auth0 回调的 `initialPassword → /change-password` 分支仅保留代码逻辑并经静态核对（initialPassword 行为已在 S2 登录页浏览器验证覆盖），S3 探针覆盖了正常成功/失败分支与定时跳转。
+
+### 10.4 质量门、验证汇总与本轮收口
+
+- 质量门：`pnpm run typecheck`、`pnpm run lint`、`pnpm test`（11 文件/59 例）、`pnpm build`、`stylelint`（新增/修改 `*.vue`）、`@lint-md/core` 与相对链接检查均通过。
+- 独立 Review Gate：**Pass**（无 blocker；文档日志引用/表述/归因文案修正后复核）；本地按逻辑四批中文提交且未 push（批 1 `68b2e74`、批 2 `98874ee`、批 3 `4212c3f`、批 4 文档提交）。
+- **未开始/跳过（本轮范围说明）**：
+  - S4（默认布局 AppShell + 6 个用户页）、S5（5 个后台表格页）本轮因工作量/上下文未开始；S6 依赖 S4/S5 完成，前置未满足，未执行。
+  - Dockerfile 基础镜像钉版本/arm64 QEMU 超时优化：远端 Registry 网络不可达且涉及镜像版本选择，仅保留风险记录，未修改。
+  - `AGENTS.md` 状态计数同步：修改需用户明确授权，未执行。
+  - 暗色/i18n 后置；push/发布/Release 未授权，未执行。

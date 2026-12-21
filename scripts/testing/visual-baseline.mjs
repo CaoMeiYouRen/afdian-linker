@@ -388,11 +388,11 @@ async function capturePublicPage(page, name, route, waitText) {
 }
 
 async function openDrawer(page) {
-    const activeDrawer = page.locator('.v-navigation-drawer--active')
+    const activeDrawer = page.locator('.app-sidebar.is-open')
     if (await activeDrawer.count()) {
         return
     }
-    await page.locator('.v-app-bar-nav-icon').click()
+    await page.locator('.app-nav-toggle').click()
     await activeDrawer.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(500)
 }
@@ -458,19 +458,23 @@ async function captureAuthenticatedPages(page) {
             await capturePage(page, 'orders')
         }
         if (anyMatches(['orders-dialog', 'order-detail'])) {
-            await page.locator('button:has(.mdi-eye)').first().click()
+            await page.getByRole('button', { name: '查看订单详情' }).first().click()
             await page.getByText('订单详情', { exact: true }).first().waitFor({ state: 'visible', timeout: 10000 })
             await page.waitForTimeout(400)
             if (matches('orders-dialog')) {
                 await capturePage(page, 'orders-dialog', { fullPage: false })
             }
             if (matches('order-detail')) {
-                await page.locator('.v-dialog button:has-text("查看订单")').click()
+                await page.getByRole('button', { name: '查看订单', exact: true }).click()
                 await page.waitForURL('**/orders/order-1', { timeout: 10000 })
                 await page.getByText('订单号', { exact: true }).first().waitFor({ state: 'visible', timeout: 10000 })
                 await page.waitForLoadState('networkidle')
                 await page.waitForTimeout(400)
                 await capturePage(page, 'order-detail')
+            } else {
+                await page.keyboard.press('Escape')
+                await page.locator('.caomei-dialog__content').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {})
+                await page.waitForTimeout(200)
             }
         }
     }

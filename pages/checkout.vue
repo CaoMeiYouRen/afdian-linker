@@ -1,143 +1,146 @@
 <template>
-    <v-container>
-        <v-row justify="center">
-            <v-col
-                cols="12"
-                sm="8"
+    <div class="page-container">
+        <CaomeiCard
+            class="checkout-card"
+            variant="elevated"
+            padding="lg"
+        >
+            <h1 class="page-title">
+                支持我们的工作
+            </h1>
+
+            <div
+                v-if="plansLoading"
+                class="plan-skeleton"
             >
-                <v-card class="mb-4">
-                    <v-card-title class="text-center text-h5">
-                        支持我们的工作
-                    </v-card-title>
-
-                    <v-card-text>
-                        <v-row class="mb-4">
-                            <v-col
-                                v-if="plansLoading"
-                                cols="12"
-                            >
-                                <v-skeleton-loader type="card" />
-                            </v-col>
-                            <v-col
-                                v-else-if="plansError"
-                                cols="12"
-                            >
-                                <v-alert type="error" dense>
-                                    {{ plansError }}
-                                </v-alert>
-                            </v-col>
-                            <template v-else>
-                                <v-col
-                                    v-for="plan in plans"
-                                    :key="plan.id"
-                                    cols="12"
-                                    sm="4"
-                                    md="3"
-                                >
-                                    <v-card
-                                        :color="selectedPlan?.id === plan.id ? 'primary' : ''"
-                                        :variant="selectedPlan?.id === plan.id ? 'elevated' : 'outlined'"
-                                        :class="[
-                                            'h-100',
-                                            'plan-card'
-                                        ]"
-                                        @click="selectedPlan = plan"
-                                    >
-                                        <v-card-title class="text-center">
-                                            {{ plan.title }}
-                                        </v-card-title>
-                                        <v-card-text :class="{'text-white': selectedPlan?.id === plan.id}" class="text-center">
-                                            <div class="mb-2 text-h4">
-                                                <span
-                                                    v-if="plan.showAmount && plan.showAmount !== plan.amount"
-                                                    class="mr-2 text-body-1 text-decoration-line-through text-grey"
-                                                >
-                                                    ¥{{ plan.showAmount }}
-                                                </span>
-                                                ¥{{ plan.amount }}
-                                            </div>
-                                            <div class="text-body-2">
-                                                {{ plan.month }} 个月
-                                                <v-chip
-                                                    v-if="plan.discount && plan.showAmount !== plan.amount"
-                                                    color="success"
-                                                    size="small"
-                                                    class="ml-2"
-                                                >
-                                                    {{ plan.discount }}折
-                                                </v-chip>
-                                            </div>
-                                            <div class="text-caption text-grey">
-                                                {{ plan.description }}
-                                            </div>
-                                        </v-card-text>
-                                    </v-card>
-                                </v-col>
-                            </template>
-                        </v-row>
-
-                        <v-expansion-panels class="mb-4">
-                            <v-expansion-panel>
-                                <v-expansion-panel-title>支付说明</v-expansion-panel-title>
-                                <v-expansion-panel-text>
-                                    <ol class="pl-4">
-                                        <li>选择您想要的支持方案</li>
-                                        <li>填写留言（可选）</li>
-                                        <li>点击支付按钮将跳转至爱发电付款页面</li>
-                                        <li>完成付款后将自动返回本站</li>
-                                    </ol>
-                                </v-expansion-panel-text>
-                            </v-expansion-panel>
-                        </v-expansion-panels>
-
-                        <v-form
-                            ref="form"
-                            v-model="isValid"
-                            @submit.prevent="handleSubmit"
+                <CaomeiSkeleton
+                    variant="rectangular"
+                    height="168px"
+                />
+                <CaomeiSkeleton :lines="2" />
+            </div>
+            <CaomeiAlert
+                v-else-if="plansError"
+                tone="danger"
+                variant="soft"
+                :description="plansError"
+                class="plans-error"
+            />
+            <div
+                v-else
+                class="plan-grid"
+                role="radiogroup"
+                aria-label="支持方案"
+            >
+                <CaomeiCard
+                    v-for="plan in plans"
+                    :key="plan.id"
+                    as="div"
+                    role="radio"
+                    :aria-checked="selectedPlan?.id === plan.id"
+                    tabindex="0"
+                    class="plan-option"
+                    :class="{'is-selected': selectedPlan?.id === plan.id}"
+                    :variant="selectedPlan?.id === plan.id ? 'elevated' : 'outlined'"
+                    padding="md"
+                    @click="selectedPlan = plan"
+                    @keydown.enter.prevent="selectedPlan = plan"
+                    @keydown.space.prevent="selectedPlan = plan"
+                >
+                    <h2 class="plan-title">
+                        {{ plan.title }}
+                    </h2>
+                    <div class="plan-price">
+                        <span
+                            v-if="plan.showAmount && plan.showAmount !== plan.amount"
+                            class="plan-price-origin"
                         >
-                            <v-textarea
-                                v-model="remark"
-                                label="留言"
-                                rows="3"
-                                maxlength="200"
-                                counter
-                                class="mb-4"
-                            />
+                            ¥{{ plan.showAmount }}
+                        </span>
+                        ¥{{ plan.amount }}
+                    </div>
+                    <div class="plan-month">
+                        {{ plan.month }} 个月
+                        <CaomeiTag
+                            v-if="plan.discount && plan.showAmount !== plan.amount"
+                            tone="success"
+                            variant="solid"
+                            size="sm"
+                            rounded
+                            class="plan-discount"
+                        >
+                            {{ plan.discount }}折
+                        </CaomeiTag>
+                    </div>
+                    <p class="plan-description">
+                        {{ plan.description }}
+                    </p>
+                </CaomeiCard>
+            </div>
 
-                            <div class="align-center d-flex justify-space-between mb-4">
-                                <div class="text-body-1">
-                                    支付金额
-                                </div>
-                                <div class="text-h5">
-                                    ¥{{ selectedPlan?.amount || 0 }}
-                                </div>
-                            </div>
+            <details class="payment-notes">
+                <summary>支付说明</summary>
+                <ol>
+                    <li>选择您想要的支持方案</li>
+                    <li>填写留言（可选）</li>
+                    <li>点击支付按钮将跳转至爱发电付款页面</li>
+                    <li>完成付款后将自动返回本站</li>
+                </ol>
+            </details>
 
-                            <v-btn
-                                type="submit"
-                                color="primary"
-                                block
-                                size="large"
-                                :loading="loading"
-                                :disabled="!selectedPlan"
-                            >
-                                立即支持
-                            </v-btn>
-                        </v-form>
-                    </v-card-text>
-                </v-card>
-            </v-col>
-        </v-row>
-    </v-container>
+            <CaomeiForm
+                class="order-form"
+                novalidate
+                @submit="handleSubmit"
+            >
+                <CaomeiFormItem
+                    label="留言"
+                    name="remark"
+                    :model-value="remark"
+                >
+                    <template #default="field">
+                        <CaomeiTextarea
+                            :id="field.id"
+                            v-model="remark"
+                            :name="field.name"
+                            :rows="3"
+                            maxlength="200"
+                            placeholder="请输入留言（可选）"
+                            :aria-labelledby="field['aria-labelledby']"
+                            :aria-describedby="field['aria-describedby']"
+                        />
+                        <div class="remark-count">
+                            {{ remark.length }}/200
+                        </div>
+                    </template>
+                </CaomeiFormItem>
+
+                <div class="amount-row">
+                    <span>支付金额</span>
+                    <strong class="amount-value">¥{{ selectedPlan?.amount || 0 }}</strong>
+                </div>
+
+                <CaomeiButton
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    block
+                    :loading="loading"
+                    :disabled="!selectedPlan"
+                >
+                    立即支持
+                </CaomeiButton>
+            </CaomeiForm>
+        </CaomeiCard>
+    </div>
 </template>
 
 <script setup lang="ts">
-import { useToast } from 'primevue/usetoast'
+import { useToast as useCaomeiToast } from 'caomei-ui'
 import type { Plan } from '@/types/plan'
 
-const toast = useToast()
+const toast = useCaomeiToast()
 const loading = ref(false)
-const isValid = ref(false)
 const selectedPlan = ref<Plan | null>(null)
 const remark = ref('')
 
@@ -193,11 +196,10 @@ const handleOrderCreated = (orderId: string, paymentUrl: string) => {
 // 提交订单
 const handleSubmit = async () => {
     if (!selectedPlan.value) {
-        toast.add({
-            severity: 'warning',
-            summary: '错误',
-            detail: '请选择支持方案',
-            life: 5000,
+        toast.warning({
+            title: '错误',
+            description: '请选择支持方案',
+            duration: 5000,
         })
         return
     }
@@ -225,11 +227,10 @@ const handleSubmit = async () => {
         }
         throw new Error(getErrorMessage(error.value) || '创建订单失败')
     } catch (error: any) {
-        toast.add({
-            severity: 'error',
-            summary: '错误',
-            detail: error.message || '创建订单失败',
-            life: 5000,
+        toast.danger({
+            title: '错误',
+            description: error.message || '创建订单失败',
+            duration: 5000,
         })
     } finally {
         loading.value = false
@@ -238,30 +239,174 @@ const handleSubmit = async () => {
 </script>
 
 <style lang="scss" scoped>
-.v-card {
+.page-container {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.checkout-card {
+    width: 100%;
+}
+
+.page-title {
+    margin: 0 0 24px;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.plans-error {
+    margin-bottom: 16px;
+}
+
+.plan-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.plan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.plan-option {
+    display: block;
+    width: 100%;
     height: 100%;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.plan-option:focus-visible {
+    outline: 2px solid var(--caomei-color-primary);
+    outline-offset: 2px;
+}
+
+.plan-option.is-selected {
+    --caomei-card-bg: var(--caomei-color-primary);
+    --caomei-card-border: var(--caomei-color-primary);
+
+    color: #fff;
+}
+
+.plan-discount {
+    margin-left: 8px;
+}
+
+.plan-title {
+    margin: 0 0 8px;
+    text-align: center;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.plan-price {
+    margin-bottom: 8px;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.plan-price-origin {
+    margin-right: 8px;
+    color: var(--caomei-color-text-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+    text-decoration: line-through;
+}
+
+.plan-option.is-selected .plan-price-origin {
+    color: rgb(255, 255, 255, 0.75);
+}
+
+.plan-month {
     display: flex;
-    flex-direction: column;
-    transition: all 0.2s ease;
-}
-
-.plan-card {
-    transition: all 0.2s ease;
-}
-
-.plan-card:hover {
-    transform: translateY(-2px);
-}
-
-.v-card-title {
-    flex: 0 0 auto;
-}
-
-.v-card-text {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
+    align-items: center;
     justify-content: center;
+    gap: 8px;
+    font-size: 0.875rem;
 }
 
+.plan-description {
+    margin: 8px 0 0;
+    color: var(--caomei-color-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.plan-option.is-selected .plan-description {
+    color: rgb(255, 255, 255, 0.85);
+}
+
+.payment-notes {
+    margin-bottom: 20px;
+    border: 1px solid var(--caomei-color-border);
+    border-radius: 8px;
+    background: var(--caomei-color-bg);
+}
+
+.payment-notes summary {
+    padding: 12px 16px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.payment-notes ol {
+    margin: 0;
+    padding: 0 16px 16px 36px;
+    font-size: 0.875rem;
+    line-height: 1.8;
+}
+
+.order-form {
+    --caomei-form-gap: 16px;
+    --caomei-font-size-md: 16px;
+    --caomei-form-item-label-font-size: 14px;
+    --caomei-form-item-label-gap: 6px;
+}
+
+.remark-count {
+    margin-top: 4px;
+    color: var(--caomei-color-text-muted);
+    font-size: 12px;
+    text-align: right;
+}
+
+.amount-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 1rem;
+}
+
+.amount-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+@media (width <= 600px) {
+    .page-container {
+        padding: 16px;
+    }
+
+    .page-title {
+        font-size: 1.25rem;
+    }
+
+    .plan-grid {
+        grid-template-columns: 1fr;
+    }
+}
 </style>

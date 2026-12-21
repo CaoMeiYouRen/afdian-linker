@@ -1,92 +1,88 @@
 <template>
-    <v-container>
-        <v-row justify="center">
-            <v-col
-                cols="12"
-                sm="8"
-                md="6"
+    <div class="page-container">
+        <CaomeiCard
+            v-if="order"
+            class="detail-card"
+            variant="elevated"
+            padding="lg"
+        >
+            <h1 class="card-title">
+                订单详情
+            </h1>
+            <dl class="details">
+                <dt>订单号</dt>
+                <dd>{{ order.id }}</dd>
+
+                <dt>商品名称</dt>
+                <dd>{{ order.plan?.title }}</dd>
+
+                <dt>商品描述</dt>
+                <dd>{{ order.plan?.description }}</dd>
+
+                <dt>支付渠道</dt>
+                <dd>{{ formatChannel(order.paymentChannel) }}</dd>
+
+                <dt>金额</dt>
+                <dd>{{ formatCurrency(order.amount, order.currency) }}</dd>
+
+                <dt>支付状态</dt>
+                <dd>
+                    <CaomeiTag
+                        :tone="toCaomeiTone(getStatusColor(order.status))"
+                        variant="solid"
+                        size="sm"
+                    >
+                        {{ getStatusText(order.status) }}
+                    </CaomeiTag>
+                </dd>
+
+                <dt>创建时间</dt>
+                <dd>{{ formatDate(order.createdAt) }}</dd>
+
+                <dt>更新时间</dt>
+                <dd>{{ formatDate(order.updatedAt) }}</dd>
+            </dl>
+
+            <CaomeiButton
+                variant="secondary"
+                tone="primary"
+                block
+                :loading="refreshing"
+                class="refresh-btn"
+                @click="handleRefresh"
             >
-                <v-card v-if="order" class="mt-4">
-                    <v-card-title class="text-h5">
-                        订单详情
-                    </v-card-title>
+                刷新状态
+            </CaomeiButton>
+        </CaomeiCard>
 
-                    <v-card-text>
-                        <dl class="details">
-                            <dt>订单号</dt>
-                            <dd>{{ order.id }}</dd>
+        <CaomeiAlert
+            v-else-if="error"
+            tone="danger"
+            variant="soft"
+            :description="error"
+        />
 
-                            <dt>商品名称</dt>
-                            <dd>{{ order.plan?.title }}</dd>
-
-                            <dt>商品描述</dt>
-                            <dd>{{ order.plan?.description }}</dd>
-
-                            <dt>支付渠道</dt>
-                            <dd>{{ formatChannel(order.paymentChannel) }}</dd>
-
-                            <dt>金额</dt>
-                            <dd>{{ formatCurrency(order.amount, order.currency) }}</dd>
-
-                            <dt>支付状态</dt>
-                            <dd>
-                                <v-chip
-                                    :color="getStatusColor(order.status)"
-                                    text-color="white"
-                                >
-                                    {{ getStatusText(order.status) }}
-                                </v-chip>
-                            </dd>
-
-                            <dt>创建时间</dt>
-                            <dd>{{ formatDate(order.createdAt) }}</dd>
-
-                            <dt>更新时间</dt>
-                            <dd>{{ formatDate(order.updatedAt) }}</dd>
-                        </dl>
-                    </v-card-text>
-
-                    <v-card-actions>
-                        <v-btn
-                            color="primary"
-                            variant="outlined"
-                            block
-                            :loading="refreshing"
-                            @click="handleRefresh"
-                        >
-                            刷新状态
-                        </v-btn>
-                    </v-card-actions>
-                </v-card>
-
-                <v-alert
-                    v-else-if="error"
-                    type="error"
-                    class="mt-4"
-                >
-                    {{ error }}
-                </v-alert>
-
-                <v-progress-circular
-                    v-else
-                    indeterminate
-                    color="primary"
-                    size="64"
-                    class="mt-4"
-                />
-            </v-col>
-        </v-row>
-    </v-container>
+        <div
+            v-else
+            class="detail-loading"
+        >
+            <CaomeiProgressSpinner
+                size="lg"
+                :stroke-width="7"
+                class="detail-spinner"
+            />
+        </div>
+    </div>
 </template>
 
 <script setup lang="ts">
 import { useIntervalFn } from '@vueuse/core'
-import { useToast } from 'primevue/usetoast'
-import { type Order, getStatusText, getStatusColor, type OrderStatus } from '@/types/order'
+import type { Order, OrderStatus } from '@/types/order'
+import { getStatusText, getStatusColor } from '@/types/order'
 import { formatDate, formatCurrency, formatChannel } from '@/utils/format'
+import { toCaomeiTone } from '@/utils/ui-tone'
 import type { ApiResponse } from '@/server/types/api'
 
-const toast = useToast()
 const route = useRoute()
 const refreshing = ref(false)
 const error = ref('')
@@ -167,28 +163,67 @@ const handleRefresh = async () => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/assets/responsive";
+.page-container {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.detail-card {
+    width: 100%;
+}
+
+.card-title {
+    margin: 0 0 20px;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
 
 .details {
     display: grid;
     grid-template-columns: auto 1fr;
     gap: 12px 24px;
     align-items: center;
+    margin: 0 0 24px;
 }
 
 .details dt {
-    color: rgb(0, 0, 0, 0.6);
+    color: var(--caomei-color-text-muted);
     font-weight: 500;
 }
 
 .details dd {
     margin: 0;
+    word-break: break-all;
+}
+
+.refresh-btn {
+    --caomei-button-height: 44px;
+}
+
+.detail-loading {
+    display: flex;
+    justify-content: center;
+    padding: 40px 0;
+}
+
+.detail-spinner {
+    --caomei-progress-spinner-size: 64px;
+    --caomei-progress-spinner-stroke: 7px;
 }
 
 @media (width <= 600px) {
+    .page-container {
+        padding: 12px;
+    }
+
     .details {
         grid-template-columns: 1fr;
         gap: 8px 0;
+        align-items: start;
     }
 
     .details dt {

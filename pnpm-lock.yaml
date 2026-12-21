@@ -231,7 +231,7 @@ importers:
         version: 1.64.1
       postcss:
         specifier: ^8.5.18
-        version: 8.5.34
+        version: 8.5.35
       sass:
         specifier: ^1.108.2
         version: 1.108.2
@@ -246,7 +246,7 @@ importers:
         version: 16.26.1(supports-color@10.2.2)(typescript@5.9.3)
       stylelint-config-cmyr:
         specifier: 1.0.0
-        version: 1.0.0(postcss@8.5.34)(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3))
+        version: 1.0.0(postcss@8.5.35)(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3))
       ts-node:
         specifier: ^10.9.2
         version: 10.9.2(@types/node@26.6.6)(typescript@5.9.3)
@@ -6363,8 +6363,8 @@ packages:
   postcss-value-parser@4.2.0:
     resolution: {integrity: sha512-1NNCs6uurfkVbeXG4S8JFT9t19m45ICnif8zWLd5oPSZ50QnwMfK+H3jv408d4jw/7Bttv5axS5IiHoLaVNHeQ==}
 
-  postcss@8.5.34:
-    resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
+  postcss@8.5.35:
+    resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
     engines: {node: ^10 || ^12 || >=14}
 
   postgres-array@2.0.0:
@@ -9613,10 +9613,10 @@ snapshots:
       '@nuxt/kit': 4.6.4(@nuxt/schema@4.6.4)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(rolldown@1.2.15)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.15)(rollup@4.62.2)(vite@8.4.4(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)))
       '@vitejs/plugin-vue': 6.0.10(vite@8.4.4(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))(vue@3.5.46(typescript@5.9.3))
       '@vitejs/plugin-vue-jsx': 5.1.6(supports-color@10.2.2)(vite@8.4.4(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))(vue@3.5.46(typescript@5.9.3))
-      autoprefixer: 10.6.2(postcss@8.5.34)
+      autoprefixer: 10.6.2(postcss@8.5.35)
       clickable-path: 0.1.1
       consola: 3.4.2
-      cssnano: 9.9.0(postcss@8.5.34)
+      cssnano: 9.9.0(postcss@8.5.35)
       defu: 6.1.7
       escape-string-regexp: 5.0.0
       exsolve: 1.2.0
@@ -9629,7 +9629,7 @@ snapshots:
       nuxt: 4.6.4(cfac89ef4d637049e0d6075170b6d389)
       pathe: 2.0.3
       pkg-types: 2.4.0
-      postcss: 8.5.34
+      postcss: 8.5.35
       rolldown-string: 0.3.1(rolldown@1.2.15)
       seroval: 1.8.1
       std-env: 4.3.0
@@ -11282,7 +11282,7 @@ snapshots:
       '@vue/shared': 3.5.44
       estree-walker: 2.0.2
       magic-string: 0.30.21
-      postcss: 8.5.34
+      postcss: 8.5.35
       source-map-js: 1.2.2
 
   '@vue/compiler-sfc@3.5.46':
@@ -11294,7 +11294,7 @@ snapshots:
       '@vue/shared': 3.5.46
       estree-walker: 2.0.2
       magic-string: 0.30.21
-      postcss: 8.5.34
+      postcss: 8.5.35
       source-map-js: 1.2.2
 
   '@vue/compiler-ssr@3.5.44':
@@ -11624,13 +11624,13 @@ snapshots:
       jose: 4.15.9
       uuid: 11.1.1
 
-  autoprefixer@10.6.2(postcss@8.5.34):
+  autoprefixer@10.6.2(postcss@8.5.35):
     dependencies:
       browserslist: 4.28.8
       caniuse-lite: 1.0.30001810
       fraction.js: 5.3.4
       picocolors: 1.1.1
-      postcss: 8.5.34
+      postcss: 8.5.35
       postcss-value-parser: 4.2.0
 
   available-typed-arrays@1.0.7:
@@ -12134,14 +12134,14 @@ snapshots:
 
   cssesc@3.0.0: {}
 
-  cssnano@9.9.0(postcss@8.5.34):
+  cssnano@9.9.0(postcss@8.5.35):
     dependencies:
       '@colordx/core': 7.3.0
       '@csstools/css-tokenizer': 4.0.2
       browserslist: 4.28.8
       caniuse-api: 4.0.0
-      postcss: 8.5.34
-      postcss-calc: 11.2.3(postcss@8.5.34)
+      postcss: 8.5.35
+      postcss-calc: 11.2.3(postcss@8.5.35)
 
   csstype@3.2.4: {}
 
@@ -14911,33 +14911,33 @@ snapshots:
 
   possible-typed-array-names@1.1.0: {}
 
-  postcss-calc@11.2.3(postcss@8.5.34):
+  postcss-calc@11.2.3(postcss@8.5.35):
     dependencies:
       '@csstools/css-tokenizer': 4.0.2
-      postcss: 8.5.34
+      postcss: 8.5.35
 
   postcss-html@1.8.1:
     dependencies:
       htmlparser2: 8.0.0
       js-tokens: 9.0.0
-      postcss: 8.5.34
-      postcss-safe-parser: 6.0.0(postcss@8.5.34)
+      postcss: 8.5.35
+      postcss-safe-parser: 6.0.0(postcss@8.5.35)
 
   postcss-media-query-parser@0.2.3: {}
 
   postcss-resolve-nested-selector@0.1.6: {}
 
-  postcss-safe-parser@6.0.0(postcss@8.5.34):
+  postcss-safe-parser@6.0.0(postcss@8.5.35):
     dependencies:
-      postcss: 8.5.34
+      postcss: 8.5.35
 
-  postcss-safe-parser@7.0.1(postcss@8.5.34):
+  postcss-safe-parser@7.0.1(postcss@8.5.35):
     dependencies:
-      postcss: 8.5.34
+      postcss: 8.5.35
 
-  postcss-scss@4.0.9(postcss@8.5.34):
+  postcss-scss@4.0.9(postcss@8.5.35):
     dependencies:
-      postcss: 8.5.34
+      postcss: 8.5.35
 
   postcss-selector-parser@7.1.6:
     dependencies:
@@ -14948,13 +14948,13 @@ snapshots:
     dependencies:
       util-deprecate: 1.0.2
 
-  postcss-sorting@9.1.0(postcss@8.5.34):
+  postcss-sorting@9.1.0(postcss@8.5.35):
     dependencies:
-      postcss: 8.5.34
+      postcss: 8.5.35
 
   postcss-value-parser@4.2.0: {}
 
-  postcss@8.5.34:
+  postcss@8.5.35:
     dependencies:
       nanoid: 3.3.18
       picocolors: 1.1.1
@@ -15750,15 +15750,15 @@ snapshots:
 
   structured-clone-es@2.0.1: {}
 
-  stylelint-config-cmyr@1.0.0(postcss@8.5.34)(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3)):
+  stylelint-config-cmyr@1.0.0(postcss@8.5.35)(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3)):
     dependencies:
-      postcss: 8.5.34
+      postcss: 8.5.35
       postcss-html: 1.8.1
-      postcss-scss: 4.0.9(postcss@8.5.34)
+      postcss-scss: 4.0.9(postcss@8.5.35)
       stylelint: 16.26.1(supports-color@10.2.2)(typescript@5.9.3)
       stylelint-config-html: 1.1.0(postcss-html@1.8.1)(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3))
       stylelint-config-standard: 39.0.1(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3))
-      stylelint-config-standard-scss: 15.0.1(postcss@8.5.34)(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3))
+      stylelint-config-standard-scss: 15.0.1(postcss@8.5.35)(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3))
       stylelint-order: 7.0.1(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3))
       stylelint-scss: 6.14.0(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3))
 
@@ -15767,14 +15767,14 @@ snapshots:
       postcss-html: 1.8.1
       stylelint: 16.26.1(supports-color@10.2.2)(typescript@5.9.3)
 
-  stylelint-config-recommended-scss@15.0.1(postcss@8.5.34)(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3)):
+  stylelint-config-recommended-scss@15.0.1(postcss@8.5.35)(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3)):
     dependencies:
-      postcss-scss: 4.0.9(postcss@8.5.34)
+      postcss-scss: 4.0.9(postcss@8.5.35)
       stylelint: 16.26.1(supports-color@10.2.2)(typescript@5.9.3)
       stylelint-config-recommended: 16.0.0(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3))
       stylelint-scss: 6.14.0(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3))
     optionalDependencies:
-      postcss: 8.5.34
+      postcss: 8.5.35
 
   stylelint-config-recommended@16.0.0(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3)):
     dependencies:
@@ -15784,13 +15784,13 @@ snapshots:
     dependencies:
       stylelint: 16.26.1(supports-color@10.2.2)(typescript@5.9.3)
 
-  stylelint-config-standard-scss@15.0.1(postcss@8.5.34)(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3)):
+  stylelint-config-standard-scss@15.0.1(postcss@8.5.35)(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3)):
     dependencies:
       stylelint: 16.26.1(supports-color@10.2.2)(typescript@5.9.3)
-      stylelint-config-recommended-scss: 15.0.1(postcss@8.5.34)(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3))
+      stylelint-config-recommended-scss: 15.0.1(postcss@8.5.35)(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3))
       stylelint-config-standard: 38.0.0(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3))
     optionalDependencies:
-      postcss: 8.5.34
+      postcss: 8.5.35
 
   stylelint-config-standard@38.0.0(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3)):
     dependencies:
@@ -15804,8 +15804,8 @@ snapshots:
 
   stylelint-order@7.0.1(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3)):
     dependencies:
-      postcss: 8.5.34
-      postcss-sorting: 9.1.0(postcss@8.5.34)
+      postcss: 8.5.35
+      postcss-sorting: 9.1.0(postcss@8.5.35)
       stylelint: 16.26.1(supports-color@10.2.2)(typescript@5.9.3)
 
   stylelint-scss@6.14.0(stylelint@16.26.1(supports-color@10.2.2)(typescript@5.9.3)):
@@ -15850,9 +15850,9 @@ snapshots:
       micromatch: 4.0.8
       normalize-path: 3.0.0
       picocolors: 1.1.1
-      postcss: 8.5.34
+      postcss: 8.5.35
       postcss-resolve-nested-selector: 0.1.6
-      postcss-safe-parser: 7.0.1(postcss@8.5.34)
+      postcss-safe-parser: 7.0.1(postcss@8.5.35)
       postcss-selector-parser: 7.1.6
       postcss-value-parser: 4.2.0
       resolve-from: 5.0.0
@@ -16534,7 +16534,7 @@ snapshots:
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
-      postcss: 8.5.34
+      postcss: 8.5.35
       rolldown: 1.5.0
       tinyglobby: 0.2.17
     optionalDependencies:

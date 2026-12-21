@@ -1,107 +1,147 @@
 <template>
     <div class="login-container">
-        <v-card
-            class="login-card mx-auto my-auto"
-            elevation="8"
+        <CaomeiCard
+            class="login-card"
+            variant="elevated"
+            padding="none"
         >
-            <v-card-title class="font-weight-bold pa-6 text-center text-h4">
-                <v-icon
-                    size="36"
-                    color="primary"
-                    class="mr-2"
-                >
-                    mdi-link-variant
-                </v-icon>
-                登录
-            </v-card-title>
+            <div class="login-header">
+                <Link2
+                    :size="36"
+                    class="login-header__icon"
+                    aria-hidden="true"
+                />
+                <h1 class="login-header__title">
+                    登录
+                </h1>
+            </div>
 
-            <v-form @submit.prevent="handleSubmit">
-                <v-card-text class="pa-6">
-                    <v-text-field
-                        v-model="form.username"
+            <CaomeiForm
+                class="login-form"
+                novalidate
+                @submit="handleSubmit"
+            >
+                <div class="login-body">
+                    <CaomeiFormItem
                         label="用户名"
+                        name="username"
+                        :model-value="form.username"
+                        :validate="validateUsername"
                         required
-                        outlined
-                        prepend-inner-icon="mdi-account"
-                        :rules="[v => !!v || '用户名不能为空']"
-                        class="mb-4"
-                    />
-
-                    <v-text-field
-                        v-model="form.password"
-                        label="密码"
-                        type="password"
-                        required
-                        outlined
-                        prepend-inner-icon="mdi-lock"
-                        :rules="[v => !!v || '密码不能为空']"
-                    />
-                </v-card-text>
-
-                <v-card-actions class="pb-4 px-6">
-                    <v-btn
-                        type="submit"
-                        color="primary"
-                        variant="elevated"
-                        block
-                        large
-                        :loading="loading"
-                        class="login-btn text-h6"
-                        elevation="2"
                     >
-                        <span class="text-white">登录</span>
-                    </v-btn>
-                </v-card-actions>
-                <v-card-actions class="pb-4 px-6">
-                    <v-btn
-                        v-if="enableAuth0"
-                        color="success"
-                        variant="elevated"
-                        class="login-btn"
+                        <template #default="field">
+                            <CaomeiInput
+                                :id="field.id"
+                                v-model="form.username"
+                                :name="field.name"
+                                autocomplete="username"
+                                placeholder="请输入用户名"
+                                :invalid="field.invalid"
+                                :required="field.required"
+                                :aria-required="field['aria-required']"
+                                :aria-labelledby="field['aria-labelledby']"
+                                :aria-describedby="field['aria-describedby']"
+                            >
+                                <template #prefix>
+                                    <User
+                                        :size="18"
+                                        aria-hidden="true"
+                                    />
+                                </template>
+                            </CaomeiInput>
+                        </template>
+                    </CaomeiFormItem>
+
+                    <CaomeiFormItem
+                        label="密码"
+                        name="password"
+                        :model-value="form.password"
+                        :validate="validatePassword"
+                        required
+                    >
+                        <template #default="field">
+                            <CaomeiPassword
+                                :id="field.id"
+                                v-model="form.password"
+                                :name="field.name"
+                                autocomplete="current-password"
+                                placeholder="请输入密码"
+                                :invalid="field.invalid"
+                                :required="field.required"
+                                :aria-required="field['aria-required']"
+                                :aria-labelledby="field['aria-labelledby']"
+                                :aria-describedby="field['aria-describedby']"
+                            />
+                        </template>
+                    </CaomeiFormItem>
+                </div>
+
+                <div class="login-actions">
+                    <CaomeiButton
+                        type="submit"
+                        variant="primary"
+                        size="lg"
                         block
+                        :loading="loading"
+                        class="login-btn"
+                    >
+                        登录
+                    </CaomeiButton>
+
+                    <CaomeiButton
+                        v-if="enableAuth0"
+                        variant="primary"
+                        tone="success"
+                        size="lg"
+                        block
+                        wrap
                         :loading="auth0Loading"
+                        class="login-btn"
                         @click="handleAuth0Login"
                     >
-                        <!-- <v-icon left>
-                            mdi-lock-open-variant
-                        </v-icon> -->
                         使用 {{ auth0ButtonText }} 登录/注册
-                    </v-btn>
-                </v-card-actions>
-                <v-card-actions v-if="enableOAuth" class="pb-4 px-6">
-                    <v-btn
-                        color="info"
-                        variant="elevated"
-                        class="login-btn"
+                    </CaomeiButton>
+
+                    <CaomeiButton
+                        v-if="enableOAuth"
+                        variant="primary"
+                        size="lg"
                         block
+                        wrap
                         :loading="oauthLoading"
+                        class="login-btn oauth-btn"
                         @click="handleOAuthLogin"
                     >
-                        <v-icon left class="mr-2">
-                            mdi-account-key
-                        </v-icon>
+                        <template #icon>
+                            <KeyRound
+                                :size="18"
+                                aria-hidden="true"
+                            />
+                        </template>
                         使用 {{ oauthProviderName }} 登录/注册
-                    </v-btn>
-                </v-card-actions>
-                <div class="pb-6 text-center">
-                    <v-btn
-                        variant="text"
-                        color="primary"
+                    </CaomeiButton>
+                </div>
+
+                <div class="login-footer">
+                    <CaomeiButton
+                        variant="ghost"
+                        tone="primary"
+                        class="login-link"
                         @click="goToRegister"
                     >
                         没有账号？去注册
-                    </v-btn>
-                    <v-btn
-                        variant="text"
-                        color="secondary"
-                        class="ml-2"
+                    </CaomeiButton>
+                    <CaomeiButton
+                        variant="ghost"
+                        tone="neutral"
+                        class="login-link login-link--secondary"
                         @click="goToForgot"
                     >
                         忘记密码？
-                    </v-btn>
+                    </CaomeiButton>
                 </div>
-            </v-form>
-        </v-card>
+            </CaomeiForm>
+        </CaomeiCard>
     </div>
 </template>
 
@@ -110,14 +150,15 @@ definePageMeta({
     layout: 'blank',
 })
 
-import { useToast } from 'primevue/usetoast'
+import { useToast as useCaomeiToast } from 'caomei-ui'
+import { KeyRound, Link2, User } from '@lucide/vue'
 import { reactive, ref, onMounted } from 'vue'
 import { useAuth0, type Auth0VueClient } from '@auth0/auth0-vue'
 import { useUserStore } from '@/stores/user'
 import { enableAuth0 } from '@/plugins/auth0.client'
 
 const userStore = useUserStore()
-const toast = useToast()
+const toast = useCaomeiToast()
 
 const form = reactive({
     username: '',
@@ -146,6 +187,14 @@ const auth0Connections = computed(() => (Array.isArray(auth0ConnectionsData.valu
 const enableOAuth = computed(() => oauthConfigData.value?.data?.enabled || false)
 const oauthProviderName = computed(() => oauthConfigData.value?.data?.providerName || 'OAuth')
 
+function validateUsername(value: unknown) {
+    return value ? '' : '用户名不能为空'
+}
+
+function validatePassword(value: unknown) {
+    return value ? '' : '密码不能为空'
+}
+
 async function handleAuth0Login() {
     auth0Loading.value = true
     try {
@@ -168,11 +217,10 @@ async function handleAuth0Login() {
         })
     } catch (error: any) {
         console.error(error)
-        toast.add({
-            severity: 'error',
-            summary: '错误',
-            detail: error?.message || '第三方登录失败',
-            life: 5000,
+        toast.danger({
+            title: '错误',
+            description: error?.message || '第三方登录失败',
+            duration: 5000,
         })
     } finally {
         auth0Loading.value = false
@@ -186,11 +234,10 @@ async function handleOAuthLogin() {
         await navigateTo('/api/auth/oauth-authorize', { external: true })
     } catch (error: any) {
         console.error(error)
-        toast.add({
-            severity: 'error',
-            summary: '错误',
-            detail: error?.message || 'OAuth 登录失败',
-            life: 5000,
+        toast.danger({
+            title: '错误',
+            description: error?.message || 'OAuth 登录失败',
+            duration: 5000,
         })
     } finally {
         oauthLoading.value = false
@@ -206,19 +253,17 @@ async function handleSubmit() {
         })
 
         if (data.value?.statusCode === 200) {
-            toast.add({
-                severity: 'success',
-                summary: '成功',
-                detail: '登录成功',
-                life: 3000,
+            toast.success({
+                title: '成功',
+                description: '登录成功',
+                duration: 3000,
             })
             await userStore.fetchUserInfo()
             if (userStore.userInfo?.initialPassword) {
-                toast.add({
-                    severity: 'warn',
-                    summary: '警告',
-                    detail: '为了您的账户安全，请修改初始密码',
-                    life: 5000,
+                toast.warning({
+                    title: '警告',
+                    description: '为了您的账户安全，请修改初始密码',
+                    duration: 5000,
                 })
                 navigateTo('/change-password')
                 return
@@ -229,11 +274,10 @@ async function handleSubmit() {
         throw new Error(getErrorMessage(error.value) || '登录失败')
     } catch (error: any) {
         console.error(error)
-        toast.add({
-            severity: 'error',
-            summary: '错误',
-            detail: error.message || '登录失败',
-            life: 5000,
+        toast.danger({
+            title: '错误',
+            description: error.message || '登录失败',
+            duration: 5000,
         })
     } finally {
         loading.value = false
@@ -258,8 +302,6 @@ function goToForgot() {
 </script>
 
 <style lang="scss" scoped>
-@import "@/assets/responsive";
-
 .login-container {
     min-height: 100vh;
     min-width: 100vw;
@@ -273,23 +315,130 @@ function goToForgot() {
 }
 
 .login-card {
-    border-radius: 16px !important;
-    backdrop-filter: blur(10px);
-    background: rgb(255, 255, 255, 0.95) !important;
+    --caomei-card-radius: 16px;
+    --caomei-card-bg: rgb(255, 255, 255, 0.95);
+    --caomei-card-shadow: 0 1px 2px rgb(0, 0, 0, 0.3), 0 1px 3px 1px rgb(0, 0, 0, 0.15);
+
     width: 100%;
     max-width: 600px;
     min-width: 320px;
     box-sizing: border-box;
+    backdrop-filter: blur(10px);
+    overflow: hidden;
+}
+
+.login-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    color: var(--caomei-color-text);
+}
+
+.login-header__icon {
+    flex-shrink: 0;
+    color: var(--caomei-color-primary);
+}
+
+.login-header__title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.login-form {
+    --caomei-form-gap: 0;
+    --caomei-font-size-md: 16px;
+    --caomei-control-height-md: 48px;
+    --caomei-input-radius: 8px;
+    --caomei-form-item-label-font-size: 14px;
+    --caomei-form-item-label-line-height: 1.4;
+    --caomei-form-item-label-gap: 6px;
+    --caomei-form-item-message-font-size: 12px;
+    --caomei-form-item-message-line-height: 1.4;
+    --caomei-form-item-message-gap: 4px;
+}
+
+.login-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 0 24px;
+}
+
+.login-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 24px 0;
+}
+
+.login-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px 24px;
 }
 
 .login-btn {
+    --caomei-button-height: 52px;
+    --caomei-button-radius: 8px;
+    --caomei-button-font-size: 16px;
+    --caomei-button-padding-x: 16px;
+
+    font-weight: 500;
     letter-spacing: 2px;
-    text-transform: none;
-    border-radius: 8px;
-    height: 52px !important;
 }
 
-.v-text-field {
-    border-radius: 8px;
+.oauth-btn {
+    --caomei-button-bg: #2196F3;
+    --caomei-button-fg: #FFF;
+}
+
+.login-link {
+    --caomei-button-height: 36px;
+    --caomei-button-padding-x: 12px;
+}
+
+.login-link--secondary {
+    --caomei-button-text: #48A9A6;
+}
+
+@media (width <= 600px) {
+    .login-container {
+        padding: 8px;
+    }
+
+    .login-card {
+        --caomei-card-radius: 0;
+        --caomei-card-shadow: none;
+
+        max-width: 100vw;
+        min-width: 0;
+    }
+
+    .login-header {
+        padding: 16px 12px;
+    }
+
+    .login-body {
+        padding: 0 12px;
+    }
+
+    .login-actions {
+        padding: 16px 12px 0;
+    }
+
+    .login-footer {
+        padding: 8px 12px 16px;
+    }
+
+    .login-btn {
+        --caomei-button-height: 44px;
+    }
 }
 </style>

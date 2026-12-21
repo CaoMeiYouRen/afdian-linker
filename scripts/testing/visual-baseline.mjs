@@ -410,13 +410,13 @@ async function navigateSidebar(page, route, waitText) {
 
 async function loginAsAdmin(page) {
     await page.goto(`${baseURL}/login`, { waitUntil: 'networkidle' })
-    await page.locator('input').nth(0).fill('visual_admin')
-    await page.locator('input[type="password"]').fill('visual-password')
+    await page.locator('input[name="username"]').fill('visual_admin')
+    await page.locator('input[name="password"]').fill('visual-password')
     await page.getByRole('button', { name: '登录', exact: true }).click()
     await page.waitForURL(`${baseURL}/`, { timeout: 15000 })
     await page.waitForLoadState('networkidle')
-    // 等待登录成功的 PrimeVue Toast（life=3000）消失，避免 Toast 进入基线。
-    await page.waitForTimeout(3600)
+    // 等待登录成功的 caomei-ui Toast（duration=3000）消失，避免 Toast 进入基线。
+    await page.locator('.caomei-toast').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {})
     await page.locator('.p-toast-message').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {})
 }
 

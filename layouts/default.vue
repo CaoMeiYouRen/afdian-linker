@@ -1,167 +1,386 @@
 <template>
-    <v-layout v-if="userStore.isReady" class="border rounded rounded-md">
-        <!-- 侧边导航栏 -->
-        <v-navigation-drawer v-model="drawer">
-            <v-list>
-                <v-list-item
-                    to="/"
-                    :title="'首页'"
-                    prepend-icon="mdi-home"
-                />
+    <div v-if="userStore.isReady" class="app-shell">
+        <div
+            v-if="drawer"
+            class="app-sidebar-backdrop"
+            aria-hidden="true"
+            @click="drawer = false"
+        />
+        <aside
+            class="app-sidebar"
+            :class="{'is-open': drawer}"
+        >
+            <nav
+                class="app-nav"
+                aria-label="主导航"
+            >
+                <NuxtLink
+                    v-for="item in primaryNavItems"
+                    :key="item.to"
+                    :to="item.to"
+                    class="app-nav-link"
+                    :class="{'is-active': isActiveNav(item.to)}"
+                    @click="handleNavClick"
+                >
+                    <component
+                        :is="item.icon"
+                        :size="18"
+                        aria-hidden="true"
+                    />
+                    <span>{{ item.label }}</span>
+                </NuxtLink>
 
                 <template v-if="userStore.isLoggedIn">
-                    <v-list-item
-                        to="/checkout"
-                        :title="'赞助'"
-                        prepend-icon="mdi-cash"
-                    />
-                    <v-list-item
-                        to="/orders"
-                        :title="'我的订单'"
-                        prepend-icon="mdi-clipboard-text"
-                    />
-                    <v-list-item
-                        to="/profile"
-                        :title="'个人中心'"
-                        prepend-icon="mdi-account-circle"
-                    />
-                    <v-divider />
+                    <CaomeiDivider class="app-nav-divider" />
+                    <NuxtLink
+                        v-for="item in userNavItems"
+                        :key="item.to"
+                        :to="item.to"
+                        class="app-nav-link"
+                        :class="{'is-active': isActiveNav(item.to)}"
+                        @click="handleNavClick"
+                    >
+                        <component
+                            :is="item.icon"
+                            :size="18"
+                            aria-hidden="true"
+                        />
+                        <span>{{ item.label }}</span>
+                    </NuxtLink>
                 </template>
-                <!-- 管理员菜单项 -->
+
                 <template v-if="userStore.isAdmin">
-                    <v-list-subheader>管理功能</v-list-subheader>
-                    <v-list-item
-                        to="/admin/orders"
-                        :title="'订单管理'"
-                        prepend-icon="mdi-clipboard-text"
-                    />
-                    <v-list-item
-                        to="/admin/plans"
-                        :title="'商品管理'"
-                        prepend-icon="mdi-package-variant"
-                    />
-                    <v-list-item
-                        to="/admin/users"
-                        :title="'用户管理'"
-                        prepend-icon="mdi-account-group"
-                    />
-                    <v-list-item
-                        to="/admin/verification-codes"
-                        :title="'验证码列表'"
-                        prepend-icon="mdi-lock-check-outline"
-                    />
-                    <v-list-item
-                        to="/admin/webhook-logs"
-                        :title="'Webhook日志'"
-                        prepend-icon="mdi-webhook"
-                    />
-
-                    <v-divider />
+                    <CaomeiDivider class="app-nav-divider" />
+                    <div class="app-nav-section">
+                        管理功能
+                    </div>
+                    <NuxtLink
+                        v-for="item in adminNavItems"
+                        :key="item.to"
+                        :to="item.to"
+                        class="app-nav-link"
+                        :class="{'is-active': isActiveNav(item.to)}"
+                        @click="handleNavClick"
+                    >
+                        <component
+                            :is="item.icon"
+                            :size="18"
+                            aria-hidden="true"
+                        />
+                        <span>{{ item.label }}</span>
+                    </NuxtLink>
                 </template>
 
-                <v-list-item
+                <CaomeiDivider class="app-nav-divider" />
+                <NuxtLink
                     to="/about"
-                    :title="'关于'"
-                    prepend-icon="mdi-information"
-                />
-            </v-list>
-        </v-navigation-drawer>
-        <!-- 顶部导航栏 -->
-        <v-app-bar
-            elevation="2"
-            color="primary"
-            class="px-4"
-            density="comfortable"
-        >
-            <v-app-bar-nav-icon color="white" @click="drawer = !drawer" />
-            <v-app-bar-title class="font-weight-medium white--text">
-                爱发电助手
-            </v-app-bar-title>
-            <v-spacer />
-            <template v-if="userStore.isLoggedIn">
-                <v-btn
-                    text
-                    class="error--text mx-2"
-                    color="white"
-                    @click="handleLogout"
+                    class="app-nav-link"
+                    :class="{'is-active': isActiveNav('/about')}"
+                    @click="handleNavClick"
                 >
-                    <v-icon left>
-                        mdi-logout
-                    </v-icon>
-                    退出登录
-                </v-btn>
-            </template>
-            <template v-if="!userStore.isLoggedIn">
-                <v-btn
-                    text
-                    class="mx-2"
-                    color="white"
-                    to="/login"
+                    <Info
+                        :size="18"
+                        aria-hidden="true"
+                    />
+                    <span>关于</span>
+                </NuxtLink>
+            </nav>
+        </aside>
+
+        <div class="app-main">
+            <header class="app-header">
+                <button
+                    type="button"
+                    class="app-nav-toggle"
+                    aria-label="切换导航"
+                    :aria-expanded="drawer"
+                    @click="drawer = !drawer"
                 >
-                    <v-icon left>
-                        mdi-login
-                    </v-icon>
-                    登录
-                </v-btn>
-            </template>
-        </v-app-bar>
-        <!-- 页面主体内容 -->
-        <v-main class="align-center d-flex justify-center">
-            <slot />
-        </v-main>
-    </v-layout>
-    <!-- 骨架屏 loading -->
-    <div v-else style="min-height:100vh;display:flex;align-items:center;justify-content:center;">
-        <v-progress-circular
-            color="primary"
-            :size="128"
-            :width="7"
-            :value="30"
-            indeterminate
+                    <Menu
+                        :size="22"
+                        aria-hidden="true"
+                    />
+                </button>
+                <span class="app-title">爱发电助手</span>
+                <div class="app-header-actions">
+                    <CaomeiButton
+                        v-if="userStore.isLoggedIn"
+                        variant="ghost"
+                        class="app-header-btn"
+                        @click="handleLogout"
+                    >
+                        <template #icon>
+                            <LogOut
+                                :size="18"
+                                aria-hidden="true"
+                            />
+                        </template>
+                        退出登录
+                    </CaomeiButton>
+                    <CaomeiButton
+                        v-else
+                        variant="ghost"
+                        class="app-header-btn"
+                        @click="navigateTo('/login')"
+                    >
+                        <template #icon>
+                            <LogIn
+                                :size="18"
+                                aria-hidden="true"
+                            />
+                        </template>
+                        登录
+                    </CaomeiButton>
+                </div>
+            </header>
+            <main class="app-content">
+                <slot />
+            </main>
+        </div>
+    </div>
+    <div
+        v-else
+        class="app-loading"
+    >
+        <CaomeiProgressSpinner
+            size="lg"
+            :stroke-width="7"
+            class="app-loading__spinner"
         />
     </div>
 </template>
 
 <script setup lang="ts">
-import { useToast } from 'primevue/usetoast'
+import { useToast as useCaomeiToast } from 'caomei-ui'
+import {
+    ClipboardList,
+    Heart,
+    Home,
+    Info,
+    LogIn,
+    LogOut,
+    Menu,
+    Package,
+    ReceiptText,
+    ShieldCheck,
+    UserRound,
+    Users,
+    Webhook,
+} from '@lucide/vue'
 import { useUserStore } from '@/stores/user'
 
 const drawer = ref(false)
+const route = useRoute()
 const userStore = useUserStore()
-const toast = useToast()
+const toast = useCaomeiToast()
 
 // 确保登录状态已校验，避免布局抖动
 await userStore.fetchUserInfo()
 
+const primaryNavItems = [
+    { to: '/', label: '首页', icon: Home },
+]
+
+const userNavItems = [
+    { to: '/checkout', label: '赞助', icon: Heart },
+    { to: '/orders', label: '我的订单', icon: ClipboardList },
+    { to: '/profile', label: '个人中心', icon: UserRound },
+]
+
+const adminNavItems = [
+    { to: '/admin/orders', label: '订单管理', icon: ReceiptText },
+    { to: '/admin/plans', label: '商品管理', icon: Package },
+    { to: '/admin/users', label: '用户管理', icon: Users },
+    { to: '/admin/verification-codes', label: '验证码列表', icon: ShieldCheck },
+    { to: '/admin/webhook-logs', label: 'Webhook日志', icon: Webhook },
+]
+
+function isActiveNav(to: string) {
+    if (to === '/') {
+        return route.path === '/'
+    }
+    return route.path === to || route.path.startsWith(`${to}/`)
+}
+
+function handleNavClick() {
+    if (import.meta.client && window.innerWidth <= 900) {
+        drawer.value = false
+    }
+}
+
 const handleLogout = async () => {
     await useFetch('/api/auth/logout', { method: 'POST' })
     userStore.clearUserInfo()
-    toast.add({
-        severity: 'success',
-        summary: '成功',
-        detail: '登出成功',
-        life: 3000,
+    toast.success({
+        title: '成功',
+        description: '登出成功',
+        duration: 3000,
     })
     navigateTo('/login')
-}
-
-const handleChangePassword = () => {
-    navigateTo('/change-password')
 }
 </script>
 
 <style lang="scss" scoped>
-.v-app-bar {
-    border-bottom: 1px solid rgb(255, 255, 255, 0.1);
+.app-shell {
+    min-height: 100vh;
+    display: flex;
+    background: #f5f7fb;
+    color: var(--caomei-color-text);
 }
 
-.v-app-bar-title {
-    font-size: 1.25rem;
-    letter-spacing: 0.5px;
+.app-sidebar {
+    display: none;
+    flex: 0 0 240px;
+    width: 240px;
+    background: #fff;
+    border-right: 1px solid var(--caomei-color-border);
+    box-sizing: border-box;
+    overflow-y: auto;
 }
 
-.v-btn {
-    text-transform: none;
+.app-sidebar.is-open {
+    display: block;
+}
+
+.app-sidebar-backdrop {
+    display: none;
+}
+
+.app-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 8px;
+}
+
+.app-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--caomei-color-text);
+    font-size: 14px;
     font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-nav-link:hover {
+    background: var(--caomei-color-bg-elevated);
+}
+
+.app-nav-link.is-active {
+    background: var(--caomei-color-bg-selected);
+    color: var(--caomei-color-primary-text);
+}
+
+.app-nav-section {
+    padding: 8px 12px 4px;
+    color: var(--caomei-color-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.app-nav-divider {
+    margin: 8px 0;
+}
+
+.app-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-header {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    background: var(--caomei-color-primary);
+    color: #fff;
+    box-shadow: 0 2px 4px rgb(0, 0, 0, 0.12);
+    box-sizing: border-box;
+}
+
+.app-nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.app-nav-toggle:hover {
+    background: rgb(255, 255, 255, 0.14);
+}
+
+.app-title {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.app-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.app-header-btn {
+    --caomei-button-height: 36px;
+    --caomei-button-padding-x: 10px;
+    --caomei-button-text: #fff;
+    --caomei-button-text-hover: #fff;
+    --caomei-button-bg-hover: rgb(255, 255, 255, 0.14);
+    --caomei-button-bg-active: rgb(255, 255, 255, 0.2);
+}
+
+.app-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.app-loading {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.app-loading__spinner {
+    --caomei-progress-spinner-size: 128px;
+}
+
+@media (width <= 900px) {
+    .app-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 40;
+        box-shadow: 4px 0 24px rgb(0, 0, 0, 0.18);
+    }
+
+    .app-sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: rgb(0, 0, 0, 0.4);
+    }
+
+    .app-content {
+        min-width: 0;
+    }
 }
 </style>

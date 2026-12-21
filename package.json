@@ -22,7 +22,7 @@
     "typecheck": "nuxt typecheck --noEmit"
   },
   "dependencies": {
-    "@auth0/auth0-vue": "^2.14.0",
+    "@auth0/auth0-vue": "^2.16.0",
     "@cao-mei-you-ren/afdian": "^1.0.5",
     "@lucide/vue": "^1.94.0",
     "@pinia/nuxt": "^1.0.3",

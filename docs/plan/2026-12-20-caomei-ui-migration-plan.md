@@ -1,9 +1,9 @@
 # afdian-linker → caomei-ui 迁移实施方案（阶段 0 落档）
 
-> 日期：2026-12-20（S1 实施记录追加于 2026-12-21）
+> 日期：2026-12-20（S1 实施记录追加于 2026-12-21；S2 实施记录追加于 2026-12-21）
 > 状态：**已获用户裁定启动**（方案 B：渐进迁移，最终移除 Vuetify 和 PrimeVue；暗色/i18n 后置）
-> 当前阶段：阶段 0 与 S1 已完成；下一步 S2 登录页试点。**尚未开始页面迁移，未移除 Vuetify/PrimeVue**
-> 规划基线：`master` HEAD `12ba104`（S1 开始前本地 HEAD；阶段 0 开始前为 `b5c0a80`；远端未 fetch/pull，未 push）
+> 当前阶段：阶段 0、S1 与 S2 已完成；下一步 S3 认证页面。**已迁移登录页，未迁移其他页面，未移除 Vuetify/PrimeVue**
+> 规划基线：`master` HEAD `6e79ce8`（S2 开始前本地/远端 HEAD；阶段 0 开始前为 `b5c0a80`，S1 开始前为 `12ba104`）
 > 关联：[todo.md](./todo.md)、[tests/visual/README.md](../../tests/visual/README.md)、[AGENTS.md](../../AGENTS.md)
 
 ## 1. 目标与非目标
@@ -44,7 +44,7 @@
 
 ### 2.3 PrimeVue Toast → caomei-ui Toast 路线
 
-- 现状：PrimeVue 仅用于 Toast（`app.vue` `<Toast/>`、19 个文件/50 处 `toast.add`）。
+- 现状：PrimeVue 仅用于 Toast（`app.vue` `<Toast/>`；S1 时 19 个文件/50 处 `toast.add`，S2 迁移登录页后为 17 个文件/45 处）。
 - 路线：
   1. 切片 2 在 `app.vue` 保留 `<Toast/>` 的同时挂载一次 `<CaomeiToastProvider>`（仅当已迁移页面使用 caomei toast 时；未迁移页仍用 PrimeVue `useToast`）。
   2. 切片 2 登录页试点时先替换登录页的 Toast 调用（`severity/summary/detail/life` → `tone/title/description/duration` 或 `toast.success/warning/danger`）；后续每页迁移时同步替换该页 Toast 调用。
@@ -57,7 +57,7 @@
 |:---|:---|:---|:---|
 | **S0 方案+基线+AI 基建**（本批） | 本方案、`docs/plan/todo.md`、`AGENTS.md`、`tests/visual/` 脚本/基线/说明 | 仅文档 + 视觉脚本/基线；不改运行代码/依赖 | 视觉脚本可复现（update 后两次 compare 全 PASS）；文档/品质门/独立 Review Gate |
 | **S1 依赖与接入**（已完成，2026-12-21，见 §8） | `package.json`/lock、`pnpm-workspace.yaml`、`nuxt.config.ts`、`app.vue`、`assets/caomei-theme.css`、`modules/caomei-ui-coexistence.ts` | 增加 caomei-ui `1.9.0` + `@lucide/vue` + Nuxt 模块/Provider/主题 + 共存隔离；保留旧栈 | build/lint/typecheck/test 通过；视觉基线实测 18/18 PASS、diffPixels=0（基线未更新） |
-| **S2 登录页试点** | `pages/login.vue`、`layouts/blank.vue`、`app.vue`（Toast Provider/全局壳最小改动） | Login 改 caomei Form/FormItem/Input/Password/Button/Card/Toast；保留 Auth0/OAuth 配置读取与现有登录 API | 通过视觉基线比对并逐项归因（预期视觉变化接受后更新基线）；验证登录提交/错误/Toast/键盘/390 宽度；作为后续页面模板 |
+| **S2 登录页试点**（已完成，2026-12-21，见 §9） | `pages/login.vue`、`layouts/blank.vue`、`scripts/testing/visual-baseline.mjs`、视觉基线（`app.vue` 经核对无需追加改动） | Login 改 caomei Form/FormItem/Input/Password/Button/Card/Toast；保留 Auth0/OAuth 配置读取与现有登录 API；blank 布局迁移 | 仅登录基线归因更新；其他页面无回归；验证登录提交/错误/Toast/键盘/视口；连续两次全量视觉基线通过 |
 | **S3 认证页面** | `pages/register.vue`、`forgot-password.vue`、`reset-password.vue`、`change-password.vue`、`email-verify.vue`、`oauth-callback.vue`、`auth0-callback.vue` | Form/Input/Password/Card/Toast；`layouts/blank.vue` 收口；邮件/认证接口不变 | 表单校验、错误态、链接跳转、Toast、移动端截图；移除这些页面的 PrimeVue/Vuetify 引用 |
 | **S4 应用壳与用户页** | `layouts/default.vue`、`pages/index.vue`、`checkout.vue`、`orders/index.vue`、`orders/[id].vue`、`profile.vue`、`about.vue` | 自建 AppShell/侧栏/顶栏（CaomeiMenu/Cell/Button/Drawer 或 CSS 布局；不长期桥接）；Card/DataTable/Select/Tag/Tooltip/ProgressSpinner；逐页替换图标 | 桌面/390 截图；侧栏、抽屉、订单表格/对话框、套餐卡片、profile 弹窗交互；现有 API 与用户归属不变 |
 | **S5 后台页面** | `pages/admin/orders.vue`、`plans.vue`、`users.vue`、`verification-codes.vue`、`webhook-logs.vue` | 5 个表格页全面改为 CaomeiDataTable（服务端分页/排序/lazy/manualSorting/rowKey/#cell-{key}，必要时局部 composable，不长期保留 Vuetify wrapper）；表单/弹窗/Toast/Tag/Tooltip/Switch | 表格分页/排序/加载/空态/弹窗/操作按钮回归；后台权限与 API 不变；逐页移除 Vuetify/PrimeVue |
@@ -110,7 +110,7 @@
 
 ### 8.2 caomei-ui 1.9.0 迁移/兼容注意项（仅记录，S2 处理）
 
-- **PrimeVue 共存**：当前 `useToast`/`useConfirm` 自动导入仍指向 PrimeVue；现有 19 文件/50 处 `toast.add` 未改，生产实测登录成功 Toast 正常显示。新页面使用 caomei Toast 时显式导入 `useToast`（必要时别名），不要依赖自动导入。
+- **PrimeVue 共存**：S1 时 `useToast`/`useConfirm` 自动导入仍指向 PrimeVue（当时 19 文件/50 处 `toast.add` 未改，生产实测登录成功 PrimeVue Toast 正常显示）；S2 迁移登录页后剩余 17 文件/45 处，新页面使用 caomei Toast 时显式导入 `useToast`（必要时别名），不要依赖自动导入。
 - **Select / AutoComplete**：`modelValue` 空值为 `null`（Select；`allowEmptyValue` 时清除写 `null`，默认空串选项被丢弃并开发期告警）；`required` 仅输出 `aria-required` 并在提供 `name` 时作用于隐藏原生控件，不自动渲染校验错误；开启 `allowEmptyValue` 后原生 `required` 不生效，需提交前自行校验。
 - **Dialog**：1.9.0 支持 `maximizable`（最大化/还原按钮，`maximize`/`unmaximize` 事件）；默认不显示，不改变现有页面；S2/S4 订单详情/管理弹窗迁移时按需启用并验证层级/滚动锁定。
 - **Locale**：`zh-CN`/`en-US` 预注册；`CaomeiConfigProvider` 当前固定 `zh-CN`，i18n 后置；`registerLocale` 支持运行期响应式更新，后续 i18n 切片再接入。
@@ -123,3 +123,42 @@
 - 真实浏览器（生产 `.output` + Chromium 1259）：`/login` 计算 `--caomei-color-primary=#1976d2`、`--caomei-radius-md=4px`、`.caomei-toast-viewport` 数量 1、Vuetify `.v-application` 存在；模拟登录后 PrimeVue Toast 显示「成功 登录成功」并跳转 `/`；`pageErrors=[]`、`consoleErrors=[]`。
 - dev server（Nuxt 4.6.4 + Vite 8.4.4，`127.0.0.1:3106`）：真实 Chromium 打开 `/login` 返回 200，`--caomei-color-primary=#1976D2`、`.caomei-toast-viewport=1`、页面无 `pageerror`/`console error`/404；测试结束已终止 dev 进程。
 - 未覆盖：Docker 镜像实际 Node 版本、CI 远端执行、暗色/i18n、页面迁移与视觉差异归因（均属后续切片/外部 CI）。
+
+## 9. S2 实施记录（2026-12-21）
+
+### 9.1 已完成改动
+
+- **`pages/login.vue`**：迁移为 caomei-ui `CaomeiCard`（elevated + 自定义圆角/半透明背景/阴影）、`CaomeiForm` + `CaomeiFormItem`（`novalidate`，自定义必填校验 `validateUsername`/`validatePassword`）、`CaomeiInput`（用户名，`#prefix` 使用 `@lucide/vue` `User`）、`CaomeiPassword`（密码显隐切换）、`CaomeiButton`（主登录/第三方登录/底部链接）；标题使用 `Link2` 图标，OAuth 按钮使用 `KeyRound` 图标。**未新增 Vuetify → caomei 桥接层**。
+- **登录业务逻辑保持不变**：`/api/auth/login` 请求体与状态判断、`userStore.fetchUserInfo()`、`initialPassword` 跳转 `/change-password`、Auth0/OAuth 配置读取与错误分支、成功后跳转 `/` 均保持原逻辑；仅将 Toast 调用从 PrimeVue `useToast` 切换为显式 `import { useToast as useCaomeiToast } from 'caomei-ui'`，`severity/summary/detail/life` 映射为 `toast.success/warning/danger({ title, description, duration })`。
+- **`layouts/blank.vue`**：移除 Vuetify `v-layout`/`v-main`/`v-progress-circular` 与未使用的 PrimeVue `useToast`；改为语义容器 `.blank-layout`（`display:block; flex:1 0 auto; min-width:100vw; width:100%`，匹配原 `v-main` 布局盒）与 `CaomeiProgressSpinner`（`strokeWidth=7`，`--caomei-progress-spinner-size:128px`）；保留 `await userStore.fetchUserInfo()`。回归验证 `register`/`forgot-password`/`reset-password` 基线逐像素无变化（diffPixels=0）。
+- **`app.vue`**：经核对 S1 已挂载 `CaomeiConfigProvider(locale="zh-CN")`、`CaomeiToastProvider` 并保留 PrimeVue `<Toast />`，登录页可直接使用 caomei Toast；本轮无追加改动（最小必要适配为 0）。
+- **视觉脚本 `scripts/testing/visual-baseline.mjs`**：`loginAsAdmin` 改为 `input[name="username"]` / `input[name="password"]`、`getByRole('button', { name: '登录', exact: true })`，并等待 `.caomei-toast` detached（兼容保留 `.p-toast-message` 等待）；登录页不再依赖已移除的 `.v-text-field` 等旧 DOM；其他未迁移页面仍使用原有 Vuetify/PrimeVue 选择器。
+- **旧栈范围**：仅登录页与 blank 布局移除 Vuetify/PrimeVue 引用；其余页面/默认布局仍保留 Vuetify 4.3.5 与 PrimeVue 4.5.5（PrimeVue `useToast` 引用从 19 文件/50 处降至 17 文件/45 处），未卸载依赖。
+
+### 9.2 视觉基线差异归因
+
+- 先运行未更新比对（构建后 `node scripts/testing/visual-baseline.mjs`）：仅 `login`、`login-mobile` 超出阈值，其余 16 张均通过；随后仅执行 `node scripts/testing/visual-baseline.mjs --grep=login --update` 更新 `login.png`、`login-mobile.png`，未更新其他基线。
+- `login.png`（1440×900）相对迁移前基线：`diffPixels=109,640 / 1,296,000`（8.46%），差异包围盒 `(419,204)-(1020,697)`，仅覆盖登录卡片区域；页面渐变背景、视口尺寸与页面定位不变。归因：Vuetify 浮动标签输入框/卡片/按钮/图标 → caomei 卡片（24px 头部、14px 页头标签、48px 输入、52px 主按钮、8px 输入圆角、16px 卡片圆角、Roboto 字体、主色 `#1976D2`）的预期样式变化。
+- `login-mobile.png`（390×844）相对迁移前基线：`diffPixels=78,867 / 329,160`（23.96%），差异包围盒 `(8,196)-(381,647)`，同样仅覆盖登录卡片区域。归因：移动端卡片去圆角/去阴影、12px 内边距、44px 主按钮及 caomei 表单标签/输入布局；页面无横向溢出（`scrollWidth=390=clientWidth`）。
+- 其他页面：`register`、`forgot-password`、`reset-password`、`about-public`、`home`、`checkout`、`profile`、`orders`、`order-detail`、`about`、`admin-orders`、`admin-plans`、`admin-users`、`admin-verification-codes`、`admin-webhook-logs` 均 `diffPixels=0`；`orders-dialog` 为 `diffPixels=96 / 1,296,000`（≤ 100 阈值，未更新基线）：差异仅为状态 `v-chip`（「支付成功」）上下各 1 行共 96 像素，原因是本次构建 CSS chunk 顺序使 Vuetify `.v-field .v-chip { --v-chip-height:24px }` 覆盖 `.v-chip--size-small{--v-chip-height:26px}`，芯片高度由 26px 变为 24px；芯片文字/位置/交互未变，属构建产物排序的良性差异，记录待 S4/S6 迁移该页时自然消除。
+- 更新过程中曾修正 caomei 输入圆角 token（`--caomei-input-radius: 8px`）并仅复核登录页后再次更新 `login.png`/`login-mobile.png`（中间态差异与最终态略有像素差）；最终归因数据均以相对 S2 前（HEAD `6e79ce8`）基线复算为准。更新后连续两次全量运行 `node scripts/testing/visual-baseline.mjs`：18/18 PASS，登录与移动基线 `diffPixels=0` 可复现；阈值（`maxDiffPixels=100`、通道阈值 16）未放宽。
+
+### 9.3 真实浏览器交互验证（生产 `.output` + Chromium 1259）
+
+- 表单展示与迁移完整性：`/login` 渲染标题/用户名/密码/登录按钮/底部链接；`.login-container` 内 `.v-*` 节点数量为 0。
+- 必填/校验/错误状态：空表单提交显示 `用户名不能为空`、`密码不能为空` 且不调用登录 API；只填用户名提交仅显示 `密码不能为空`；补齐后错误行消失。
+- 交互与反馈：密码显隐按钮可在 `password`/`text` 间切换；密码框回车触发提交；请求期间提交按钮 `aria-busy=true`、禁用并显示 spinner；成功后显示 caomei Toast「成功 登录成功」并跳转 `/`；`initialPassword=true` 时显示 warning Toast「警告 为了您的账户安全，请修改初始密码」并跳转 `/change-password`。
+- 失败与条件渲染：登录 API 返回 401 时显示 danger Toast（含「错误」及后端消息），停留 `/login`，loading 状态复位；OAuth 配置开启时（客户端导航后）`使用 测试OAuth 登录/注册` 按钮条件渲染正常（Auth0 按钮仍由既有 `enableAuth0` 配置控制）。
+- 视口与稳定性：1280×720、768×1024、390×844、320×640 下提交空表单均无横向溢出（`scrollWidth<=clientWidth`）、卡片在视口内；以上流程无 `pageerror`；成功流程与 dev/生产探针无 `console.error`，401 失败流程按既有 `console.error(error)` 日志记录（不视为回归）；initialPassword/viewport 流程未单独断言 console（由 pageerror/溢出断言覆盖）。dev server（Nuxt 4.6.4 + Vite 8.4.4）真实 Chromium `/login` HTTP 200，无 pageerror/console error/404，主色 `#1976D2`、`caomei-toast-viewport=1`，测试后已清理进程。
+
+### 9.4 工程前置核验与风险
+
+- `package.json` `engines.node >=22`、`caomei-ui` 自身要求 `node >=22`；CI workflow（test/docker/release）均使用 `node-version: "lts/*"`；本地 Node `v26.13.1`。
+- Dockerfile 使用 `caomeiyouren/alpine-nodejs:latest` / `caomeiyouren/alpine-nodejs-minimize:latest`；本地缓存镜像 `docker run --rm --entrypoint node ... -v` 实测 `v24.18.1`（满足 >=22）。镜像 tag 未钉死且本环境无法访问 Docker Registry 核对远端最新 digest，发布前需复核。
+- 已知 risk（不扩范围优化）：上一轮 push 的 `Publish Docker Image` arm64/QEMU 多架构构建曾首轮 30 分钟超时取消、重跑约 28m30s 才通过；S2 不修改 Dockerfile/构建缓存/超时配置，后续单独评估。
+- 已知文档漂移：`AGENTS.md` 项目现状仍写 PrimeVue Toast「19 文件/50 处」，实际 S2 后为 17 文件/45 处；按规约修改 `AGENTS.md` 需用户明确授权，本轮未改，待授权后同步。
+
+### 9.5 质量门与验证汇总
+
+- `pnpm run typecheck`、`pnpm run lint`、`pnpm test`（11 文件/59 例）、`pnpm build`、`stylelint pages/login.vue layouts/blank.vue`、`pnpm install --frozen-lockfile`、文档 `@lint-md/core` 与相对链接检查均通过。
+- 独立 Review Gate：**Pass**（无 blocker；代码/视觉基线经独立 reviewer 复审，文档表述与一致性修正后仅复核文档 diff）；本地两批中文提交且未 push（批 1 `6ae6de0` `feat(auth): 迁移登录页至 caomei-ui`；批 2 为文档提交）。

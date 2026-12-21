@@ -1,254 +1,331 @@
 <template>
-    <v-container>
-        <v-row justify="center">
-            <v-col
-                cols="12"
-                sm="8"
-                md="6"
-            >
-                <!-- 加载动画 -->
-                <div
-                    v-if="loading"
-                    class="align-center d-flex justify-center"
-                    style="min-height: 400px;"
-                >
-                    <v-progress-circular
-                        indeterminate
-                        color="primary"
-                        size="64"
+    <div class="page-container">
+        <div
+            v-if="loading"
+            class="profile-loading"
+        >
+            <CaomeiProgressSpinner
+                size="lg"
+                :stroke-width="7"
+                class="profile-spinner"
+            />
+        </div>
+        <CaomeiCard
+            v-else
+            class="profile-card"
+            variant="elevated"
+            padding="none"
+        >
+            <div class="card-header">
+                <h1 class="card-title">
+                    个人资料
+                </h1>
+            </div>
+            <div class="profile-list">
+                <div class="profile-row">
+                    <User
+                        :size="20"
+                        class="profile-icon"
+                        aria-hidden="true"
                     />
+                    <div class="profile-content">
+                        <span class="profile-label">用户名</span>
+                        <span class="profile-value">{{ userStore.userInfo?.username }}</span>
+                    </div>
                 </div>
-                <!-- 个人信息卡片 -->
-                <v-card v-else class="mb-4">
-                    <v-card-title class="font-weight-bold text-h5">
-                        个人资料
-                    </v-card-title>
-                    <v-card-text>
-                        <v-list>
-                            <v-list-item>
-                                <template #prepend>
-                                    <v-icon color="primary">
-                                        mdi-account
-                                    </v-icon>
-                                </template>
-                                <v-list-item-title>用户名</v-list-item-title>
-                                <v-list-item-subtitle>{{ userStore.userInfo?.username }}</v-list-item-subtitle>
-                            </v-list-item>
 
-                            <!-- 仅当auth0Id存在时显示 -->
-                            <v-list-item v-if="userStore.userInfo?.auth0Id">
-                                <template #prepend>
-                                    <v-icon color="primary">
-                                        mdi-fingerprint
-                                    </v-icon>
-                                </template>
-                                <v-list-item-title>Auth0Id</v-list-item-title>
-                                <v-list-item-subtitle class="pb-1">
-                                    {{ userStore.userInfo?.auth0Id }}
-                                </v-list-item-subtitle>
-                            </v-list-item>
+                <div
+                    v-if="userStore.userInfo?.auth0Id"
+                    class="profile-row"
+                >
+                    <Fingerprint
+                        :size="20"
+                        class="profile-icon"
+                        aria-hidden="true"
+                    />
+                    <div class="profile-content">
+                        <span class="profile-label">Auth0Id</span>
+                        <span class="profile-value profile-value--break">{{ userStore.userInfo?.auth0Id }}</span>
+                    </div>
+                </div>
 
-                            <!-- 仅当oauthId存在时显示 -->
-                            <v-list-item v-if="userStore.userInfo?.oauthId">
-                                <template #prepend>
-                                    <v-icon color="primary">
-                                        mdi-fingerprint
-                                    </v-icon>
-                                </template>
-                                <v-list-item-title>OAuthID</v-list-item-title>
-                                <v-list-item-subtitle class="pb-1">
-                                    {{ userStore.userInfo?.oauthId }}
-                                </v-list-item-subtitle>
-                            </v-list-item>
+                <div
+                    v-if="userStore.userInfo?.oauthId"
+                    class="profile-row"
+                >
+                    <Fingerprint
+                        :size="20"
+                        class="profile-icon"
+                        aria-hidden="true"
+                    />
+                    <div class="profile-content">
+                        <span class="profile-label">OAuthID</span>
+                        <span class="profile-value profile-value--break">{{ userStore.userInfo?.oauthId }}</span>
+                    </div>
+                </div>
 
-                            <v-list-item>
-                                <template #prepend>
-                                    <v-icon color="primary">
-                                        mdi-card-account-details
-                                    </v-icon>
-                                </template>
-                                <v-list-item-title>昵称</v-list-item-title>
-                                <v-list-item-subtitle class="align-center d-flex">
-                                    {{ userStore.userInfo?.nickname }}
-                                    <v-tooltip text="修改昵称" location="top">
-                                        <template #activator="{props}">
-                                            <v-btn
-                                                icon="mdi-pencil"
-                                                size="small"
-                                                variant="text"
-                                                class="ml-2"
-                                                v-bind="props"
-                                                @click="openNicknameDialog"
+                <div class="profile-row">
+                    <IdCard
+                        :size="20"
+                        class="profile-icon"
+                        aria-hidden="true"
+                    />
+                    <div class="profile-content">
+                        <span class="profile-label">昵称</span>
+                        <span class="profile-value">
+                            {{ userStore.userInfo?.nickname }}
+                            <CaomeiTooltip>
+                                <CaomeiTooltipTrigger
+                                    as-child
+                                    unstyled
+                                >
+                                    <CaomeiButton
+                                        icon-only
+                                        variant="ghost"
+                                        tone="primary"
+                                        label="修改昵称"
+                                        class="inline-action"
+                                        @click="openNicknameDialog"
+                                    >
+                                        <template #icon>
+                                            <Pencil
+                                                :size="16"
+                                                aria-hidden="true"
                                             />
                                         </template>
-                                    </v-tooltip>
-                                </v-list-item-subtitle>
-                            </v-list-item>
+                                    </CaomeiButton>
+                                </CaomeiTooltipTrigger>
+                                <CaomeiTooltipContent side="top">
+                                    修改昵称
+                                </CaomeiTooltipContent>
+                            </CaomeiTooltip>
+                        </span>
+                    </div>
+                </div>
 
-                            <v-list-item>
-                                <template #prepend>
-                                    <v-icon color="primary">
-                                        mdi-email
-                                    </v-icon>
-                                </template>
-                                <v-list-item-title>邮箱</v-list-item-title>
-                                <v-list-item-subtitle class="align-center d-flex">
-                                    {{ userStore.userInfo?.email }}
-                                    <v-chip
-                                        v-if="userStore.userInfo?.emailVerified"
-                                        color="success"
-                                        size="small"
-                                        class="ml-2"
+                <div class="profile-row">
+                    <Mail
+                        :size="20"
+                        class="profile-icon"
+                        aria-hidden="true"
+                    />
+                    <div class="profile-content">
+                        <span class="profile-label">邮箱</span>
+                        <span class="profile-value">
+                            {{ userStore.userInfo?.email }}
+                            <CaomeiTag
+                                v-if="userStore.userInfo?.emailVerified"
+                                tone="success"
+                                variant="soft"
+                                size="sm"
+                                rounded
+                            >
+                                已验证
+                            </CaomeiTag>
+                            <CaomeiTag
+                                v-else
+                                tone="warning"
+                                variant="soft"
+                                size="sm"
+                                rounded
+                            >
+                                未验证
+                            </CaomeiTag>
+                            <CaomeiTooltip>
+                                <CaomeiTooltipTrigger
+                                    as-child
+                                    unstyled
+                                >
+                                    <CaomeiButton
+                                        icon-only
+                                        variant="ghost"
+                                        tone="primary"
+                                        label="修改邮箱"
+                                        class="inline-action"
+                                        @click="openEmailDialog"
                                     >
-                                        已验证
-                                    </v-chip>
-                                    <v-chip
-                                        v-else
-                                        color="warning"
-                                        size="small"
-                                        class="ml-2"
-                                    >
-                                        未验证
-                                    </v-chip>
-                                    <v-tooltip text="修改邮箱" location="top">
-                                        <template #activator="{props}">
-                                            <v-btn
-                                                icon="mdi-pencil"
-                                                size="small"
-                                                variant="text"
-                                                class="ml-2"
-                                                v-bind="props"
-                                                @click="openEmailDialog"
+                                        <template #icon>
+                                            <Pencil
+                                                :size="16"
+                                                aria-hidden="true"
                                             />
                                         </template>
-                                    </v-tooltip>
-                                    <v-tooltip
-                                        v-if="!userStore.userInfo?.emailVerified"
-                                        text="发送验证邮件"
-                                        location="top"
+                                    </CaomeiButton>
+                                </CaomeiTooltipTrigger>
+                                <CaomeiTooltipContent side="top">
+                                    修改邮箱
+                                </CaomeiTooltipContent>
+                            </CaomeiTooltip>
+                            <CaomeiTooltip
+                                v-if="!userStore.userInfo?.emailVerified"
+                            >
+                                <CaomeiTooltipTrigger
+                                    as-child
+                                    unstyled
+                                >
+                                    <CaomeiButton
+                                        icon-only
+                                        variant="ghost"
+                                        tone="primary"
+                                        label="发送验证邮件"
+                                        :loading="emailVerifyLoading"
+                                        class="inline-action"
+                                        @click="handleSendVerifyEmail"
                                     >
-                                        <template #activator="{props}">
-                                            <v-btn
-                                                icon="mdi-email-arrow-right"
-                                                size="small"
-                                                variant="text"
-                                                class="ml-2"
-                                                :loading="emailVerifyLoading"
-                                                v-bind="props"
-                                                @click="handleSendVerifyEmail"
-                                            >
-                                                <v-icon>mdi-email-arrow-right</v-icon>
-                                            </v-btn>
+                                        <template #icon>
+                                            <Send
+                                                :size="16"
+                                                aria-hidden="true"
+                                            />
                                         </template>
-                                    </v-tooltip>
-                                </v-list-item-subtitle>
-                            </v-list-item>
+                                    </CaomeiButton>
+                                </CaomeiTooltipTrigger>
+                                <CaomeiTooltipContent side="top">
+                                    发送验证邮件
+                                </CaomeiTooltipContent>
+                            </CaomeiTooltip>
+                        </span>
+                    </div>
+                </div>
 
-                            <v-list-item v-if="userStore.isAdmin">
-                                <template #prepend>
-                                    <v-icon color="primary">
-                                        mdi-shield-account
-                                    </v-icon>
-                                </template>
-                                <v-list-item-title>角色</v-list-item-title>
-                                <v-list-item-subtitle>{{ userStore.isAdmin ? '管理员' : '普通用户' }}</v-list-item-subtitle>
-                            </v-list-item>
+                <div
+                    v-if="userStore.isAdmin"
+                    class="profile-row"
+                >
+                    <ShieldCheck
+                        :size="20"
+                        class="profile-icon"
+                        aria-hidden="true"
+                    />
+                    <div class="profile-content">
+                        <span class="profile-label">角色</span>
+                        <span class="profile-value">{{ userStore.isAdmin ? '管理员' : '普通用户' }}</span>
+                    </div>
+                </div>
 
-                            <v-list-item>
-                                <template #prepend>
-                                    <v-icon color="primary">
-                                        mdi-clock
-                                    </v-icon>
-                                </template>
-                                <v-list-item-title>注册时间</v-list-item-title>
-                                <v-list-item-subtitle>{{ formatDate(userStore.userInfo?.createdAt || '') }}</v-list-item-subtitle>
-                            </v-list-item>
-                        </v-list>
-                    </v-card-text>
-                    <v-card-actions>
-                        <v-spacer />
-                        <v-btn
-                            color="primary"
-                            variant="elevated"
-                            @click="handleChangePassword"
-                        >
-                            <v-icon class="ml-2">
-                                mdi-key
-                            </v-icon>
-                            修改密码
-                        </v-btn>
-                        <!-- <v-btn
-                            color="error"
-                            variant="elevated"
-                            @click="handleForgot"
-                        >
-                            <v-icon class="ml-2">
-                                mdi-key
-                            </v-icon>
-                            忘记密码
-                        </v-btn> -->
-                    </v-card-actions>
-                </v-card>
-                <!-- 修改昵称对话框 -->
-                <v-dialog v-model="showNicknameDialog" max-width="400">
-                    <v-card>
-                        <v-card-title>修改昵称</v-card-title>
-                        <v-card-text>
-                            <v-text-field
-                                v-model="newNickname"
-                                label="新昵称"
-                                :rules="[v => !!v || '昵称不能为空']"
-                            />
-                        </v-card-text>
-                        <v-card-actions>
-                            <v-spacer />
-                            <v-btn variant="text" @click="showNicknameDialog = false">
-                                取消
-                            </v-btn>
-                            <v-btn
-                                color="primary"
-                                :loading="loading"
-                                @click="handleUpdateNickname"
-                            >
-                                确认
-                            </v-btn>
-                        </v-card-actions>
-                    </v-card>
-                </v-dialog>
-                <!-- 修改邮箱对话框 -->
-                <v-dialog v-model="showEmailDialog" max-width="400">
-                    <v-card>
-                        <v-card-title>修改邮箱</v-card-title>
-                        <v-card-text>
-                            <v-text-field
-                                v-model="newEmail"
-                                label="新邮箱"
-                                :rules="[v => !!v || '邮箱不能为空', v => /.+@.+\..+/.test(v) || '邮箱格式不正确']"
-                            />
-                        </v-card-text>
-                        <v-card-actions>
-                            <v-spacer />
-                            <v-btn variant="text" @click="showEmailDialog = false">
-                                取消
-                            </v-btn>
-                            <v-btn
-                                color="primary"
-                                :loading="emailLoading"
-                                @click="handleUpdateEmail"
-                            >
-                                确认
-                            </v-btn>
-                        </v-card-actions>
-                    </v-card>
-                </v-dialog>
-            </v-col>
-        </v-row>
-    </v-container>
+                <div class="profile-row">
+                    <Clock
+                        :size="20"
+                        class="profile-icon"
+                        aria-hidden="true"
+                    />
+                    <div class="profile-content">
+                        <span class="profile-label">注册时间</span>
+                        <span class="profile-value">{{ formatDate(userStore.userInfo?.createdAt || '') }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="profile-footer">
+                <CaomeiButton
+                    variant="primary"
+                    @click="handleChangePassword"
+                >
+                    <template #icon>
+                        <KeyRound
+                            :size="18"
+                            aria-hidden="true"
+                        />
+                    </template>
+                    修改密码
+                </CaomeiButton>
+            </div>
+        </CaomeiCard>
+
+        <CaomeiDialog
+            v-model:open="showNicknameDialog"
+            title="修改昵称"
+            size="sm"
+        >
+            <CaomeiFormItem
+                label="新昵称"
+                name="newNickname"
+                :model-value="newNickname"
+                required
+            >
+                <template #default="field">
+                    <CaomeiInput
+                        :id="field.id"
+                        v-model="newNickname"
+                        :name="field.name"
+                        autocomplete="nickname"
+                        placeholder="请输入新昵称"
+                        :aria-labelledby="field['aria-labelledby']"
+                    />
+                </template>
+            </CaomeiFormItem>
+            <template #footer>
+                <CaomeiButton
+                    variant="ghost"
+                    @click="showNicknameDialog = false"
+                >
+                    取消
+                </CaomeiButton>
+                <CaomeiButton
+                    variant="primary"
+                    :loading="loading"
+                    @click="handleUpdateNickname"
+                >
+                    确认
+                </CaomeiButton>
+            </template>
+        </CaomeiDialog>
+
+        <CaomeiDialog
+            v-model:open="showEmailDialog"
+            title="修改邮箱"
+            size="sm"
+        >
+            <CaomeiFormItem
+                label="新邮箱"
+                name="newEmail"
+                :model-value="newEmail"
+                required
+            >
+                <template #default="field">
+                    <CaomeiInput
+                        :id="field.id"
+                        v-model="newEmail"
+                        :name="field.name"
+                        type="email"
+                        autocomplete="email"
+                        placeholder="请输入新邮箱"
+                        :aria-labelledby="field['aria-labelledby']"
+                    />
+                </template>
+            </CaomeiFormItem>
+            <template #footer>
+                <CaomeiButton
+                    variant="ghost"
+                    @click="showEmailDialog = false"
+                >
+                    取消
+                </CaomeiButton>
+                <CaomeiButton
+                    variant="primary"
+                    :loading="emailLoading"
+                    @click="handleUpdateEmail"
+                >
+                    确认
+                </CaomeiButton>
+            </template>
+        </CaomeiDialog>
+    </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { useToast } from 'primevue/usetoast'
+import { useToast as useCaomeiToast } from 'caomei-ui'
+import {
+    Clock,
+    Fingerprint,
+    IdCard,
+    KeyRound,
+    Mail,
+    Pencil,
+    Send,
+    ShieldCheck,
+    User,
+} from '@lucide/vue'
 import { useUserStore } from '@/stores/user'
 import { formatDate } from '@/utils/format'
 
@@ -256,7 +333,7 @@ definePageMeta({
     // middleware: ['auth'],
 })
 
-const toast = useToast()
+const toast = useCaomeiToast()
 const userStore = useUserStore()
 
 const showNicknameDialog = ref(false)
@@ -292,19 +369,17 @@ const handleUpdateNickname = async () => {
             throw new Error(getErrorMessage(error.value) || '修改失败')
         }
         await userStore.fetchUserInfo()
-        toast.add({
-            severity: 'success',
-            summary: '成功',
-            detail: '修改成功',
-            life: 3000,
+        toast.success({
+            title: '成功',
+            description: '修改成功',
+            duration: 3000,
         })
         showNicknameDialog.value = false
     } catch (error: any) {
-        toast.add({
-            severity: 'error',
-            summary: '错误',
-            detail: error?.message || '修改失败',
-            life: 5000,
+        toast.danger({
+            title: '错误',
+            description: error?.message || '修改失败',
+            duration: 5000,
         })
     } finally {
         loading.value = false
@@ -325,19 +400,17 @@ const handleUpdateEmail = async () => {
             throw new Error(getErrorMessage(error.value) || '邮箱修改失败')
         }
         await userStore.fetchUserInfo()
-        toast.add({
-            severity: 'success',
-            summary: '成功',
-            detail: '邮箱修改成功，请查收验证邮件',
-            life: 3000,
+        toast.success({
+            title: '成功',
+            description: '邮箱修改成功，请查收验证邮件',
+            duration: 3000,
         })
         showEmailDialog.value = false
     } catch (error: any) {
-        toast.add({
-            severity: 'error',
-            summary: '错误',
-            detail: error?.message || '邮箱修改失败',
-            life: 5000,
+        toast.danger({
+            title: '错误',
+            description: error?.message || '邮箱修改失败',
+            duration: 5000,
         })
     } finally {
         emailLoading.value = false
@@ -351,18 +424,16 @@ const handleSendVerifyEmail = async () => {
         if (data.value?.statusCode !== 200) {
             throw new Error(getErrorMessage(error.value) || '发送失败')
         }
-        toast.add({
-            severity: 'success',
-            summary: '成功',
-            detail: '验证邮件已发送，请查收',
-            life: 3000,
+        toast.success({
+            title: '成功',
+            description: '验证邮件已发送，请查收',
+            duration: 3000,
         })
     } catch (error: any) {
-        toast.add({
-            severity: 'error',
-            summary: '错误',
-            detail: error?.message || '发送失败',
-            life: 5000,
+        toast.danger({
+            title: '错误',
+            description: error?.message || '发送失败',
+            duration: 5000,
         })
     } finally {
         emailVerifyLoading.value = false
@@ -373,31 +444,138 @@ const handleChangePassword = () => {
     navigateTo('/change-password')
 }
 
-function handleForgot() {
-    navigateTo('/forgot-password')
-}
-
 onMounted(async () => {
-    // if (!userStore.isLoggedIn) {
-    //     navigateTo('/login')
-    //     return
-    // }
     if (userStore.userInfo) {
         return
     }
     loading.value = true
     userStore.fetchUserInfo()
         .catch((error) => {
-            toast.add({
-                severity: 'error',
-                summary: '错误',
-                detail: error?.message || '获取用户信息失败',
-                life: 5000,
+            toast.danger({
+                title: '错误',
+                description: error?.message || '获取用户信息失败',
+                duration: 5000,
             })
             navigateTo('/login')
         }).finally(() => {
             loading.value = false
         })
 })
-
 </script>
+
+<style lang="scss" scoped>
+.page-container {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.profile-loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 400px;
+}
+
+.profile-spinner {
+    --caomei-progress-spinner-size: 64px;
+    --caomei-progress-spinner-stroke: 7px;
+}
+
+.profile-card {
+    width: 100%;
+}
+
+.card-header {
+    padding: 20px 24px 0;
+}
+
+.card-title {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.profile-list {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 24px 16px;
+}
+
+.profile-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--caomei-color-border);
+}
+
+.profile-row:last-child {
+    border-bottom: 0;
+}
+
+.profile-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--caomei-color-primary);
+}
+
+.profile-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.profile-label {
+    color: var(--caomei-color-text-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.profile-value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.profile-value--break {
+    word-break: break-all;
+}
+
+.inline-action {
+    --caomei-button-height: 28px;
+    --caomei-button-padding-x: 6px;
+}
+
+.profile-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 4px 24px 24px;
+}
+
+@media (width <= 600px) {
+    .page-container {
+        padding: 12px;
+    }
+
+    .card-header {
+        padding: 16px 16px 0;
+    }
+
+    .profile-list {
+        padding: 8px 16px 12px;
+    }
+
+    .profile-footer {
+        padding: 4px 16px 16px;
+    }
+}
+</style>

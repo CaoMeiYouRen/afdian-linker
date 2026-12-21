@@ -1,6 +1,6 @@
 # afdian-linker 规划待办（当前阶段与切片）
 
-> 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2 与 S3 已完成，S4/S5/S6 **未开始**。
+> 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2、S3 与 S4 已完成，S5/S6 **未开始**。
 > 详细实施方案见 [2026-12-20-caomei-ui-migration-plan.md](./2026-12-20-caomei-ui-migration-plan.md)。
 > 当前用户裁定：按方案 B 渐进迁移到 caomei-ui 1.9.0，最终移除 Vuetify 与 PrimeVue；暗色/i18n 后置。
 
@@ -54,11 +54,22 @@
 - [x] 真实浏览器交互验证（Chromium 1259，生产 `.output`，日志 `/tmp/opencode/s3-auth-interaction2.log`）：7 个页面校验/错误/loading/Toast/跳转/API 请求体、注册 tooltip、修改密码路由、邮箱验证/OAuth/Auth0 回调成功与失败分支、4 个视口公开认证页无溢出 + 390 宽度修改密码/回调页无溢出；无 pageerror（register 失败分支沿用既有 console.error 日志）
 - [x] 质量门、文档同步、独立 Review Gate Pass（无 blocker）、本地中文提交（未 push；批 1 `68b2e74`、批 2 `98874ee`、批 3 `4212c3f` + 文档批次）
 
+### S4 — 应用壳与用户页迁移（2026-12-21）
+
+状态：**已完成**；迁移默认布局与 6 个用户页，未迁移 5 个 admin 页，未移除 Vuetify/PrimeVue；详情见方案 §11。
+
+- [x] `layouts/default.vue` 迁移为自建 AppShell（侧栏导航/顶部栏/移动端遮罩抽屉/shield 路由高亮）+ `@lucide/vue` 图标 + caomei Toast 登出；loading 用 `CaomeiProgressSpinner`；保留 `fetchUserInfo`/登出逻辑与导航路径
+- [x] `pages/index.vue`、`pages/about.vue`、`pages/checkout.vue`、`pages/orders/index.vue`、`pages/orders/[id].vue`、`pages/profile.vue` 迁移为 caomei Card/Button/Form/Input/Textarea/DataTable/Tag/Tooltip/Dialog/Alert/Skeleton/ProgressSpinner + caomei Toast；移除这 6 页与默认布局的 Vuetify/PrimeVue/`responsive.scss`/`mdi-*` 引用
+- [x] 新增 `utils/ui-tone.ts` 展示层色调映射（订单状态颜色名 → caomei ComponentTone）；保留所有订单/方案/用户 API 请求体、分页/排序参数、跳转与弹窗逻辑
+- [x] 视觉脚本同步：默认布局选择器改为 `.app-nav-toggle`/`.app-sidebar.is-open`；订单详情/详情页改用可访问按钮名，弹窗关闭兼容部分 `--grep` 场景；无旧 `.v-*` 布局/订单按钮选择器依赖
+- [x] 视觉基线：布局迁移使 13 张默认布局基线更新（8 张用户/布局页 + 5 张 admin 页；后者仅布局变化），5 张空白布局认证页保持 0 diff；连续两次全量 18/18 PASS（归因见 §11.2/视觉 README）
+- [x] 真实浏览器交互验证（生产 `.output` + Chromium 1259，`/tmp/opencode/s4-app-interaction.log`）：AppShell/侧栏/管理员导航、首页、关于、赞助方案选择/留言计数/创建订单/window.open/订单详情跳转、订单表格渲染/排序请求/弹窗/跳转、个人资料/昵称与邮箱弹窗/验证邮件/修改密码跳转、退出登录 Toast/跳转、公共 about/登录入口、390×844 无横向溢出；无 pageerror/console error
+- [x] 质量门、文档同步、独立 Review Gate Pass（无 blocker）、本地中文提交（未 push；批 1 `8f02f80`、批 2 `d972660`、批 3 `10822c2`、批 4 `e7cd0bf`、批 5 `e996ff1` + 文档批次）
+
 ## 后续切片（未开始，按顺序推进）
 
-- [ ] **S4 应用壳与用户页**：`layouts/default.vue` AppShell/导航 + index/checkout/orders/orders[id]/profile/about；逐页迁移数据表格/卡片/弹窗/图标（本轮因工作量/上下文未开始）
-- [ ] **S5 后台页面**：admin orders/plans/users/verification-codes/webhook-logs；CaomeiDataTable 服务端分页/排序 API 适配与逐页重写（本轮未开始）
-- [ ] **S6 旧栈移除与收口**：卸载 Vuetify/PrimeVue/`@mdi/font`/`primeicons`，移除插件/配置/`assets/responsive.scss` 旧类；全量视觉回归、文档同步、最终复审（前置 S4/S5 未完成，本轮未开始）
+- [ ] **S5 后台页面**：admin orders/plans/users/verification-codes/webhook-logs；CaomeiDataTable 服务端分页/排序 API 适配与逐页重写（本轮因工作量/上下文未开始）
+- [ ] **S6 旧栈移除与收口**：卸载 Vuetify/PrimeVue/`@mdi/font`/`primeicons`，移除插件/配置/`assets/responsive.scss` 旧类；全量视觉回归、文档同步、最终复审（前置 S5 未完成，本轮未开始）
 
 ## 跳过/待用户确认（本轮未处理）
 
@@ -70,8 +81,8 @@
 ## 切片通用门禁
 
 - 页面迁移前先跑 `pnpm test:visual`；有意视觉差异须逐项归因并经审查后再 `pnpm test:visual:update`；禁止未归因覆盖基线。
-- 视觉脚本：登录页使用语义选择器（`input[name="username"/"password"]`、`.caomei-toast`）；S3 的 `register`/`forgot-password`/`reset-password` 仅按标题文本等待公共页截图，无需旧 Vuetify/PrimeVue 选择器由交互探针覆盖；其余未迁移页面/默认布局仍依赖 Vuetify/PrimeVue DOM 选择器（`.v-navigation-drawer--active`、`.v-app-bar-nav-icon`、`button:has(.mdi-eye)`、`.v-dialog`、`.p-toast-message` 等），S4/S5 迁移对应页面/布局时同步更新等待/导航逻辑，S6 后脚本不得再依赖旧 UI DOM。
-- 共存期双 Toast：S2/S3 已迁移页面使用 caomei-ui Toast（显式 `import { useToast as useCaomeiToast } from 'caomei-ui'`）；其余 11 个页面/布局仍用 PrimeVue `useToast`（28 处 `toast.add`）；caomei-ui 的 `useToast`/`useConfirm` 自动导入仍被 `modules/caomei-ui-coexistence.ts` 临时过滤；S6 卸载 PrimeVue 后删除隔离模块并恢复 caomei-ui 自动导入。
+- 视觉脚本：登录/默认布局/订单详情已使用语义选择器（`input[name="username"/"password"]`、`.caomei-toast`、`.app-nav-toggle`、`.app-sidebar.is-open`、可访问按钮名/`.caomei-dialog`）；S3 公共认证页按标题文本等待；剩余 5 个 admin 页仍含 Vuetify 内容，视觉脚本通过侧栏导航与文本等待截图（`.p-toast-message` 兼容等待保留），S5 迁移 admin 页时同步更新页面交互等待逻辑，S6 后脚本不得再依赖旧 UI DOM。
+- 共存期双 Toast：S2/S3/S4 已迁移页面/布局使用 caomei-ui Toast（显式 `import { useToast as useCaomeiToast } from 'caomei-ui'`）；剩余 5 个 admin 页面仍用 PrimeVue `useToast`（5 文件/17 处 `toast.add`）；caomei-ui 的 `useToast`/`useConfirm` 自动导入仍被 `modules/caomei-ui-coexistence.ts` 临时过滤；S6 卸载 PrimeVue 后删除隔离模块并恢复 caomei-ui 自动导入。
 - 质量门：`pnpm run lint`、`pnpm run typecheck`、`pnpm test`、`pnpm build`；UI 改动须真实浏览器验证并保留截图证据。
 - 独立 Review Gate Pass；中文 Conventional Commit，单批 ≤10 文件、新增 <800 行；不批量删除；不 push/发布（未获授权）。
 

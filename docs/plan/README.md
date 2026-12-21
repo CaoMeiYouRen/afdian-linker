@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-**阶段 0、S1、S2 与 S3（认证页面迁移）已完成；下一步 S4 应用壳与用户页**（用户 2026-12-20 已裁定按方案 B 渐进迁移到 caomei-ui，最终移除 Vuetify 和 PrimeVue；暗色/i18n 后置）。已迁移登录与 7 个认证页面，用户/后台页面尚未迁移；详见 [todo.md](./todo.md) 与 [2026-12-20-caomei-ui-migration-plan.md](./2026-12-20-caomei-ui-migration-plan.md)。
+**阶段 0、S1、S2、S3 与 S4（AppShell + 用户页）已完成；下一步 S5 后台页面**（用户 2026-12-20 已裁定按方案 B 渐进迁移到 caomei-ui，最终移除 Vuetify 和 PrimeVue；暗色/i18n 后置）。已迁移登录/认证/应用壳与用户页，5 个后台页面尚未迁移；详见 [todo.md](./todo.md) 与 [2026-12-20-caomei-ui-migration-plan.md](./2026-12-20-caomei-ui-migration-plan.md)。
 
 ## 候选池
 

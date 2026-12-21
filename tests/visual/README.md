@@ -1,6 +1,6 @@
 # afdian-linker 视觉基线与截图回归
 
-> 本目录维护 caomei-ui 迁移的视觉基线：阶段 0 采集迁移前（Vuetify + PrimeVue）基线；S2 起登录页迁移为 caomei-ui（`login.png` / `login-mobile.png` 更新）；S3 迁移 register/forgot-password/reset-password（对应 3 张基线已按归因更新），其余页面仍为迁移前基线。用于后续逐页迁移识别意外回归与记录已接受的有意视觉变化。
+> 本目录维护 caomei-ui 迁移的视觉基线：阶段 0 采集迁移前（Vuetify + PrimeVue）基线；S2 起登录页迁移为 caomei-ui（`login.png` / `login-mobile.png` 更新）；S3 迁移 register/forgot-password/reset-password（对应 3 张基线更新）；S4 迁移默认 AppShell 与用户页（13 张默认布局基线因布局/用户页迁移更新，5 张空白认证基线不变）。剩余 5 个 admin 页面仍为 Vuetify 内容（仅布局随 S4 更新），S5/S6 继续迁移与收口。
 > 迁移方案见 [docs/plan/2026-12-20-caomei-ui-migration-plan.md](../../docs/plan/2026-12-20-caomei-ui-migration-plan.md)；阶段与切片见 [docs/plan/todo.md](../../docs/plan/todo.md)。
 
 ## 入口与命令
@@ -58,7 +58,7 @@
 - 脚本在浏览器上下文对 `**/api/**` 统一注册确定性 mock（包括 `auth0-connections`、`oauth-config`、用户、套餐、订单、验证码、Webhook 数据；固定日期 2026-01-01～04）；公开页 SSR 期间由服务端内部发起的请求不经过浏览器 route，由服务自身处理（未配置环境返回空/禁用状态）。
 - 登录后页面通过真实登录页触发客户端会话：`/api/auth/login` mock 返回成功、`/api/user/info` mock 返回管理员用户，随后通过侧栏真实点击进行客户端导航。因此页面渲染的是真实 Vuetify 页面，但业务数据是确定性的测试夹具，不代表生产数据。
 - 等待登录成功 caomei-ui Toast（`duration=3000ms`，`.caomei-toast` detached）消失后才开始截图，同时保留 `.p-toast-message` 兼容等待，避免 Toast 进入基线。
-- **迁移期间维护约束**：登录流程已改用语义选择器（`input[name="username"/"password"]`、`button` 登录、`.caomei-toast` detached 等待），不再依赖登录页已移除的 Vuetify/PrimeVue DOM；S3 的 register/forgot/reset 公共页仅按标题文本等待，不需旧 UI 选择器（表单交互由 S3 浏览器探针覆盖）；其余未迁移页面/默认布局仍使用 Vuetify/PrimeVue DOM 选择器（`.v-navigation-drawer--active`、`.v-app-bar-nav-icon`、`button:has(.mdi-eye)`、`.v-dialog`、`.p-toast-message` 等）。S4/S5 迁移对应页面/布局时必须同步更新这些选择器与等待条件，S6 完成移除旧 UI 后脚本不得再依赖 `.v-*`/PrimeVue DOM，并重新验证基线可复现。
+- **迁移期间维护约束**：登录流程已改用语义选择器（`input[name="username"/"password"]`、`button` 登录、`.caomei-toast` detached 等待）；S3 的 register/forgot/reset 公共页仅按标题文本等待；S4 默认布局改用 `.app-nav-toggle`/`.app-sidebar.is-open`/`a[href=...]`，订单弹窗/详情使用可访问按钮名与 `.caomei-dialog__content`，不再依赖旧 `.v-navigation-drawer`/`.v-app-bar-nav-icon`/`button:has(.mdi-eye)`/`.v-dialog` 选择器；剩余 5 个 admin 页（仍为 Vuetify 内容）通过侧栏导航与文本等待截图，`.p-toast-message` 兼容等待保留。S5 迁移 admin 页时同步更新交互等待逻辑，S6 移除旧 UI 后脚本不得再依赖 `.v-*`/PrimeVue DOM，并重新验证基线可复现。
 
 ## 未覆盖边界（阶段 0 明确接受）
 
@@ -107,3 +107,11 @@
 - 差异归因（相对 S3 前基线）：`register.png` 164,295 / 1,296,000 px（12.68%），bbox `(419,81)-(1020,820)`；`forgot-password.png` 103,825 / 1,296,000 px（8.01%），bbox `(419,267)-(1020,634)`；`reset-password.png` 136,473 / 1,296,000 px（10.53%），bbox `(419,228)-(1020,673)`；三者均仅覆盖卡片区域且页面渐变背景/1440×900 视口不变，归因于 Vuetify → caomei 卡片/表单标签/输入/密码组件/按钮/图标与 reset 卡片宽度（800→600）的预期变化。
 - 更新后连续两次全量运行 `node scripts/testing/visual-baseline.mjs`：18/18 PASS；`orders-dialog` 仍为 96px（阈值内未更新）；其他 17 张 diffPixels=0（含 S2 登录基线）。
 - 真实浏览器交互验证（生产 `.output`、Chromium 1259，`/tmp/opencode/s3-auth-interaction2.log`）：register 校验/tooltip/loading/success+失败 Toast/API 请求体；forgot/reset/change-password 校验/请求体/Toast/跳转；email-verify/OAuth/Auth0 回调成功与失败分支/定时跳转；1280×720/768×1024/390×844/320×640 公开认证页无横向溢出，390×844 change-password 与回调页无横向溢出；所有流程无 `pageerror`，register/forgot/reset 成功与常规流程无 `console.error`（register 失败分支保留既有日志）；change-password/OAuth/Auth0 流程未单独断言 console，仅断言 pageerror/DOM/Toast。
+
+## S4 运行记录（2026-12-21）
+
+- S4 迁移默认 AppShell 与 6 个用户页（index/about/checkout/orders/orders[id]/profile），并同步视觉脚本默认布局/订单交互选择器。
+- 更新前仅 5 张空白布局认证基线（login/register/forgot/reset/login-mobile）diffPixels=0；其余 13 张默认布局基线全部变化：页面尺寸 1440×958→1440×964（新 AppShell 64px 顶栏 + 内部 v-app 900px），`orders-dialog` 维持 1440×900。
+- 归因（相对 S4 前基线，overlap diff 统计）：用户/布局页 about-public 149,619px(10.85%)、home 145,993(10.58%)、checkout 199,896(14.49%)、profile 132,514(9.61%)、orders 134,803(9.77%)、about 156,772(11.36%)、orders-dialog 1,069,513(82.52%)；order-detail 经复审修复嵌套路由高亮后最终为 125,356(9.09%，高亮增量 9,064px bbox 8,127-230,167)；admin 页仅布局变化：admin-orders 159,077(11.53%)、admin-plans 151,145(10.96%)、admin-users 135,950(9.85%)、admin-verification-codes 145,584(10.55%)、admin-webhook-logs 123,853(8.98%)。桌面端侧栏默认收起，基线截图在脚本点击 `.app-nav-toggle` 展开后采集；`app.vue` 仍含 v-app/PrimeVue Toast，S6 移除后需重新基线。
+- 仅更新上述 13 张基线；更新后连续两次全量 `node scripts/testing/visual-baseline.mjs`：18/18 PASS（`/tmp/opencode/s4-final-visual1c.log`、`s4-final-visual2c.log`）。admin 基线仅反映 S4 布局变化，S5 迁移页面内容后再更新。
+- 真实浏览器交互验证（生产 `.output`、Chromium 1259，`/tmp/opencode/s4-app-interaction.log`）：AppShell/侧栏/管理员导航、首页、关于、公共 about/登录入口、赞助方案选择/留言计数/创建订单/window.open/订单详情、订单 DataTable 排序请求/弹窗/跳转、个人中心昵称/邮箱弹窗/验证邮件/修改密码、退出登录 Toast/跳转；390×844 首页/赞助/订单/个人中心/关于无横向溢出；`pageErrors=[]`、`consoleErrors=[]`。

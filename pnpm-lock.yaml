@@ -116,7 +116,7 @@ importers:
         version: 3.24.6(@types/node@26.6.6)
       nodemailer:
         specifier: ^10.1.4
-        version: 10.2.1
+        version: 10.6.7
       normalize.css:
         specifier: ^8.0.1
         version: 8.0.1
@@ -5816,8 +5816,8 @@ packages:
     resolution: {integrity: sha512-YHs7BmmcsdAI5Ozuf8JZo6PT0mv2GIWC9vMfvUC3dp65M8hn7Ux8CPL+2oBI7juNuj9d0ndhTcznq2ODBps9cQ==}
     engines: {node: '>=18'}
 
-  nodemailer@10.2.1:
-    resolution: {integrity: sha512-ZrDNsPFoDMwefNs7sJwrYiEJ/CG4ClJWDZv05iNJsEBWa8GRDry1QJHTJxsuTAY9eDDKjX4k+q3SxslXJOao7w==}
+  nodemailer@10.6.7:
+    resolution: {integrity: sha512-oM3qCUHeOdWD7Y88IymeI/zl33dbg585hKl49e1inGhb5Z9fSOGSdrXXTCkbw6389t6Dhwf369nyF1z2tGnvLQ==}
     engines: {node: '>=20.0.0'}
 
   nopt@10.0.1:
@@ -14325,7 +14325,7 @@ snapshots:
 
   node-releases@2.0.54: {}
 
-  nodemailer@10.2.1: {}
+  nodemailer@10.6.7: {}
 
   nopt@10.0.1:
     dependencies:
@@ -15028,7 +15028,7 @@ snapshots:
       axios: 1.20.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       debug: 4.4.3(supports-color@10.2.2)
       https-proxy-agent: 9.1.0(supports-color@10.2.2)
-      nodemailer: 10.2.1
+      nodemailer: 10.6.7
       socks-proxy-agent: 10.1.0(supports-color@10.2.2)
     transitivePeerDependencies:
       - kerberos

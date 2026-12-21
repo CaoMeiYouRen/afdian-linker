@@ -17,7 +17,7 @@ afdian-linker 是一个基于 Nuxt 3 & TypeScript 的全栈项目，集成了爱
 
 ## 系统架构
 
--   前端：Nuxt 3 + Vue 3 + TypeScript + Vuetify
+-   前端：Nuxt 3 + Vue 3 + TypeScript + caomei-ui
 -   后端：Node.js + TypeORM + PostgreSQL
 -   邮件/推送：支持多种推送服务
 -   部署：支持本地、Docker、云函数等多种方式
@@ -150,7 +150,7 @@ docker-compose up -d
 ## 规划与候选
 
 - [规划文档索引](./plan/README.md)
-- [当前阶段与切片（阶段 0～S5 已完成；下一步 S6 旧栈移除）](./plan/todo.md)
+- [当前阶段与切片（阶段 0～S6 已完成；caomei-ui 迁移收口）](./plan/todo.md)
 - [caomei-ui 迁移实施方案](./plan/2026-12-20-caomei-ui-migration-plan.md)
 - [视觉基线与脚本说明](../tests/visual/README.md)
 - [候选池](./plan/backlog.md)

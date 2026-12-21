@@ -1,6 +1,6 @@
 # afdian-linker 视觉基线与截图回归
 
-> 本目录维护 caomei-ui 迁移的视觉基线：阶段 0 采集迁移前（Vuetify + PrimeVue）基线；S2 起登录页迁移为 caomei-ui（`login.png` / `login-mobile.png` 更新）；S3 迁移 register/forgot-password/reset-password（对应 3 张基线更新）；S4 迁移默认 AppShell 与用户页（13 张默认布局基线因布局/用户页迁移更新，5 张空白认证基线不变）。剩余 5 个 admin 页面仍为 Vuetify 内容（仅布局随 S4 更新），S5/S6 继续迁移与收口。
+> 本目录维护 caomei-ui 迁移的视觉基线：阶段 0 采集迁移前（Vuetify + PrimeVue）基线；S2 起登录页迁移为 caomei-ui（`login.png` / `login-mobile.png` 更新）；S3 迁移 register/forgot-password/reset-password（对应 3 张基线更新）；S4 迁移默认 AppShell 与用户页（13 张默认布局基线因布局/用户页迁移更新，5 张空白认证基线不变）；S5 迁移 5 个 admin 页面（5 张 admin 基线更新）；S6 移除 Vuetify/PrimeVue 旧栈（移除嵌套 `<v-app>` 后 13 张默认布局基线高度 1440×964→1440×900 归因更新，5 张认证基线保持 0 diff）。全部页面已为 caomei-ui，旧 UI 栈已移除。
 > 迁移方案见 [docs/plan/2026-12-20-caomei-ui-migration-plan.md](../../docs/plan/2026-12-20-caomei-ui-migration-plan.md)；阶段与切片见 [docs/plan/todo.md](../../docs/plan/todo.md)。
 
 ## 入口与命令
@@ -43,7 +43,7 @@
 | `home.png` | `/`（管理员已登录） | 首页欢迎区与管理员/赞助入口（侧栏打开态） |
 | `checkout.png` | `/checkout` | 赞助页（套餐卡片/表单） |
 | `profile.png` | `/profile` | 个人资料卡片与操作按钮 |
-| `orders.png` | `/orders` | 我的订单列表（Vuetify DataTable） |
+| `orders.png` | `/orders` | 我的订单列表（caomei DataTable） |
 | `orders-dialog.png` | `/orders` 订单详情弹窗（视口截图） | 弹窗/表单只读字段/状态标签 |
 | `order-detail.png` | `/orders/order-1` | 订单详情页 |
 | `about.png` | `/about`（管理员已登录） | 关于页（默认布局/已登录侧栏） |
@@ -56,9 +56,9 @@
 ### 数据与认证 mock 说明
 
 - 脚本在浏览器上下文对 `**/api/**` 统一注册确定性 mock（包括 `auth0-connections`、`oauth-config`、用户、套餐、订单、验证码、Webhook 数据；固定日期 2026-01-01～04）；公开页 SSR 期间由服务端内部发起的请求不经过浏览器 route，由服务自身处理（未配置环境返回空/禁用状态）。
-- 登录后页面通过真实登录页触发客户端会话：`/api/auth/login` mock 返回成功、`/api/user/info` mock 返回管理员用户，随后通过侧栏真实点击进行客户端导航。因此页面渲染的是真实 Vuetify 页面，但业务数据是确定性的测试夹具，不代表生产数据。
-- 等待登录成功 caomei-ui Toast（`duration=3000ms`，`.caomei-toast` detached）消失后才开始截图，同时保留 `.p-toast-message` 兼容等待，避免 Toast 进入基线。
-- **迁移期间维护约束**：登录流程已改用语义选择器（`input[name="username"/"password"]`、`button` 登录、`.caomei-toast` detached 等待）；S3 的 register/forgot/reset 公共页仅按标题文本等待；S4 默认布局改用 `.app-nav-toggle`/`.app-sidebar.is-open`/`a[href=...]`，订单弹窗/详情使用可访问按钮名与 `.caomei-dialog__content`，不再依赖旧 `.v-navigation-drawer`/`.v-app-bar-nav-icon`/`button:has(.mdi-eye)`/`.v-dialog` 选择器；剩余 5 个 admin 页（仍为 Vuetify 内容）通过侧栏导航与文本等待截图，`.p-toast-message` 兼容等待保留。S5 迁移 admin 页时同步更新交互等待逻辑，S6 移除旧 UI 后脚本不得再依赖 `.v-*`/PrimeVue DOM，并重新验证基线可复现。
+- 登录后页面通过真实登录页触发客户端会话：`/api/auth/login` mock 返回成功、`/api/user/info` mock 返回管理员用户，随后通过侧栏真实点击进行客户端导航。因此页面渲染的是真实 Nuxt 页面，但业务数据是确定性的测试夹具，不代表生产数据。
+- 等待登录成功 caomei-ui Toast（`duration=3000ms`，`.caomei-toast` detached）消失后才开始截图，避免 Toast 进入基线。
+- **迁移后维护约束**：全部页面使用语义选择器（`input[name="username"/"password"]`、`button` 登录、`.caomei-toast` detached 等待；S3 公共认证页按标题文本等待；默认布局 `.app-nav-toggle`/`.app-sidebar.is-open`/`a[href=...]`；订单弹窗/详情可访问按钮名与 `.caomei-dialog__content`；admin 页通过侧栏导航与文本等待截图）；不再依赖 `.v-*`/PrimeVue/`mdi-` DOM，也不再有 `.p-toast-message` 兼容等待；后续改动不得重新引入旧 UI 选择器。
 
 ## 未覆盖边界（阶段 0 明确接受）
 
@@ -122,3 +122,11 @@
 - 仅执行 `--grep=admin --update` 更新 5 张基线：admin-orders 60,195px(4.34%) bbox (288,81)-(1391,480)；admin-plans 47,653px(3.43%) bbox (287,81)-(1391,497)；admin-users 29,201px(2.10%) bbox (287,81)-(1391,415)；admin-verification-codes 44,926px(3.24%) bbox (287,81)-(1391,432)；admin-webhook-logs 15,172px(1.09%) bbox (288,81)-(1391,312)。归因均为 Vuetify admin 列表/弹窗/表单/开关/选择器 → caomei 组件与统一 admin 页面布局的预期变化。
 - 更新后连续两次全量 `node scripts/testing/visual-baseline.mjs`：18/18 PASS（复审对齐可排序列后最终日志 `/tmp/opencode/s5-final-visual1b.log`、`s5-final-visual2b.log`；admin-orders/admin-plans 因表头排序图标微调后最终归因 60,133/4.33% 与 47,670/3.43%）。
 - 真实浏览器交互验证（生产 `.output`、Chromium 1259，`/tmp/opencode/s5-admin-interaction.log`）：admin orders 同步/超时/刷新/详情弹窗/跳转；admin plans 开关 PUT/新增 Select+POST/编辑 PUT/删除 DELETE；admin users DataTable 第 2 页 `page=2` 翻页；verification-codes 清理 POST；webhook-logs payload 弹窗；390×844 订单详情无横向溢出；`pageErrors=[]`、`consoleErrors=[]`。
+
+## S6 运行记录（2026-12-21）
+
+- S6 移除 Vuetify/PrimeVue/`@mdi/font`/`primeicons` 依赖、`plugins/vuetify.ts`、`modules/caomei-ui-coexistence.ts` 及其单测、`assets/responsive.scss`，并从 `nuxt.config.ts`/`app.vue`/视觉脚本移除旧栈配置与等待；新增 `assets/base.css` 基础重置（含表单控件 `font: inherit` 以恢复密码显隐图标字体尺寸）。
+- 更新前比对（`/tmp/opencode/s6-visual-before-update2.log`）：5 张认证基线 `login`/`login-mobile`/`register`/`forgot-password`/`reset-password` 均 0 diff；13 张默认布局基线因移除嵌套 `<v-app>` 页面高度 1440×964→1440×900，`orders-dialog` 另有 6,640 px 弹窗区域差异（bbox `(242,64)-(1437,315)`，根重置后弹窗定位/遮罩尺寸调整）。归因：移除旧 UI 栈嵌套布局高度 + 弹窗/根布局尺寸调整，属预期变化。
+- 全量 `--update` 重采 18 张，但仅 13 张默认布局基线内容变化（5 张认证 PNG 字节未变、0 diff）；连续两次全量 `node scripts/testing/visual-baseline.mjs`：18/18 PASS、全部 `diffPixels=0`（`/tmp/opencode/s6-final-visual1.log`、`s6-final-visual2.log`），阈值未放宽。
+- 真实浏览器回归（生产 `.output`、Chromium 1259）：S3 认证探针（`/tmp/opencode/s6-final-s3-auth-interaction.mjs.log`）、S4 应用壳/用户页探针（`s6-final-s4-app-interaction.mjs.log`，`pageErrors=[]`/`consoleErrors=[]`）、S5 后台探针（`s6-final-s5-admin-interaction.mjs.log`，`pageErrors=[]`/`consoleErrors=[]`）全部 PASS。
+- 质量门：`pnpm install --frozen-lockfile`、lint、typecheck、test（10 文件/54 例）、build（`/tmp/opencode/s6-build2.log`）、stylelint、lint-md/链接、`git diff --check` 通过。

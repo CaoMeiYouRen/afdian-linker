@@ -1,6 +1,6 @@
 # afdian-linker 规划待办（当前阶段与切片）
 
-> 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2、S3、S4 与 S5 已完成，S6 **未开始**。
+> 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2、S3、S4、S5 与 S6 均已完成，**caomei-ui 迁移已收口**。
 > 详细实施方案见 [2026-12-20-caomei-ui-migration-plan.md](./2026-12-20-caomei-ui-migration-plan.md)。
 > 当前用户裁定：按方案 B 渐进迁移到 caomei-ui 1.9.0，最终移除 Vuetify 与 PrimeVue；暗色/i18n 后置。
 
@@ -76,7 +76,17 @@
 - [x] 视觉脚本保持语义导航/截图，无需旧 admin 页面 DOM 选择器；仅归因更新 5 张 admin 基线，其余 13 张保持 0 diff；连续两次全量 18/18 PASS
 - [x] 真实浏览器交互验证（生产 `.output` + Chromium 1259，`/tmp/opencode/s5-admin-interaction.log`）：admin orders 操作/弹窗/跳转、admin plans 开关/新增 Select/编辑/删除、admin users 多页翻页、verification-codes 清理、webhook-logs payload 弹窗、390 订单详情、无 pageerror/console error；profile 刷新由更新后的 `/tmp/opencode/s4-app-interaction.log` 验证
 - [x] 质量门、文档同步、独立 Review Gate Pass（无 blocker）、本地中文提交（未 push；批 1 `5d98a38`、批 2 `58c70e5`、批 3 `3c77547`、批 4 `97bb952` + 文档批次），随后执行 S6
-- [ ] **S6 旧栈移除与收口**：卸载 Vuetify/PrimeVue/`@mdi/font`/`primeicons`，移除插件/配置/`assets/responsive.scss` 旧类；全量视觉回归、文档同步、最终复审（前置 S5 未完成，本轮未开始）
+
+### S6 — 旧栈移除与收口（2026-12-21）
+
+状态：**已完成**；Vuetify/PrimeVue/`@mdi/font`/`primeicons` 依赖与全部配置/引用已移除，迁移收口；详情见方案 §13。
+
+- [x] 卸载 `vuetify`、`vite-plugin-vuetify`、`primevue`、`@primevue/themes`、`@primevue/nuxt-module`、`@mdi/font`、`primeicons`；移除 `pnpm-workspace.yaml` 的 `@primevue/core` packageExtensions 与 `.github/dependabot.yml` 的 PrimeVue ignore；`pnpm install --frozen-lockfile` 通过
+- [x] 移除 `plugins/vuetify.ts`、`modules/caomei-ui-coexistence.ts`、`tests/unit/caomei-ui-coexistence.spec.ts`、`assets/responsive.scss`；`nuxt.config.ts` 移除 Vuetify/PrimeVue 模块与配置并加入 `assets/base.css` 基础重置；`app.vue` 移除 `<v-app>` 与 PrimeVue `<Toast />`，仅保留 caomei Provider/Layout/Page；恢复 caomei-ui `useToast`/`useConfirm` 自动导入
+- [x] 视觉脚本移除 `.p-toast-message` 兼容等待；全仓代码/配置/lockfile 无 `vuetify`/`primevue`/`@primevue`/`@mdi/font`/`primeicons`/`mdi-`/`responsive.scss` 旧引用（`AGENTS.md` 历史状态仍待授权同步）
+- [x] 视觉基线：更新前 5 张认证基线 0 diff，13 张默认布局基线因移除嵌套 `<v-app>` 高度 1440×964→1440×900（`orders-dialog` 另 6,640px 弹窗区域差异）归因更新；连续两次全量 18/18 PASS
+- [x] 真实浏览器回归：S3/S4/S5 三个探针全部 PASS（`/tmp/opencode/s6-final-*.log`），含 admin 分页/CRUD、390×844 订单详情与 S4 页面、认证全流程；S4/S5 断言 `pageErrors=[]`、`consoleErrors=[]`，S3 无 pageerror
+- [x] 质量门、文档同步、独立 Review Gate Pass（无 blocker；复审提出的 lockfile 行数、旧栈引用措辞与视觉更新说明已整改）、本地中文提交（未 push；批 1 `9c023dd`、批 2 `a173e07`、批 3 `a1ef09a`、批 4 `9b2e7a0` + 文档批次）
 
 ## 跳过/待用户确认（本轮未处理）
 
@@ -88,8 +98,8 @@
 ## 切片通用门禁
 
 - 页面迁移前先跑 `pnpm test:visual`；有意视觉差异须逐项归因并经审查后再 `pnpm test:visual:update`；禁止未归因覆盖基线。
-- 视觉脚本：登录/默认布局/订单详情/认证页已使用语义选择器；S5 admin 页迁移后视觉脚本仍通过侧栏导航与标题文本等待截图（无旧 admin DOM 选择器），仅 `.p-toast-message` 兼容等待待 S6 移除；S6 后脚本不得再依赖旧 UI DOM。
-- 共存期双 Toast：S2-S5 已迁移页面/布局均使用 caomei-ui Toast（显式 `import { useToast as useCaomeiToast } from 'caomei-ui'`）；代码页面中已无 PrimeVue Toast 引用，仅 S6 待移除配置/依赖/coexistence 隔离模块并恢复 caomei-ui `useToast`/`useConfirm` 自动导入。
+- 视觉脚本：全部页面使用语义选择器（侧栏导航/可访问按钮名/标题文本等待），已移除 `.p-toast-message` 兼容等待，不依赖 Vuetify/PrimeVue 旧 DOM。
+- Toast 统一：全部页面/布局使用 caomei-ui Toast（迁移期显式 `import { useToast as useCaomeiToast } from 'caomei-ui'`）；`modules/caomei-ui-coexistence.ts` 已删除，caomei-ui `useToast`/`useConfirm` 自动导入已恢复。
 - 质量门：`pnpm run lint`、`pnpm run typecheck`、`pnpm test`、`pnpm build`；UI 改动须真实浏览器验证并保留截图证据。
 - 独立 Review Gate Pass；中文 Conventional Commit，单批 ≤10 文件、新增 <800 行；不批量删除；不 push/发布（未获授权）。
 

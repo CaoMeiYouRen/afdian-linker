@@ -1,9 +1,9 @@
 # afdian-linker → caomei-ui 迁移实施方案（阶段 0 落档）
 
-> 日期：2026-12-20（S1/S2/S3 实施记录追加于 2026-12-21）
-> 状态：**已获用户裁定启动**（方案 B：渐进迁移，最终移除 Vuetify 和 PrimeVue；暗色/i18n 后置）
-> 当前阶段：阶段 0、S1、S2、S3、S4 与 S5 已完成；下一步 S6 旧栈移除与收口。**所有页面/布局已迁移 caomei-ui，旧依赖与配置待 S6 移除**
-> 规划基线：`master` HEAD `a1c2034`（S5 开始前本地 HEAD；阶段 0 前为 `b5c0a80`，S1 前为 `12ba104`，S2 前为 `6e79ce8`，S3 前为 `9c486ee`，S4 前为 `2b33e89`）
+> 日期：2026-12-20（S1～S6 实施记录追加于 2026-12-21）
+> 状态：**迁移已完成并收口**（方案 B：渐进迁移，最终移除 Vuetify 和 PrimeVue；暗色/i18n 后置）
+> 当前阶段：阶段 0、S1、S2、S3、S4、S5 与 S6 全部完成。**所有页面/布局已迁移 caomei-ui，Vuetify/PrimeVue/`@mdi/font`/`primeicons` 依赖与配置已移除**
+> 规划基线：`master` HEAD `590585e`（S6 开始前本地 HEAD；阶段 0 前为 `b5c0a80`，S1 前为 `12ba104`，S2 前为 `6e79ce8`，S3 前为 `9c486ee`，S4 前为 `2b33e89`，S5 前为 `a1c2034`）
 > 关联：[todo.md](./todo.md)、[tests/visual/README.md](../../tests/visual/README.md)、[AGENTS.md](../../AGENTS.md)
 
 ## 1. 目标与非目标
@@ -61,7 +61,7 @@
 | **S3 认证页面**（已完成，2026-12-21，见 §10） | `components/auth-page-card.vue`、`app.vue`、`register.vue`、`forgot-password.vue`、`reset-password.vue`、`change-password.vue`、`email-verify.vue`、`oauth-callback.vue`、`auth0-callback.vue`、视觉基线（登录/认证） | Form/Input/Password/Card/Tooltip/Toast/Result/ProgressSpinner；`layouts/blank.vue` 已在 S2 收口；邮件/认证接口不变 | 7 页真实浏览器交互/错误/成功/回调/视口验证；仅更新 register/forgot/reset 基线；其余页面无回归 |
 | **S4 应用壳与用户页**（已完成，2026-12-21，见 §11） | `layouts/default.vue`、`utils/ui-tone.ts`、`pages/index.vue`、`about.vue`、`checkout.vue`、`orders/index.vue`、`orders/[id].vue`、`profile.vue`、视觉脚本/基线 | 自建 CSS AppShell + caomei Card/DataTable/Tag/Tooltip/Dialog/Form/Alert/Skeleton/ProgressSpinner + lucide 图标；逐页移除 Vuetify/PrimeVue | 交互/响应式/质量门通过；布局影响默认布局基线已归因更新，空白认证页 0 diff |
 | **S5 后台页面**（已完成，2026-12-21，见 §12） | 5 个 `pages/admin/*.vue`、5 张 admin 基线、`pages/profile.vue` 刷新修正 | 5 个表格页全面改为 CaomeiDataTable（lazy/manualSorting/rowKey/#cell-{key}）+ Card/Dialog/Form/Input/Textarea/Select/Switch/Tag/Tooltip/Toast | 分页/排序/弹窗/开关/清理/同步/超时/增删改回归通过；逐页移除 Vuetify/PrimeVue；仅预期更新 5 张基线 |
-| **S6 旧栈移除与收口** | `package.json`/lock、`nuxt.config.ts`、`plugins/vuetify.ts`、`plugins`/`assets/responsive.scss`、`docs/README.md`、基线 | 卸载 `vuetify`、`vite-plugin-vuetify`、`@mdi/font`、`primeicons`、`primevue`、`@primevue/*`；删除 Vuetify/PrimeVue 配置/imports/类；更新文档 | 全仓无旧库引用；全量视觉基线通过（差异已归因）；lint/typecheck/test/build；打包/体积检查；独立 Review Gate |
+| **S6 旧栈移除与收口**（已完成，2026-12-21，见 §13） | `package.json`/lock、`pnpm-workspace.yaml`、`.github/dependabot.yml`、`nuxt.config.ts`、`app.vue`、`plugins/vuetify.ts`、`assets/responsive.scss`、`assets/base.css`、`modules/caomei-ui-coexistence.ts`、视觉脚本/基线、文档 | 卸载 `vuetify`、`vite-plugin-vuetify`、`@mdi/font`、`primeicons`、`primevue`、`@primevue/*`；删除 Vuetify/PrimeVue 配置/imports/类；补齐全局基础重置；更新文档 | 全仓无旧库引用（`AGENTS.md` 历史状态待授权同步）；13 张布局基线归因更新、5 张认证不变；连续两次全量 18/18 PASS；lint/typecheck/test/build/frozen-lockfile；S3/S4/S5 探针全 PASS；独立 Review Gate |
 
 **逐页验收通用标准**：页面关键路径和状态在真实浏览器检查；旧 `v-*`/PrimeVue 引用该页清零；`pnpm run typecheck`、`pnpm run lint`、`pnpm test`、`pnpm build` 通过；`pnpm test:visual` 通过（有意差异必须逐项归因并在审查通过后更新基线）；不改变现有 API 契约/用户数据。
 
@@ -289,3 +289,33 @@
 
 - 质量门：`pnpm run typecheck`、`pnpm run lint`、`pnpm test`（11 文件/59 例）、`pnpm build`、变更 Vue stylelint、`@lint-md/core` 与相对链接检查、`git diff --check` 均通过；`pnpm build` 最终日志 `/tmp/opencode/s5-build4.log`。
 - 独立 Review Gate：**Pass**（无 blocker；警告项已整改：可排序列对齐服务端 enum、profile 刷新优先 fetched+overrides 并在旧数据 mock 下验证、移除无效 token 覆盖）；本地五批中文提交且未 push（批 1 `5d98a38`、批 2 `58c70e5`、批 3 `3c77547`、批 4 `97bb952`、批 5 文档提交）；S6 随后执行。
+
+## 13. S6 实施记录（2026-12-21）
+
+### 13.1 已完成改动
+
+- **依赖卸载**：`pnpm remove vuetify vite-plugin-vuetify primevue @primevue/themes @primevue/nuxt-module @mdi/font primeicons`（移除 `vuetify@4.3.5`、`vite-plugin-vuetify@2.1.3`、`primevue@4.5.5`、`@primevue/themes@4.5.4`、`@primevue/nuxt-module@4.5.5`、`@mdi/font@7.4.47`、`primeicons@8.0.2`；lockfile 移除约 27 个包条目、355 行）。移除 `pnpm-workspace.yaml` 中为 PrimeVue 保留的 `@primevue/core` `packageExtensions`，移除 `.github/dependabot.yml` 的 PrimeVue ignore 块。`pnpm install --frozen-lockfile` 通过。
+- **运行时配置清理**：删除 `plugins/vuetify.ts`、`modules/caomei-ui-coexistence.ts`、`tests/unit/caomei-ui-coexistence.spec.ts`、`assets/responsive.scss`（并清理空的 `modules/` 目录）；恢复 caomei-ui `useToast`/`useConfirm` 自动导入。`nuxt.config.ts` 移除 `vite-plugin-vuetify`/`@primevue/nuxt-module` import 与模块、`transpile: ['vuetify']`、`transformAssetUrls`、`primevue` 配置，保留 `caomei-ui/nuxt` 配置；`app.vue` 移除 PrimeVue `<Toast />` 与 Vuetify `<v-app>`，仅保留 `CaomeiConfigProvider`/`CaomeiTooltipProvider`/`CaomeiToastProvider` + `NuxtLayout`/`NuxtPage`。
+- **全局基础重置**：新增 `assets/base.css` 接管 Vuetify 原有 reset 职责（`box-sizing`、`html/body` margin/padding/line-height、`body` 最小高度/字体/文本色/背景、媒体 `max-width:100%`、表单控件 `font: inherit; color: inherit`），不引入组件样式；用于消除移除 Vuetify 全局按钮字体/行高重置后密码显隐图标（眼睛）缩小 1px 的差异。
+- **视觉脚本**：移除 `.p-toast-message` 兼容等待；脚本现仅使用语义导航/可访问名/标题等待，无 Vuetify/PrimeVue/`mdi-` DOM 选择器。
+- **全仓旧栈清零**：无运行时、依赖、配置与 DOM 引用（仅注释与历史文档提及）：除 `AGENTS.md` 中历史状态描述（修改需用户授权，本轮未改）、`docs/` 迁移历史记录及少量非功能性注释（`utils/ui-tone.ts`、`nuxt.config.ts`、`assets/base.css`、`assets/caomei-theme.css`、`tests/visual/README.md` 说明）外，源码/配置/脚本/lockfile 无 `vuetify`、`primevue`、`@primevue`、`@mdi/font`、`primeicons`、`primeuix`、`mdi-`、`responsive.scss` 或 `<v-*>` 引用；`package.json` 依赖检查返回空。
+
+### 13.2 视觉基线差异归因
+
+- 更新前比对（最终 reset 后，`/tmp/opencode/s6-visual-before-update2.log`）：
+  - 5 张空白认证基线（`login`、`login-mobile`、`register`、`forgot-password`、`reset-password`）均 `diffPixels=0` 通过，无需更新；首次未加表单控件 reset 时 login/register/reset/login-mobile 曾分别出现 113/223/226/113 px 的眼睛图标亚像素差异，补充 `assets/base.css` 后恢复 0 diff。
+  - 13 张默认布局基线因移除嵌套 `<v-app>` 由 1440×964 变为 1440×900（旧 AppShell 64px 顶栏 + 内部 v-app 900px 的额外文档高度消失）；`orders-dialog` 另有 6,640 px 弹窗区域差异，bbox `(242,64)-(1437,315)`，来自根重置/布局高度变化后的弹窗定位与遮罩尺寸调整。其余 12 张除高度外仅布局重排，无组件样式回退。
+- `--update` 全量重采后 git 仅 13 张默认布局 PNG 变化（5 张认证 PNG 字节未变、0 diff）；连续两次全量运行 `node scripts/testing/visual-baseline.mjs`：**18/18 PASS**、全部 `diffPixels=0`（`/tmp/opencode/s6-final-visual1.log`、`s6-final-visual2.log`），阈值未放宽。
+- 13 张已更新基线：`about-public`、`home`、`checkout`、`profile`、`orders`、`orders-dialog`、`order-detail`、`about`、`admin-orders`、`admin-plans`、`admin-users`、`admin-verification-codes`、`admin-webhook-logs`。
+
+### 13.3 真实浏览器回归（生产 `.output` + Chromium 1259）
+
+- S3 认证探针（`/tmp/opencode/s6-final-s3-auth-interaction.mjs.log`）：register/forgot/reset/change-password/email-verify/oauth-callback/auth0-callback 校验、请求体、Toast、跳转与 4 视口 / 390 宽度无溢出全部 PASS。
+- S4 应用壳与用户页探针（`/tmp/opencode/s6-final-s4-app-interaction.mjs.log`）：侧栏/管理员导航、首页、关于、公共 about/登录入口、赞助创建订单/订单详情、订单 DataTable 排序/弹窗/跳转、个人资料昵称/邮箱（旧数据 mock 下 UI 刷新）、验证邮件、修改密码、登出、390×844 无溢出全部 PASS；`pageErrors=[]`、`consoleErrors=[]`。
+- S5 后台探针（`/tmp/opencode/s6-final-s5-admin-interaction.mjs.log`）：admin orders 同步/超时/刷新/详情弹窗/跳转、admin plans 开关/新增 Select+POST/编辑/删除、admin users 排序+第 2 页 `page=2` 翻页、verification-codes 清理、webhook-logs payload 弹窗、390×844 订单详情无溢出全部 PASS；`pageErrors=[]`、`consoleErrors=[]`。
+
+### 13.4 质量门、文档与收口
+
+- 质量门：`pnpm install --frozen-lockfile`、`pnpm run lint`、`pnpm run typecheck`、`pnpm test`（10 文件/54 例；移除 coexistence 单测 5 例）、`pnpm build`（`/tmp/opencode/s6-build2.log`）、`stylelint assets/base.css assets/caomei-theme.css`、`@lint-md/core` 与相对链接检查、`git diff --check` 均通过；构建产物 `.output` 总大小由 19.3 MB（4.58 MB gzip）降至 18.6 MB（4.44 MB gzip）。
+- 独立 Review Gate：**Pass**（无 blocker；复审提出的 lockfile 行数 355、旧栈引用“仅注释与历史文档提及”措辞、视觉更新日志说明已整改，回填文档后复核仅文档变更且 lint-md/链接通过）；本地五批中文提交且未 push（批 1 `9c023dd` 依赖卸载 4 文件、批 2 `a173e07` 运行时清理 8 文件、批 3 `a1ef09a` 用户页基线 7 文件、批 4 `9b2e7a0` 关于与后台页基线 6 文件、批 5 文档提交；每批 ≤10 文件且新增 <800 行）；S6 完成后迁移收口。
+- 未处理项：`AGENTS.md` 项目现状仍记录旧 UI 栈计数（修改需用户授权）；暗色/i18n、Docker 基础镜像钉版本/arm64 优化、push/发布仍按用户要求跳过。

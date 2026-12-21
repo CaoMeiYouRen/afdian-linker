@@ -50,9 +50,3 @@ overrides:
   katex: ^0.18.2
   glob: ^14.0.6
   semver: ^7.8.6
-packageExtensions:
-  # primevue@4.5.5 依赖 @primeuix/styles，但 @primevue/core@4.5.5 未声明却直接引用，
-  # 补全后避免仅靠提升（hoist）解析导致构建失败。
-  "@primevue/core@4.5.5":
-    dependencies:
-      "@primeuix/styles": ^2.0.3

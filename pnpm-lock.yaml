@@ -185,8 +185,8 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
       '@vercel/nft':
-        specifier: ^1.11.16
-        version: 1.11.16(rollup@4.62.2)(supports-color@10.2.2)
+        specifier: ^1.11.23
+        version: 1.11.23(rollup@4.62.2)(supports-color@10.2.2)
       '@vue/test-utils':
         specifier: ^2.6.0
         version: 2.6.0(@vue/compiler-dom@3.5.46)(@vue/server-renderer@3.5.46)(vue@3.5.46(typescript@5.9.3))
@@ -2909,8 +2909,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@vercel/nft@1.11.16':
-    resolution: {integrity: sha512-xbFSa9AD75QuT8XSWDR/3M3CWk5XFw3gXiDp4bJXy0EEAc7fa8G6NGgXX/FHuX90R8s2JkQrlTYH/FZ+kmqXHg==}
+  '@vercel/nft@1.11.23':
+    resolution: {integrity: sha512-EO1PceB3+TCx/DC6hWkfLzBuFN+ng3WVxvCvO/TmbePYDoDOFw0/izN7gAoIeVikwTEsXA7dqRplsLdHfJ12Gw==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -11095,7 +11095,7 @@ snapshots:
       - rollup
       - supports-color
 
-  '@vercel/nft@1.11.16(rollup@4.62.2)(supports-color@10.2.2)':
+  '@vercel/nft@1.11.23(rollup@4.62.2)(supports-color@10.2.2)':
     dependencies:
       '@mapbox/node-pre-gyp': 2.0.3(supports-color@10.2.2)
       '@rollup/pluginutils': 5.4.0(rollup@4.62.2)
@@ -14164,7 +14164,7 @@ snapshots:
       '@rollup/plugin-node-resolve': 16.0.3(rollup@4.62.2)
       '@rollup/plugin-replace': 6.0.3(rollup@4.62.2)
       '@rollup/plugin-terser': 1.0.2(rollup@4.62.2)
-      '@vercel/nft': 1.11.16(rollup@4.62.2)(supports-color@10.2.2)
+      '@vercel/nft': 1.11.23(rollup@4.62.2)(supports-color@10.2.2)
       archiver: 8.0.0
       c12: 3.3.4(magicast@0.5.5)
       chokidar: 5.0.0

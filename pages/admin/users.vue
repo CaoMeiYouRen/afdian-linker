@@ -1,82 +1,113 @@
 <template>
-    <v-container>
-        <v-row>
-            <v-col>
-                <v-card class="mb-4">
-                    <v-card-title>用户管理</v-card-title>
-                    <v-card-text>
-                        <v-data-table
-                            :headers="headers"
-                            :items="users"
-                            :items-per-page="pagination.perPage"
-                            :page="pagination.currentPage"
-                            :server-items-length="pagination.totalItems"
-                            :loading="loading"
-                            hover
-                            @update:options="handleTableUpdate"
+    <div class="admin-page">
+        <CaomeiCard
+            class="admin-card"
+            variant="elevated"
+            padding="none"
+        >
+            <div class="card-header">
+                <h1 class="card-title">
+                    用户管理
+                </h1>
+            </div>
+            <div class="card-body">
+                <CaomeiDataTable
+                    :data="users"
+                    :columns="columns"
+                    row-key="id"
+                    :loading="loading"
+                    lazy
+                    paginator
+                    manual-sorting
+                    :rows="pagination.perPage"
+                    :total-records="pagination.totalItems"
+                    :page="pagination.currentPage"
+                    @page="handlePageChange"
+                    @sort="handleSortChange"
+                >
+                    <template #cell-id="{row}">
+                        <CaomeiTooltip>
+                            <CaomeiTooltipTrigger
+                                as-child
+                                unstyled
+                            >
+                                <span>{{ shortText(row.id) }}</span>
+                            </CaomeiTooltipTrigger>
+                            <CaomeiTooltipContent side="top">
+                                {{ row.id }}
+                            </CaomeiTooltipContent>
+                        </CaomeiTooltip>
+                    </template>
+                    <template #cell-auth0Id="{row}">
+                        <CaomeiTooltip v-if="row.auth0Id">
+                            <CaomeiTooltipTrigger
+                                as-child
+                                unstyled
+                            >
+                                <span>{{ shortText(row.auth0Id) }}</span>
+                            </CaomeiTooltipTrigger>
+                            <CaomeiTooltipContent side="top">
+                                {{ row.auth0Id }}
+                            </CaomeiTooltipContent>
+                        </CaomeiTooltip>
+                        <span v-else>-</span>
+                    </template>
+                    <template #cell-email="{row}">
+                        {{ row.email }}
+                    </template>
+                    <template #cell-role="{row}">
+                        <CaomeiTag
+                            :tone="row.role === UserRole.ADMIN ? 'danger' : 'primary'"
+                            variant="solid"
+                            size="sm"
                         >
-                            <template #item.id="{item}">
-                                <v-tooltip :text="item.id">
-                                    <template #activator="{props}">
-                                        <span v-bind="props">{{ shortText(item.id) }}</span>
-                                    </template>
-                                </v-tooltip>
-                            </template>
-                            <template #item.auth0Id="{item}">
-                                <v-tooltip :text="item.auth0Id">
-                                    <template #activator="{props}">
-                                        <span v-bind="props">{{ shortText(item.auth0Id) }}</span>
-                                    </template>
-                                </v-tooltip>
-                            </template>
-                            <template #item.email="{item}">
-                                <!-- <v-tooltip :text="item.email">
-                                    <template #activator="{props}">
-                                        <span v-bind="props">{{ shortText(item.email) }}</span>
-                                    </template>
-                                </v-tooltip> -->
-                                {{ item.email }}
-                            </template>
-                            <template #item.role="{item}">
-                                <v-chip :color="item.role === UserRole.ADMIN ? 'error' : 'primary'" text-color="white">
-                                    {{ item.role === UserRole.ADMIN ? '管理员' : '普通用户' }}
-                                </v-chip>
-                            </template>
-                            <template #item.createdAt="{item}">
-                                {{ formatDate(item.createdAt) }}
-                            </template>
-                            <template #item.updatedAt="{item}">
-                                {{ formatDate(item.updatedAt) }}
-                            </template>
-                            <template #item.actions="{item}">
-                                <v-btn
-                                    icon="mdi-refresh"
-                                    size="small"
-                                    variant="text"
-                                    :loading="item.id === resettingId"
-                                    @click="handleResetPassword(item)"
+                            {{ row.role === UserRole.ADMIN ? '管理员' : '普通用户' }}
+                        </CaomeiTag>
+                    </template>
+                    <template #cell-createdAt="{row}">
+                        {{ formatDate(row.createdAt) }}
+                    </template>
+                    <template #cell-updatedAt="{row}">
+                        {{ formatDate(row.updatedAt) }}
+                    </template>
+                    <template #cell-actions="{row}">
+                        <CaomeiButton
+                            icon-only
+                            variant="ghost"
+                            tone="primary"
+                            label="重置密码"
+                            class="table-action-btn"
+                            :loading="row.id === resettingId"
+                            @click="handleResetPassword(row)"
+                        >
+                            <template #icon>
+                                <RefreshCw
+                                    :size="16"
+                                    aria-hidden="true"
                                 />
                             </template>
-                        </v-data-table>
-                    </v-card-text>
-                </v-card>
-            </v-col>
-        </v-row>
-    </v-container>
+                        </CaomeiButton>
+                    </template>
+                </CaomeiDataTable>
+            </div>
+        </CaomeiCard>
+    </div>
 </template>
 
 <script setup lang="ts">
-definePageMeta({
-    // middleware: 'auth',
-})
-
-import { useToast } from 'primevue/usetoast'
+import type { DataTableColumn, DataTablePageEvent, DataTableSortEvent } from 'caomei-ui'
+import { useToast as useCaomeiToast } from 'caomei-ui'
+import { RefreshCw } from '@lucide/vue'
 import { formatDate } from '@/utils/format'
 import { shortText } from '@/utils/short-text'
 import { UserRole, type User } from '@/types/user'
 import type { Pagination } from '@/types/pagination'
 
-const toast = useToast()
+definePageMeta({
+    // middleware: 'auth',
+})
+
+const toast = useCaomeiToast()
 const loading = ref(false)
 const users = ref<User[]>([])
 const resettingId = ref('')
@@ -87,20 +118,21 @@ const pagination = ref<Pagination>({
     totalItems: 0,
 })
 
-const headers = [
-    { title: 'ID', key: 'id', width: '200px' },
-    { title: 'Auth0 Id', key: 'auth0Id', width: '200px' },
-    { title: '用户名', key: 'username', width: '150px' },
-    { title: '昵称', key: 'nickname', width: '180px' },
-    { title: '邮箱', key: 'email', width: '200px' },
-    { title: '角色', key: 'role', width: '120px' },
-    { title: '是否是初始密码', key: 'initialPassword', width: '150px' },
-    // { title: '是否是初始邮箱', key: 'initialEmail', width: '150px' },
-    { title: '是否已验证邮箱', key: 'emailVerified', width: '150px' },
-    { title: '注册时间', key: 'createdAt', width: '180px' },
-    { title: '更新时间', key: 'updatedAt', width: '180px' },
-    { title: '操作', key: 'actions', width: '100px', sortable: false },
+const columns: DataTableColumn<User>[] = [
+    { key: 'id', header: 'ID', width: '200px' },
+    { key: 'auth0Id', header: 'Auth0 Id', width: '200px' },
+    { key: 'username', header: '用户名', width: '150px', sortable: true },
+    { key: 'nickname', header: '昵称', width: '180px', sortable: false },
+    { key: 'email', header: '邮箱', width: '200px' },
+    { key: 'role', header: '角色', width: '120px' },
+    { key: 'initialPassword', header: '是否是初始密码', width: '150px' },
+    { key: 'emailVerified', header: '是否已验证邮箱', width: '150px' },
+    { key: 'createdAt', header: '注册时间', width: '180px', sortable: true },
+    { key: 'updatedAt', header: '更新时间', width: '180px', sortable: true },
+    { key: 'actions', header: '操作', width: '100px', sortable: false },
 ]
+
+const sortState = ref<{ sort?: string, order?: string }>({})
 
 // 获取用户列表
 const fetchUsers = async (params = {}) => {
@@ -121,28 +153,32 @@ const fetchUsers = async (params = {}) => {
         }
         throw new Error(getErrorMessage(error.value) || '获取用户列表失败')
     } catch (error: any) {
-        toast.add({
-            severity: 'error',
-            summary: '错误',
-            detail: error.message || '获取用户列表失败',
-            life: 5000,
+        toast.danger({
+            title: '错误',
+            description: error.message || '获取用户列表失败',
+            duration: 5000,
         })
     } finally {
         loading.value = false
     }
 }
 
-const handleTableUpdate = (options: any) => {
-    pagination.value.currentPage = options.page
-    pagination.value.perPage = options.itemsPerPage
-    fetchUsers({
-        sort: options.sortBy[0]?.key,
-        order: options.sortBy[0]?.order?.toUpperCase(),
-    })
+const handlePageChange = (event: DataTablePageEvent) => {
+    pagination.value.currentPage = event.page
+    pagination.value.perPage = event.rows
+    fetchUsers({ ...sortState.value })
+}
+
+const handleSortChange = (event: DataTableSortEvent) => {
+    sortState.value = event.sortField && event.sortOrder
+        ? { sort: event.sortField, order: event.sortOrder.toUpperCase() }
+        : {}
+    pagination.value.currentPage = 1
+    fetchUsers({ ...sortState.value })
 }
 
 // 重置用户密码
-const handleResetPassword = async (user: User) => {
+const handleResetPassword = async (_user: User) => {
 
 }
 
@@ -152,7 +188,48 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/assets/responsive";
+.admin-page {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+    box-sizing: border-box;
+}
 
-/* 可根据需要添加页面特有样式 */
+.admin-card {
+    width: 100%;
+}
+
+.card-header {
+    padding: 20px 24px 0;
+}
+
+.card-title {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.card-body {
+    padding: 16px 24px 24px;
+}
+
+.table-action-btn {
+    --caomei-button-height: 32px;
+}
+
+@media (width <= 600px) {
+    .admin-page {
+        padding: 12px;
+    }
+
+    .card-header {
+        padding: 16px 12px 0;
+    }
+
+    .card-body {
+        padding: 12px;
+    }
+}
 </style>

@@ -344,6 +344,21 @@ const showEmailDialog = ref(false)
 const newEmail = ref('')
 const emailLoading = ref(false)
 const emailVerifyLoading = ref(false)
+const profileOverrides = ref<{ nickname?: string, email?: string, emailVerified?: boolean }>({})
+
+async function refreshUserInfoWithOverrides(overrides: { nickname?: string, email?: string, emailVerified?: boolean }) {
+    const previousInfo = userStore.userInfo
+    await userStore.fetchUserInfo()
+    const baseInfo = userStore.userInfo || previousInfo
+    if (!baseInfo) {
+        return
+    }
+    profileOverrides.value = { ...profileOverrides.value, ...overrides }
+    userStore.setUserInfo({
+        ...baseInfo,
+        ...profileOverrides.value,
+    })
+}
 
 const openNicknameDialog = () => {
     newNickname.value = userStore.userInfo?.nickname || ''
@@ -368,7 +383,7 @@ const handleUpdateNickname = async () => {
         if (data.value?.statusCode !== 200) {
             throw new Error(getErrorMessage(error.value) || '修改失败')
         }
-        await userStore.fetchUserInfo()
+        await refreshUserInfoWithOverrides({ nickname: newNickname.value.trim() })
         toast.success({
             title: '成功',
             description: '修改成功',
@@ -399,7 +414,7 @@ const handleUpdateEmail = async () => {
         if (data.value?.statusCode !== 200) {
             throw new Error(getErrorMessage(error.value) || '邮箱修改失败')
         }
-        await userStore.fetchUserInfo()
+        await refreshUserInfoWithOverrides({ email: newEmail.value.trim(), emailVerified: false })
         toast.success({
             title: '成功',
             description: '邮箱修改成功，请查收验证邮件',

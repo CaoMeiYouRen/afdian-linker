@@ -1,74 +1,81 @@
 <template>
-    <v-container>
-        <v-row>
-            <v-col>
-                <v-card class="mb-4">
-                    <v-card-title>Webhook日志</v-card-title>
-                    <v-card-text>
-                        <v-data-table
-                            :headers="headers"
-                            :items="logs"
-                            :items-per-page="pagination.perPage"
-                            :page="pagination.currentPage"
-                            :server-items-length="pagination.totalItems"
-                            :loading="loading"
-                            @update:options="handleTableUpdate"
+    <div class="admin-page">
+        <CaomeiCard
+            class="admin-card"
+            variant="elevated"
+            padding="none"
+        >
+            <div class="card-header">
+                <h1 class="card-title">
+                    Webhook日志
+                </h1>
+            </div>
+            <div class="card-body">
+                <CaomeiDataTable
+                    :data="logs"
+                    :columns="columns"
+                    row-key="id"
+                    :loading="loading"
+                    lazy
+                    paginator
+                    manual-sorting
+                    :rows="pagination.perPage"
+                    :total-records="pagination.totalItems"
+                    :page="pagination.currentPage"
+                    @page="handlePageChange"
+                    @sort="handleSortChange"
+                >
+                    <template #cell-createdAt="{row}">
+                        {{ formatDate(row.createdAt) }}
+                    </template>
+                    <template #cell-payload="{row}">
+                        <CaomeiButton
+                            variant="ghost"
+                            tone="primary"
+                            size="sm"
+                            @click="viewPayload(row.payload)"
                         >
-                            <template #item.createdAt="{item}">
-                                {{ formatDate(item.createdAt) }}
-                            </template>
-                            <template #item.payload="{item}">
-                                <v-btn
-                                    size="small"
-                                    variant="text"
-                                    @click="viewPayload(item.payload)"
-                                >
-                                    查看数据
-                                </v-btn>
-                            </template>
-                        </v-data-table>
-                    </v-card-text>
-                </v-card>
+                            查看数据
+                        </CaomeiButton>
+                    </template>
+                </CaomeiDataTable>
+            </div>
+        </CaomeiCard>
 
-                <!-- 查看数据弹窗 -->
-                <v-dialog v-model="dialog" max-width="800">
-                    <v-card>
-                        <v-card-title>Webhook数据</v-card-title>
-                        <v-card-text>
-                            <pre class="payload-preview">{{ JSON.stringify(currentPayload, null, 2) }}</pre>
-                        </v-card-text>
-                        <v-card-actions>
-                            <v-spacer />
-                            <v-btn
-                                color="primary"
-                                text
-                                @click="dialog = false"
-                            >
-                                关闭
-                            </v-btn>
-                        </v-card-actions>
-                    </v-card>
-                </v-dialog>
-            </v-col>
-        </v-row>
-    </v-container>
+        <CaomeiDialog
+            v-model:open="dialog"
+            title="Webhook数据"
+            size="lg"
+        >
+            <pre class="payload-preview">{{ JSON.stringify(currentPayload, null, 2) }}</pre>
+            <template #footer>
+                <CaomeiButton
+                    variant="primary"
+                    @click="dialog = false"
+                >
+                    关闭
+                </CaomeiButton>
+            </template>
+        </CaomeiDialog>
+    </div>
 </template>
 
 <script setup lang="ts">
-definePageMeta({
-    // middleware: 'auth',
-})
-
-import { useToast } from 'primevue/usetoast'
+import type { DataTableColumn, DataTablePageEvent, DataTableSortEvent } from 'caomei-ui'
+import { useToast as useCaomeiToast } from 'caomei-ui'
 import { formatDate } from '@/utils/format'
 import type { WebhookLog } from '@/types/webhook-log'
 import type { Pagination } from '@/types/pagination'
 
-const toast = useToast()
+definePageMeta({
+    // middleware: 'auth',
+})
+
+const toast = useCaomeiToast()
 const loading = ref(false)
 const logs = ref<WebhookLog[]>([])
 const dialog = ref(false)
-const currentPayload = ref(null)
+const currentPayload = ref<unknown>(null)
 
 const pagination = ref<Pagination>({
     currentPage: 1,
@@ -77,11 +84,13 @@ const pagination = ref<Pagination>({
     totalItems: 0,
 })
 
-const headers = [
-    { title: 'ID', key: 'id', width: '200px' },
-    { title: '接收时间', key: 'createdAt', width: '180px' },
-    { title: '数据', key: 'payload', width: '120px' },
+const columns: DataTableColumn<WebhookLog>[] = [
+    { key: 'id', header: 'ID', width: '200px' },
+    { key: 'createdAt', header: '接收时间', width: '180px', sortable: true },
+    { key: 'payload', header: '数据', width: '120px', sortable: false },
 ]
+
+const sortState = ref<{ sort?: string, order?: string }>({})
 
 // 获取日志列表
 const fetchLogs = async (params = {}) => {
@@ -103,11 +112,10 @@ const fetchLogs = async (params = {}) => {
         throw new Error(getErrorMessage(error.value) || '获取Webhook日志失败')
     } catch (error: any) {
         console.error(error)
-        toast.add({
-            severity: 'error',
-            summary: '错误',
-            detail: error.message || '获取日志失败',
-            life: 5000,
+        toast.danger({
+            title: '错误',
+            description: error.message || '获取日志失败',
+            duration: 5000,
         })
     } finally {
         loading.value = false
@@ -115,18 +123,23 @@ const fetchLogs = async (params = {}) => {
 }
 
 // 查看payload数据
-const viewPayload = (payload: any) => {
+const viewPayload = (payload: unknown) => {
     currentPayload.value = payload
     dialog.value = true
 }
 
-const handleTableUpdate = (options: any) => {
-    pagination.value.currentPage = options.page
-    pagination.value.perPage = options.itemsPerPage
-    fetchLogs({
-        sort: options.sortBy[0]?.key,
-        order: options.sortBy[0]?.order?.toUpperCase(),
-    })
+const handlePageChange = (event: DataTablePageEvent) => {
+    pagination.value.currentPage = event.page
+    pagination.value.perPage = event.rows
+    fetchLogs({ ...sortState.value })
+}
+
+const handleSortChange = (event: DataTableSortEvent) => {
+    sortState.value = event.sortField && event.sortOrder
+        ? { sort: event.sortField, order: event.sortOrder.toUpperCase() }
+        : {}
+    pagination.value.currentPage = 1
+    fetchLogs({ ...sortState.value })
 }
 
 onMounted(() => {
@@ -135,13 +148,56 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-@import "@/assets/responsive";
+.admin-page {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.admin-card {
+    width: 100%;
+}
+
+.card-header {
+    padding: 20px 24px 0;
+}
+
+.card-title {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.card-body {
+    padding: 16px 24px 24px;
+}
 
 .payload-preview {
-    background: #f5f5f5;
-    padding: 1rem;
-    border-radius: 4px;
+    margin: 0;
+    padding: 16px;
     max-height: 400px;
     overflow: auto;
+    border-radius: 4px;
+    background: #f5f5f5;
+    font-family: monospace;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+@media (width <= 600px) {
+    .admin-page {
+        padding: 12px;
+    }
+
+    .card-header {
+        padding: 16px 12px 0;
+    }
+
+    .card-body {
+        padding: 12px;
+    }
 }
 </style>

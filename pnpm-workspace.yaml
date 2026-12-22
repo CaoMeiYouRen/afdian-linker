@@ -38,6 +38,10 @@ overrides:
   # eslint-plugin-vue@10.14.0 要求 vue-eslint-parser ^10.5.1，@nuxt/eslint-config 声明 ^10.4.1；
   # 统一到 10.5.1 满足 peer，避免双版本 parser。
   vue-eslint-parser: ^10.5.1
+  # stylelint-config-cmyr@1.1.0 已声明支持 stylelint 18，但其传递依赖 recommended-scss ^17
+  # 的 peer 仍指向 stylelint 17；对齐到 18.x 并抬升 css-tokenizer 消除 peer 冲突。
+  stylelint-config-recommended-scss: ^18.0.0
+  "@csstools/css-tokenizer": ^4.0.3
   immutable: ^5.1.8
   svgo: ^4.1.0
   fast-uri: ^3.1.4

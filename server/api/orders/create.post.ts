@@ -2,68 +2,68 @@ import { z } from 'zod'
 import { createError } from 'h3'
 import { getDataSource } from '@/server/utils/database'
 import { Order, OrderStatus } from '@/server/entities/order'
+import { Plan } from '@/server/entities/plan'
 import { generateOrderId } from '@/server/utils/order'
 import { paymentChannels } from '@/server/utils/channels'
 import { createApiResponse } from '@/server/types/api'
-import type { Session } from '@/server/utils/session'
+import { assertSameOrigin } from '@/server/utils/request'
+import { requireAuth } from '@/server/utils/auth'
 
-// 创建订单参数验证
+// 仅接收服务端校验所需的最小输入；金额/方案/渠道/月数/商品类型全部由服务端 Plan 派生
 const orderSchema = z.object({
-    amount: z.number().positive(),
-    channel: z.string().max(50).default('afdian'),
-    metaData: z.record(z.string(), z.unknown()).optional(),
-    month: z.number().int().min(1).max(36).default(1),
+    planId: z.string().uuid('无效的方案 ID'),
     remark: z.string().max(255).optional(),
-    planId: z.string().max(255),
-    channelPlanId: z.string().max(255).optional(),
-    productType: z.number().int().refine((v) => v === 0 || v === 1).default(0),
+    metaData: z.record(z.string(), z.unknown()).optional(),
 })
 
 export default defineEventHandler(async (event) => {
     try {
-        const auth = event.context.auth as Session
+        assertSameOrigin(event)
+        const auth = await requireAuth(event)
         const body = await readBody(event)
         const data = await orderSchema.parseAsync(body)
 
         const dataSource = await getDataSource()
+        const planRepository = dataSource.getRepository(Plan)
         const orderRepository = dataSource.getRepository(Order)
 
-        // 生成订单
-        const order = orderRepository.create({
-            paymentChannel: data.channel,
-            customOrderId: generateOrderId(data.channel),
-            amount: data.amount.toFixed(2),
-            status: OrderStatus.PENDING,
-            currency: 'CNY',
-            metaData: {
-                month: data.month,
-                remark: data.remark,
-                plan_id: data.channelPlanId,
-                product_type: Number(data.productType),
-            },
-            userId: auth.id,
-            planId: data.planId,
-        })
-
-        // 保存订单
-        await orderRepository.save(order)
-
-        // 获取支付渠道处理器
-        const channel = paymentChannels[data.channel]
+        const plan = await planRepository.findOneBy({ id: data.planId })
+        if (!plan || !plan.enabled) {
+            throw createError({
+                statusCode: 400,
+                message: '方案不存在或已停用',
+            })
+        }
+        const channel = paymentChannels[plan.paymentChannel]
         if (!channel) {
             throw createError({
                 statusCode: 400,
-                message: `不支持的支付渠道: ${data.channel}`,
+                message: '不支持的支付渠道',
             })
         }
 
-        // 生成支付URL
+        const order = orderRepository.create({
+            paymentChannel: plan.paymentChannel,
+            customOrderId: generateOrderId(plan.paymentChannel),
+            amount: plan.amount,
+            status: OrderStatus.PENDING,
+            currency: plan.currency || 'CNY',
+            metaData: {
+                month: plan.month ?? 1,
+                remark: data.remark,
+                plan_id: plan.channelPlanId,
+                product_type: Number(plan.productType),
+            },
+            userId: auth.id,
+            planId: plan.id,
+        })
+
+        await orderRepository.save(order)
         const paymentUrl = await channel.generatePayUrl(order)
         return createApiResponse({
             orderId: order.id,
             paymentUrl,
         })
-
     } catch (error: any) {
         if (error instanceof z.ZodError) {
             throw createError({
@@ -71,6 +71,9 @@ export default defineEventHandler(async (event) => {
                 message: error.issues.map((e) => e.message).join(', '),
                 data: error.issues,
             })
+        }
+        if (error?.statusCode) {
+            throw error
         }
         throw error
     }

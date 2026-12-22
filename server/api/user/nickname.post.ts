@@ -3,12 +3,14 @@ import { z } from 'zod'
 import { getDataSource } from '@/server/utils/database'
 import { User } from '@/server/entities/user'
 import { createApiResponse } from '@/server/types/api'
+import { assertSameOrigin } from '@/server/utils/request'
 
 const schema = z.object({
     nickname: z.string().min(1, '昵称不能为空').max(255),
 })
 
 export default defineEventHandler(async (event) => {
+    assertSameOrigin(event)
     const auth = event.context.auth as Session
     if (!auth) {
         return createApiResponse(null, 401, '未登录')

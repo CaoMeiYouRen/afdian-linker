@@ -7,6 +7,8 @@ interface RateLimitOptions {
     window: number
     // 最大请求次数
     max: number
+    // 可选自定义计数键（例如按账号维度限流），默认按 IP + 路径
+    key?: string
 }
 
 interface RateLimitStore {
@@ -62,7 +64,7 @@ export async function rateLimit(event: H3Event, options: RateLimitOptions) {
     const ip = getRequestIP(event, { xForwardedFor: trustProxy }) || 'unknown'
     // 使用归一化 pathname，避免通过 query string、编码的 ? 或尾斜杠制造独立计数桶
     const pathname = normalizeRequestPath(event.path).split(/[?#]/, 1)[0]
-    const key = `ratelimit:${ip}:${pathname}`
+    const key = `ratelimit:${options.key || `${ip}:${pathname}`}`
     const $store = getStore()
     const count = await $store.increment(key, options.window)
 

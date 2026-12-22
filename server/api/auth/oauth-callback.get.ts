@@ -3,7 +3,7 @@ import { defineEventHandler, deleteCookie, getCookie, getQuery, sendRedirect } f
 import { createSyntheticEmail, exchangeCodeForToken, fetchUserInfo, getVerifiedOAuthEmail } from '@/server/utils/oauth'
 import { getDataSource } from '@/server/utils/database'
 import { User, UserRole } from '@/server/entities/user'
-import { setAuthSession } from '@/server/utils/session'
+import { linkExternalAuthAccount, setAuthSession } from '@/server/utils/session'
 import { getCacheStore } from '@/server/utils/cache'
 import { OAUTH_STATE_COOKIE } from '@/server/types/oauth'
 
@@ -125,8 +125,9 @@ export default defineEventHandler(async (event) => {
             await userRepo.save(user)
         }
 
+        await linkExternalAuthAccount(user.id, config.oauthProviderId || 'oauth', String(userInfo.id))
         // 创建会话
-        setAuthSession(event, {
+        await setAuthSession(event, {
             id: user.id,
             role: user.role,
         })

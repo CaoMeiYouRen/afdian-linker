@@ -7,7 +7,7 @@ import { getDataSource } from '@/server/utils/database'
 import { User, UserRole } from '@/server/entities/user'
 import { createApiResponse } from '@/server/types/api'
 import { createSyntheticEmail, getVerifiedOAuthEmail } from '@/server/utils/oauth'
-import { setAuthSession } from '@/server/utils/session'
+import { linkExternalAuthAccount, setAuthSession } from '@/server/utils/session'
 import { assertSameOrigin } from '@/server/utils/request'
 import type { JwtPayload } from '@/server/types/auth0'
 
@@ -143,7 +143,8 @@ export default defineEventHandler(async (event) => {
             await userRepo.save(user)
         }
 
-        const jwtToken = setAuthSession(event, {
+        await linkExternalAuthAccount(user.id, 'auth0', payload.sub)
+        const jwtToken = await setAuthSession(event, {
             id: user.id,
             role: user.role,
         })
@@ -151,7 +152,7 @@ export default defineEventHandler(async (event) => {
         return createApiResponse({
             requirePasswordChange: user.initialPassword,
             requireEmailChange: user.initialEmail,
-            requireEmailVerification: user.emailVerified,
+            requireEmailVerification: !user.emailVerified,
             token: jwtToken,
         }, 200, '登录成功')
     } catch (error) {

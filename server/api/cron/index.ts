@@ -2,10 +2,10 @@ import { z } from 'zod'
 import { syncAfdianOrders } from '@/server/utils/orders/sync-afdian'
 import { expirePendingOrders } from '@/server/utils/orders/expire'
 import { cleanupVerificationCodes } from '@/server/utils/verification-codes/cleanup'
+import { isCronAuthorized } from '@/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
-    const authHeader = event.headers.get('authorization') || ''
-    if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    if (!isCronAuthorized(event)) {
         throw createError({
             statusCode: 401,
             message: 'Unauthorized',

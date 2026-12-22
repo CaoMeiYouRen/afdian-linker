@@ -2,7 +2,8 @@ import { defineEventHandler, readBody } from 'h3'
 import { z } from 'zod'
 import { getDataSource } from '@/server/utils/database'
 import { User } from '@/server/entities/user'
-import { sendVerifyEmail } from '@/server/utils/email'
+import { getAuth } from '@/server/utils/auth-instance'
+import { assertSameOrigin } from '@/server/utils/request'
 import { createApiResponse } from '@/server/types/api'
 import type { Session } from '@/server/utils/session'
 
@@ -11,6 +12,7 @@ const schema = z.object({
 }).strict()
 
 export default defineEventHandler(async (event) => {
+    assertSameOrigin(event)
     const auth = event.context.auth as Session
     if (!auth) {
         throw createError({ statusCode: 401, message: '未登录' })
@@ -34,8 +36,13 @@ export default defineEventHandler(async (event) => {
 
         await repo.update({ id: auth.id }, { email, emailVerified: false })
 
-        // 验证邮件必须发送到新邮箱，且 token 绑定新邮箱，避免新邮箱未经验证却被标记为已验证
-        await sendVerifyEmail({ id: user.id, username: user.username, email }, email)
+        // 使用 better-auth 发送验证邮件；不等待发信，避免响应时间差异被用于枚举
+        const authInstance = getAuth()
+        void authInstance.api.sendVerificationEmail({
+            body: { email, callbackURL: '/' },
+        }).catch((error) => {
+            console.error('发送邮箱验证邮件失败:', error?.body?.message || error?.message || error)
+        })
 
         return createApiResponse(null, 200, '邮箱修改成功，请查收验证邮件')
     } catch (error) {

@@ -4,7 +4,7 @@ export default defineEventHandler(async (event) => {
     // 限制 API 请求频率
     if (event.path.startsWith('/api')) {
         if (event.path.startsWith('/api/auth')) {
-            // auth 路由限制为 5 次/分钟
+            // auth 路由限制为 10 次/分钟（登录/注册/找回密码另有按账号维度限制）
             await rateLimit(event, {
                 window: 60_000,
                 max: 10,

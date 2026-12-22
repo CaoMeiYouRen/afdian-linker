@@ -37,6 +37,7 @@ jobs:
       - run: pnpm i --frozen-lockfile
       - run: pnpm run typecheck
       - run: pnpm run lint
+      - run: pnpm test
       - run: pnpm run build
 
   # amd64 / arm64 分别用原生 runner 构建并 push-by-digest，不再使用 QEMU 模拟。
@@ -236,6 +237,8 @@ jobs:
           echo "tags: ${tags[*]}"
           echo "sources: ${args[*]}"
           docker buildx imagetools create "${args[@]}"
+      # Docker Hub README/description 为仓库级元数据，只在 master push 的本工作流统一同步；
+      # release.yml 只发布带版本号的镜像，不重复覆盖 README。
       - name: Docker Hub README & description sync
         uses: meeDamian/sync-readme@82715041300710d9be7c726c9d6c683b70451087 # v1.0.6
         with:

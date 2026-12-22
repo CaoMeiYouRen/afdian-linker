@@ -258,6 +258,13 @@ async function handleSubmit() {
                 description: '登录成功',
                 duration: 3000,
             })
+            if (data.value.data?.requireEmailVerification) {
+                toast.warning({
+                    title: '提示',
+                    description: '邮箱尚未验证，请尽快前往个人中心完成邮箱验证',
+                    duration: 5000,
+                })
+            }
             await userStore.fetchUserInfo()
             if (userStore.userInfo?.initialPassword) {
                 toast.warning({

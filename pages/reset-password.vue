@@ -105,7 +105,7 @@ function validatePassword(value: unknown) {
     if (!password) {
         return '新密码不能为空'
     }
-    return password.length >= 6 ? '' : '密码长度至少为6位'
+    return password.length >= 8 ? '' : '密码长度至少为8位'
 }
 
 function validateConfirm(value: unknown) {

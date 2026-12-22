@@ -20,7 +20,7 @@
             <CaomeiDivider />
 
             <p class="change-password-hint">
-                请填写当前密码和新密码，密码长度至少为6位。
+                请填写当前密码和新密码，密码长度至少为8位。
                 <br>
                 密码建议包含大写字母、小写字母和数字。
                 <br>
@@ -170,7 +170,7 @@ function validateNewPassword(value: unknown) {
     if (!password) {
         return '新密码不能为空'
     }
-    return password.length >= 6 ? '' : '密码长度至少为6位'
+    return password.length >= 8 ? '' : '密码长度至少为8位'
 }
 
 function validateConfirmPassword(value: unknown) {

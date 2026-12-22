@@ -243,7 +243,7 @@ function validatePassword(value: unknown) {
     if (!password) {
         return '密码不能为空'
     }
-    return password.length >= 6 ? '' : '密码长度至少为6位'
+    return password.length >= 8 ? '' : '密码长度至少为8位'
 }
 
 function validateConfirmPassword(value: unknown) {

@@ -1,5 +1,6 @@
 /dist/
 /test/
+/coverage/
 *.min.css
 *.js
 *.ts

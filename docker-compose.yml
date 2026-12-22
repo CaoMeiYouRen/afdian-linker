@@ -19,6 +19,11 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       CRON_SECRET: ${CRON_SECRET}
       TRUST_PROXY: ${TRUST_PROXY:-false}
+      # better-auth 读取原始环境变量；兼容旧 JWT_SECRET，并暴露邮箱验证过渡开关
+      JWT_SECRET: "${JWT_SECRET:?请设置 JWT_SECRET（至少 32 位随机字符）}"
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      AUTH_REQUIRE_EMAIL_VERIFICATION: ${AUTH_REQUIRE_EMAIL_VERIFICATION:-true}
+      AUTH_TRUSTED_ORIGINS: ${AUTH_TRUSTED_ORIGINS}
       # Nuxt runtimeConfig 在运行时只接受 NUXT_ 前缀覆盖，这里把无前缀变量映射过去
       NUXT_AFDIAN_USER_ID: ${AFDIAN_USER_ID}
       NUXT_AFDIAN_TOKEN: ${AFDIAN_TOKEN}

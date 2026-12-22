@@ -13,7 +13,6 @@ import { requireAuth } from '@/server/utils/auth'
 const orderSchema = z.object({
     planId: z.string().uuid('无效的方案 ID'),
     remark: z.string().max(255).optional(),
-    metaData: z.record(z.string(), z.unknown()).optional(),
 })
 
 export default defineEventHandler(async (event) => {

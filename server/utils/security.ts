@@ -14,7 +14,7 @@ export function safeCompare(expected: string | null | undefined, provided: strin
 export type EnvRecord = Record<string, string | undefined>
 
 export function getAuthSecret(env: EnvRecord = process.env): string {
-    const secret = (env.BETTER_AUTH_SECRET || env.JWT_SECRET || '').trim()
+    const secret = (env.BETTER_AUTH_SECRET || env.JWT_SECRET || env.NUXT_BETTER_AUTH_SECRET || env.NUXT_JWT_SECRET || '').trim()
     if (!secret) {
         throw new Error('缺少认证密钥：请配置 BETTER_AUTH_SECRET 或 JWT_SECRET')
     }
@@ -25,7 +25,7 @@ export function getAuthSecret(env: EnvRecord = process.env): string {
 }
 
 export function isEmailVerificationRequired(env: EnvRecord = process.env): boolean {
-    const raw = (env.AUTH_REQUIRE_EMAIL_VERIFICATION ?? 'true').trim().toLowerCase()
+    const raw = (env.AUTH_REQUIRE_EMAIL_VERIFICATION ?? env.NUXT_AUTH_REQUIRE_EMAIL_VERIFICATION ?? 'true').trim().toLowerCase()
     if (raw === 'false' || raw === '0' || raw === 'off') {
         return false
     }
@@ -43,7 +43,7 @@ export interface ServerConfigValidation {
 export function validateServerConfig(env: EnvRecord = process.env): ServerConfigValidation {
     const errors: string[] = []
     const warnings: string[] = []
-    const secret = (env.BETTER_AUTH_SECRET || env.JWT_SECRET || '').trim()
+    const secret = (env.BETTER_AUTH_SECRET || env.JWT_SECRET || env.NUXT_BETTER_AUTH_SECRET || env.NUXT_JWT_SECRET || '').trim()
     if (!secret) {
         errors.push('缺少认证密钥：请配置 BETTER_AUTH_SECRET 或 JWT_SECRET')
     } else if (secret.length < 32) {

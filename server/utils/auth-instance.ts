@@ -121,7 +121,7 @@ function createAuth() {
                     type: 'string',
                     required: false,
                     input: false,
-                    fieldName: 'auth0_id',
+                    fieldName: 'auth_0_id',
                 },
                 oauthId: {
                     type: 'string',

@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { getRollbackSql, runMigration } from '../../scripts/migrations/migrate-t1-better-auth.mjs'
+import { isCronAuthorized } from '@/server/utils/auth'
 import { isEmailVerificationRequired, getAuthSecret, safeCompare, validateServerConfig } from '@/server/utils/security'
 import { isUserBanned, toSessionUser } from '@/server/utils/auth-session'
 
@@ -28,6 +29,7 @@ describe('security utilities', () => {
     it('validates production config fail-fast requirements', () => {
         const bad = validateServerConfig({ NODE_ENV: 'production' })
         expect(bad.errors.length).toBeGreaterThan(0)
+        expect(validateServerConfig({ NODE_ENV: 'production', BASE_URL: 'https://example.com', NUXT_JWT_SECRET: 'a'.repeat(32) }).errors).toEqual([])
         const good = validateServerConfig({
             NODE_ENV: 'production',
             BASE_URL: 'https://example.com',
@@ -47,12 +49,24 @@ describe('security utilities', () => {
         expect(user).toMatchObject({ id: 'u1', role: 'ADMIN', nickname: 'nick', banned: false })
     })
 
+    it('cron authorization requires Bearer prefix and rejects missing secret', () => {
+        process.env.CRON_SECRET = 'cron-secret-value'
+        const req = (authorization?: string) => ({ headers: new Headers(authorization ? { authorization } : {}) }) as any
+        expect(isCronAuthorized(req('Bearer cron-secret-value'))).toBe(true)
+        expect(isCronAuthorized(req('cron-secret-value'))).toBe(false)
+        expect(isCronAuthorized(req('Bearer wrong'))).toBe(false)
+        expect(isCronAuthorized(req())).toBe(false)
+        delete process.env.CRON_SECRET
+        expect(isCronAuthorized(req('Bearer '))).toBe(false)
+    })
+
     it('migration script is idempotent and supports dry-run', async () => {
         const result = await runMigration({ dryRun: true })
         expect(result.executed).toBe(false)
         expect(result.sql).toContain('CREATE TABLE IF NOT EXISTS afdian_account')
         expect(result.sql).toContain('CREATE TABLE IF NOT EXISTS afdian_session')
         expect(result.sql).toContain('CREATE TABLE IF NOT EXISTS afdian_audit_log')
+        expect(result.sql).toContain('DEFAULT pg_catalog.gen_random_uuid()')
         expect(result.sql).toContain('provider_id = \'credential\'')
         expect(getRollbackSql()).toContain('DROP TABLE IF EXISTS afdian_account')
     })

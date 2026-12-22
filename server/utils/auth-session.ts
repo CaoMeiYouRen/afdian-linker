@@ -62,7 +62,12 @@ export function applyBetterAuthHeaders(event: H3Event, headers: Headers | undefi
 
 export async function getBetterAuthSession(event: H3Event) {
     const auth = getAuth()
-    return await auth.api.getSession({ headers: toWebHeaders(event) })
+    const { headers, response } = await auth.api.getSession({
+        headers: toWebHeaders(event),
+        returnHeaders: true,
+    })
+    applyBetterAuthHeaders(event, headers)
+    return response
 }
 
 export function isUserBanned(user: { banned?: boolean | null, banExpires?: Date | string | null } | null | undefined): boolean {

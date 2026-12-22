@@ -4,7 +4,8 @@ import { User } from '@/server/entities/user'
 import { assertSameOrigin } from '@/server/utils/request'
 import { createApiResponse } from '@/server/types/api'
 import { getAuth } from '@/server/utils/auth-instance'
-import { applyBetterAuthHeaders, toWebHeaders } from '@/server/utils/auth-session'
+import { applyBetterAuthHeaders, isUserBanned, toWebHeaders } from '@/server/utils/auth-session'
+import { revokeUserSessions } from '@/server/utils/session'
 import { rateLimit } from '@/server/utils/rate-limit'
 
 const loginSchema = z.object({
@@ -38,6 +39,10 @@ export default defineEventHandler(async (event) => {
         const user = await userRepo.findOneBy({ id: response.user.id })
         if (!user) {
             throw createError({ statusCode: 401, message: '用户名或密码错误' })
+        }
+        if (isUserBanned(user)) {
+            await revokeUserSessions(user.id)
+            throw createError({ statusCode: 403, message: '账号已被封禁' })
         }
 
         return createApiResponse({

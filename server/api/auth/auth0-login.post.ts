@@ -8,6 +8,7 @@ import { User, UserRole } from '@/server/entities/user'
 import { createApiResponse } from '@/server/types/api'
 import { createSyntheticEmail, getVerifiedOAuthEmail } from '@/server/utils/oauth'
 import { linkExternalAuthAccount, setAuthSession } from '@/server/utils/session'
+import { isUserBanned } from '@/server/utils/auth-session'
 import { assertSameOrigin } from '@/server/utils/request'
 import type { JwtPayload } from '@/server/types/auth0'
 
@@ -143,6 +144,9 @@ export default defineEventHandler(async (event) => {
             await userRepo.save(user)
         }
 
+        if (isUserBanned(user)) {
+            throw createError({ statusCode: 403, message: '账号已被封禁' })
+        }
         await linkExternalAuthAccount(user.id, 'auth0', payload.sub)
         const jwtToken = await setAuthSession(event, {
             id: user.id,

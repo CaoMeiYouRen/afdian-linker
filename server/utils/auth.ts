@@ -67,5 +67,8 @@ export async function verifyApiKey(apiKey: string | null): Promise<boolean> {
 export function isCronAuthorized(event: H3Event): boolean {
     const authHeader = event.headers?.get?.('authorization') || ''
     const secret = process.env.CRON_SECRET || ''
-    return safeCompare(secret, authHeader)
+    if (!secret) {
+        return false
+    }
+    return safeCompare(`Bearer ${secret}`, authHeader)
 }

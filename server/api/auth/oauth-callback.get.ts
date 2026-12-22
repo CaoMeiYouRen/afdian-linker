@@ -4,6 +4,7 @@ import { createSyntheticEmail, exchangeCodeForToken, fetchUserInfo, getVerifiedO
 import { getDataSource } from '@/server/utils/database'
 import { User, UserRole } from '@/server/entities/user'
 import { linkExternalAuthAccount, setAuthSession } from '@/server/utils/session'
+import { isUserBanned } from '@/server/utils/auth-session'
 import { getCacheStore } from '@/server/utils/cache'
 import { OAUTH_STATE_COOKIE } from '@/server/types/oauth'
 
@@ -125,6 +126,9 @@ export default defineEventHandler(async (event) => {
             await userRepo.save(user)
         }
 
+        if (isUserBanned(user)) {
+            throw createError({ statusCode: 403, message: '账号已被封禁' })
+        }
         await linkExternalAuthAccount(user.id, config.oauthProviderId || 'oauth', String(userInfo.id))
         // 创建会话
         await setAuthSession(event, {

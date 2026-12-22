@@ -1,10 +1,10 @@
 # afdian-linker 规划待办（当前阶段与切片）
 
 > 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2、S3、S4、S5 与 S6 均已完成，**caomei-ui 迁移已收口**；Docker 原生多架构与工具链首批升级已推送。
-> **当前阶段：T1 安全加固与账号治理（2026-12-22 用户裁定按 T1→T2→T3→T4 推进；T1b 明确引入 better-auth），Docker/T1 详情见 [T1 方案](./2026-12-22-t1-security-better-auth-plan.md)。**
-> 详细实施方案见 [2026-12-20-caomei-ui-migration-plan.md](./2026-12-20-caomei-ui-migration-plan.md)。
-> 当前用户裁定：按方案 B 渐进迁移到 caomei-ui 1.9.0，最终移除 Vuetify 与 PrimeVue；暗色/i18n 后置。
-> **下一阶段规划候选已落档但待用户裁定（未立项、未登记执行任务、未进入实现）**：见 [下一阶段规划候选草案](./drafts/2026-12-22-next-stage-planning.md) 与 [backlog.md](./backlog.md)。
+> **T1 安全加固与账号治理（2026-12-22 用户裁定）与 T2 工程与发布治理（2026-12-23 用户裁定）已完成**；用户裁定顺序为 T1→T2→T3→T4，**T3 暗色/i18n 与 T4 数据/测试/可访问性基线待后续推进**。
+> 详情见 [T1 方案](./2026-12-22-t1-security-better-auth-plan.md)、[T2 方案](./2026-12-23-t2-engineering-release-plan.md)、[技术栈文档](../tech-stack.md)。
+> 当前用户裁定：按方案 B 渐进迁移到 caomei-ui，最终移除 Vuetify 与 PrimeVue（已完成收口）；暗色/i18n 后置。
+> 下一阶段规划草案见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已实施，T3/T4 待后续裁定。
 
 ## 已完成切片
 
@@ -85,7 +85,7 @@
 
 - [x] 卸载 `vuetify`、`vite-plugin-vuetify`、`primevue`、`@primevue/themes`、`@primevue/nuxt-module`、`@mdi/font`、`primeicons`；移除 `pnpm-workspace.yaml` 的 `@primevue/core` packageExtensions 与 `.github/dependabot.yml` 的 PrimeVue ignore；`pnpm install --frozen-lockfile` 通过
 - [x] 移除 `plugins/vuetify.ts`、`modules/caomei-ui-coexistence.ts`、`tests/unit/caomei-ui-coexistence.spec.ts`、`assets/responsive.scss`；`nuxt.config.ts` 移除 Vuetify/PrimeVue 模块与配置并加入 `assets/base.css` 基础重置；`app.vue` 移除 `<v-app>` 与 PrimeVue `<Toast />`，仅保留 caomei Provider/Layout/Page；恢复 caomei-ui `useToast`/`useConfirm` 自动导入
-- [x] 视觉脚本移除 `.p-toast-message` 兼容等待；全仓代码/配置/lockfile 无 `vuetify`/`primevue`/`@primevue`/`@mdi/font`/`primeicons`/`mdi-`/`responsive.scss` 旧引用（`AGENTS.md` 历史状态仍待授权同步）
+- [x] 视觉脚本移除 `.p-toast-message` 兼容等待；全仓代码/配置/lockfile 无 `vuetify`/`primevue`/`@primevue`/`@mdi/font`/`primeicons`/`mdi-`/`responsive.scss` 旧引用（`AGENTS.md` 历史状态已在 T2 同步）
 - [x] 视觉基线：更新前 5 张认证基线 0 diff，13 张默认布局基线因移除嵌套 `<v-app>` 高度 1440×964→1440×900（`orders-dialog` 另 6,640px 弹窗区域差异）归因更新；连续两次全量 18/18 PASS
 - [x] 真实浏览器回归：S3/S4/S5 三个探针全部 PASS（`/tmp/opencode/s6-final-*.log`），含 admin 分页/CRUD、390×844 订单详情与 S4 页面、认证全流程；S4/S5 断言 `pageErrors=[]`、`consoleErrors=[]`，S3 无 pageerror
 - [x] 质量门、文档同步、独立 Review Gate Pass（无 blocker；复审提出的 lockfile 行数、旧栈引用措辞与视觉更新说明已整改）、本地中文提交（未 push；批 1 `9c023dd`、批 2 `a173e07`、批 3 `a1ef09a`、批 4 `9b2e7a0` + 文档批次）
@@ -101,18 +101,28 @@
 - [x] T1a-4 边界加固：全 API 写请求同源校验中间件（无 Origin 外部客户端保持兼容）；账号+IP 限流；API Key/Webhook/cron 恒定时间比较；关键密钥/配置启动校验；补对应测试
 - [x] T1b better-auth：实际引入 `better-auth@1.7.31`（username 插件、bcrypt、邮箱验证/重置邮件、DB session/account/verification、UUID、自定义表字段映射）；保留现有 Auth0/OAuth 流程并同步 account；新增幂等迁移/回滚脚本与部署说明
 - [x] T1b 账号治理：管理员角色/封禁 API（禁止自改/最后管理员/自封禁，封禁吊销会话）、`audit_log` 表与管理员审计查询、关键操作审计
-- [ ] T1 遗留/后续决策：2FA、细粒度 RBAC、OAuth 多身份/解绑/合并、用户删除、`AGENTS.md` 同步（需授权）；T2 启动前确认项见汇报
+- [x] T1 遗留记录：2FA、细粒度 RBAC、OAuth 多身份/解绑/合并、用户删除保留为后续候选；`AGENTS.md` 同步已在 T2 完成（用户 2026-12-23 授权）
 
-## 下一阶段规划（原候选已转入 T1，其余 T2/T3/T4 待用户后续确认）
+## 当前阶段 — T2 工程与发布治理（2026-12-23 用户裁定，轻量并行）
 
-- 现状/遗留/安全与体验盘点、T1–T4 候选、推荐组合与待裁定事项已写入 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；本轮不登记执行任务、不进入实现。确认下一阶段主线后再按规划规范另行立项/拆分切片。
+状态：**已完成**（仅 T2；T3/T4 待后续推进）；范围 CI 测试门禁、AGENTS/docs 同步、release 定时无新 tag 治理、Docker Hub README 同步策略、Dockerfile 检查、依赖清理；详见 [T2 方案](./2026-12-23-t2-engineering-release-plan.md)。
 
-## 跳过/待用户确认（本轮未处理）
+- [x] CI 质量门：`pnpm test` 接入 `.github/workflows/test.yml`、`docker.yml` Test job 与 `release.yml` Release job；核对 CI `lts/*` 与 `engines.node` 一致；评估 coverage/视觉基线入 CI 成本与稳定性并记录结论（不强行引入浏览器依赖）
+- [x] 文档/AGENTS 同步：`AGENTS.md` 仅保留大版本/链接并删除旧栈“迁移中”与过期 patch 版本号；新增 `docs/tech-stack.md` 记录详细技术栈版本；同步 `docs/plan/todo.md`、`docs/plan/README.md`、`docs/plan/backlog.md`、`docs/README.md` 与规划草案状态/历史授权措辞
+- [x] Docker/发布治理：`release.yml` 定时触发无新 tag 时跳过镜像构建，不再按旧 HEAD 重建/覆盖 `latest`；统一 Docker Hub README 同步策略（仅 `docker.yml` master push 同步，Release 不重复同步）；检查 Dockerfile/镜像配置并记录
+- [x] 依赖/工具链清理：移除已过窗口的 `minimumReleaseAgeExclude` 条目；`@typescript-eslint` 双实例统一到 8.76.0；`@stylistic` 5/6 上游约束记录；TS 7 等大版本继续暂缓
+- [x] 可选加固取舍（未实施并记录理由）：基础镜像固定 tag/digest（本轮 Docker Hub Registry 不可达）、非 root USER、HEALTHCHECK、test/todo workflow Actions 完整 SHA 钉定
+- [x] 验证：actionlint、release tag 逻辑模拟、lint-md/链接、质量门与视觉基线（V 跳过：无 UI 影响）、独立 Review Gate Pass、推送并监控 CI 至终态
 
-- 暗色主题 / i18n：用户已裁定后置。
-- `AGENTS.md` 项目现状计数同步：修改需用户明确授权。
-- Docker 基础镜像钉版本：远端 Registry 不可达、涉及镜像版本选择与发布策略，仅保留风险记录；arm64/QEMU 多架构构建已在 2026-12-22 改为原生 runner + push-by-digest + manifest 合并（见方案 §14）。
-- push、发布、Release、合并 PR/issue：本轮未获授权。
+## 下一阶段规划（T1/T2 已完成，T3/T4 待用户后续确认）
+
+- 现状/遗留/安全与体验盘点、T1–T4 候选、推荐组合与待裁定事项见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已按用户裁定完成，T3（暗色/i18n）与 T4（数据迁移/测试/可访问性基线）待后续裁定/排期。
+
+## 跳过/待用户确认
+
+- 暗色主题 / i18n（T3）：用户已裁定后置，待后续启动。
+- Docker 基础镜像固定 tag/digest、非 root USER、HEALTHCHECK、test/todo workflow Actions 完整 SHA 钉定：T2 评估为低优先可选加固，本轮未实施（Docker Hub Registry 本环境不可达，无法验证 tag/多架构 digest）；保留风险记录，后续需要时再评估。
+- Release/npm 发布：不手动触发 Release/npm 发布（Release 由工作流定时/手动触发其自身流程）；不合并/关闭 PR/issue。
 
 ## 切片通用门禁
 
@@ -120,11 +130,14 @@
 - 视觉脚本：全部页面使用语义选择器（侧栏导航/可访问按钮名/标题文本等待），已移除 `.p-toast-message` 兼容等待，不依赖 Vuetify/PrimeVue 旧 DOM。
 - Toast 统一：全部页面/布局使用 caomei-ui Toast（迁移期显式 `import { useToast as useCaomeiToast } from 'caomei-ui'`）；`modules/caomei-ui-coexistence.ts` 已删除，caomei-ui `useToast`/`useConfirm` 自动导入已恢复。
 - 质量门：`pnpm run lint`、`pnpm run typecheck`、`pnpm test`、`pnpm build`；UI 改动须真实浏览器验证并保留截图证据。
-- 独立 Review Gate Pass；中文 Conventional Commit，单批 ≤10 文件、新增 <800 行；不批量删除；不 push/发布（未获授权）。
+- 独立 Review Gate Pass；中文 Conventional Commit，单批 ≤10 文件、新增 <800 行；不批量删除；push 与 CI 监控仅按用户授权对已完成提交和审核的改动执行，不手动触发 Release/npm 发布，不合并/关闭 PR/issue。
 
 ## 相关链接
 
 - [规划文档索引](./README.md)
+- [技术栈与版本](../tech-stack.md)
+- [T1 安全加固与账号治理方案](./2026-12-22-t1-security-better-auth-plan.md)
+- [T2 工程与发布治理方案](./2026-12-23-t2-engineering-release-plan.md)
 - [caomei-ui 迁移实施方案](./2026-12-20-caomei-ui-migration-plan.md)
 - [视觉基线与脚本说明](../../tests/visual/README.md)
 - [候选池](./backlog.md)

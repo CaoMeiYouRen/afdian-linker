@@ -17,10 +17,11 @@ afdian-linker 是一个基于 Nuxt 3 & TypeScript 的全栈项目，集成了爱
 
 ## 系统架构
 
--   前端：Nuxt 3 + Vue 3 + TypeScript + caomei-ui
--   后端：Node.js + TypeORM + PostgreSQL
+-   前端：Nuxt 4 + Vue 3 + TypeScript + caomei-ui
+-   后端：Node.js + TypeORM + PostgreSQL；认证基于 better-auth 数据库会话（bcrypt 兼容旧密码）并保留 Auth0/OAuth
 -   邮件/推送：支持多种推送服务
 -   部署：支持本地、Docker、云函数等多种方式
+-   详细技术栈与版本见 [技术栈文档](./tech-stack.md)
 
 ## 快速开始
 
@@ -103,8 +104,8 @@ docker-compose up -d
 
 ## 安全配置建议
 
--   `JWT_SECRET`、`ADMIN_PASSWORD`、`AFDIAN_WEBHOOK_TOKEN` 必须使用随机生成的高强度值，不要使用示例值。
--   多实例 / Serverless 部署建议配置 `REDIS_URL`，否则会话吊销和限流只在单实例内生效。
+-   `JWT_SECRET` / `BETTER_AUTH_SECRET`、`ADMIN_PASSWORD`、`AFDIAN_WEBHOOK_TOKEN` 必须使用随机生成的高强度值，不要使用示例值。
+-   多实例 / Serverless 部署建议配置 `REDIS_URL`，否则限流与缓存只在单实例内生效（登录会话已存于数据库，可跨实例共享）。
 -   仅在可信反向代理会覆盖 `X-Forwarded-For` 时设置 `TRUST_PROXY=true`；直接暴露端口时保持 `false`。
 -   公共订单查询接口需要 `AUTH_API_KEYS`，未配置时默认拒绝。
 -   构建镜像时不要注入生产密钥；`.dockerignore` 已排除 `.env`。
@@ -152,8 +153,10 @@ docker-compose up -d
 ## 规划与候选
 
 - [规划文档索引](./plan/README.md)
-- [当前阶段与切片（阶段 0～S6 已完成；T1 安全加固与账号治理已完成）](./plan/todo.md)
+- [当前阶段与切片（阶段 0～S6、T1、T2 已完成；T3/T4 待后续）](./plan/todo.md)
+- [技术栈与版本](./tech-stack.md)
 - [T1 安全加固与账号治理（含 better-auth）](./plan/2026-12-22-t1-security-better-auth-plan.md)
+- [T2 工程与发布治理](./plan/2026-12-23-t2-engineering-release-plan.md)
 - [caomei-ui 迁移实施方案](./plan/2026-12-20-caomei-ui-migration-plan.md)
 - [视觉基线与脚本说明](../tests/visual/README.md)
 - [候选池](./plan/backlog.md)

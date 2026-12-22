@@ -9,14 +9,15 @@
 | 编号 | 候选 | 来源/日期 | 状态 | 说明 | 文档 |
 |:---|:---|:---|:---|:---|:---|
 | CAND-2026-12-20-BETTER-AUTH | 评估迁移到 better-auth 用户/会话/权限体系 | 用户 2026-12-20 指示 + 只读调研 | 已并入 T1b（2026-12-22 用户裁定引入 better-auth） | 用户 2026-12-22 明确要求 actual 引入 better-auth；已按 T1b 完成接入（username/bcrypt/邮箱验证/DB session/admin 局部治理/迁移脚本），未做 2FA/细粒度 RBAC/OAuth 多身份 | [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md) |
-| CAND-2026-12-22-NEXT-STAGE | 下一阶段规划候选（T1 安全加固与账号治理 / T2 工程与发布治理 / T3 暗色与 i18n / T4 数据测试与可访问性横切） | 用户 2026-12-22 指示 + 项目只读盘点 | T1 已裁定启动并完成；T2/T3/T4 候选待后续推进 | 用户裁定按 T1→T2→T3→T4 顺序；T1b 要求实际引入 better-auth（已完成）；详见 T1 方案与候选草案 | [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)、[候选草案](./drafts/2026-12-22-next-stage-planning.md) |
+| CAND-2026-12-22-NEXT-STAGE | 下一阶段规划候选（T1 安全加固与账号治理 / T2 工程与发布治理 / T3 暗色与 i18n / T4 数据测试与可访问性横切） | 用户 2026-12-22 指示 + 项目只读盘点 | T1/T2 已裁定并完成；T3/T4 候选待后续推进 | 用户裁定按 T1→T2→T3→T4 顺序；T1b 实际引入 better-auth、T2 工程与发布治理均已完成；详见 T1/T2 方案与候选草案 | [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)、[T2 实施方案](./2026-12-23-t2-engineering-release-plan.md)、[候选草案](./drafts/2026-12-22-next-stage-planning.md) |
 
 ## 已裁定进入阶段执行
 
 | 编号 | 事项 | 裁定日期 | 状态 | 说明 | 文档 |
 |:---|:---|:---|:---|:---|:---|
 | CAND-2026-12-20-CAOMEI-UI | 迁移到 caomei-ui 组件库 | 2026-12-20 用户裁定 | 已启动阶段 0（非候选池） | 按方案 B 渐进迁移；最终移除 Vuetify 与 PrimeVue；暗色/i18n 后置；阶段 0 仅方案/视觉基线/AI 基建 | [todo.md](./todo.md)、[实施方案](./2026-12-20-caomei-ui-migration-plan.md) |
-| CAND-2026-12-22-T1 | T1 安全加固与账号治理（含 better-auth 引入） | 2026-12-22 用户裁定 | 已完成（仅 T1；T2/T3/T4 待后续） | T1a 订单/认证/会话/边界加固 + T1b better-auth 接入/迁移/角色封禁审计；不改 AGENTS.md/.env | [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)、[todo.md](./todo.md) |
+| CAND-2026-12-22-T1 | T1 安全加固与账号治理（含 better-auth 引入） | 2026-12-22 用户裁定 | 已完成（T2 已完成；T3/T4 待后续） | T1a 订单/认证/会话/边界加固 + T1b better-auth 接入/迁移/角色封禁审计；当时未改 AGENTS.md/.env | [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)、[todo.md](./todo.md) |
+| CAND-2026-12-23-T2 | T2 工程与发布治理（轻量并行） | 2026-12-23 用户裁定 | 已完成（T3/T4 待后续） | CI 接入 pnpm test；AGENTS/docs 同步并新增 docs/tech-stack.md；release 无新 tag 不重建/覆盖 latest；Docker Hub README 同步策略统一；清理 minimumReleaseAgeExclude 与 @typescript-eslint 双实例；可选加固按取舍跳过 | [T2 实施方案](./2026-12-23-t2-engineering-release-plan.md)、[todo.md](./todo.md) |
 
 ## 待用户裁定（better-auth 候选）
 
@@ -26,17 +27,17 @@
 4. 未来是否需要 2FA/passkey、多管理员/封禁/RBAC、Organization/多租户？是否接受先只引入 Admin/会话能力？
 5. 建议时机：先完成 caomei-ui 迁移并稳定，再按触发条件启动方案 A/B；是否接受此顺序？
 
-## 待用户裁定（下一阶段规划候选）
+## 已裁定事项与后续候选（下一阶段规划）
 
-> 仅登记待裁定事项；本轮先规划、不进入实现，不登记执行任务。完整证据、候选组合、估算与风险见 [下一阶段规划候选草案](./drafts/2026-12-22-next-stage-planning.md)。
+> 2026-12-22/23 用户已裁定：按 T1→T2→T3→T4 顺序推进；T1（含 better-auth 实际引入）与 T2 已完成，`AGENTS.md` 同步已授权并完成。下列原待裁定项已解决或转为后续候选，保留历史索引；完整证据与估算见 [下一阶段规划候选草案](./drafts/2026-12-22-next-stage-planning.md)。
 
-1. 下一阶段主线：是否采用推荐组合 A（T1a 安全加固 + T2 工程/发布治理并行、T3 后置），或选择组合 B/C/D？
-2. T1a 范围与兼容策略：是否批准 `orders/create` 服务端金额/方案/渠道校验、统一登录/注册枚举与时序、按裁定策略强制邮箱验证（存量用户是否给过渡期）、全写接口同源校验？
-3. 会话吊销与账号架构：登出/改密/重置会话吊销采用 Redis denylist、tokenVersion 或会话表中的哪种（是否接受新增字段/表）？T1a 后是否启动 better-auth 方案 A PoC（3–6 人日）或局部 RBAC/审计/2FA/封禁扩展？
-4. 安全治理能力范围：2FA、细粒度 RBAC、多管理员、封禁/删除、审计日志、OAuth 多身份/解绑/合并的近期必须项与候选边界。
-5. 暗色/i18n 范围：是否确认后置到 T1/T2 之后；若启动，首批语言、路由/SEO 策略、暗色与 i18n 是否同批。
-6. Docker 发布策略：基础镜像固定 tag/digest、是否非 root/healthcheck、release 定时无新 tag 是否禁止重建、Docker Hub README 同步是否统一。
-7. `AGENTS.md` 更新授权与预算/推进方式（对应草案 §5 第 7–8 项）：是否授权同步项目现状与 docs 指针；T1a+T2 分批实施或先做 PoC/预算评估。
+1. 下一阶段主线（已裁定）：按 T1→T2→T3→T4 推进，本轮 T1/T2 已完成；T3 暗色/i18n 与 T4 数据/测试/可访问性基线待后续启动。
+2. T1a 范围与兼容策略（已完成）：服务端订单方案/金额/渠道校验、统一认证防枚举/时序、默认强制邮箱验证且可配置过渡、全写接口同源校验均已在 T1 落地。
+3. 会话吊销与账号架构（已裁定并完成）：采用 better-auth 数据库会话 + 账号/验证/审计表，迁移与回滚脚本已交付；2FA/细粒度 RBAC/OAuth 多身份/用户删除仍为后续候选。
+4. 安全治理能力范围（部分完成）：角色/封禁/审计已落地；2FA、细粒度 RBAC、OAuth 多身份/解绑/合并、用户删除待后续需要时评估。
+5. 暗色/i18n 范围（待后续 T3）：已裁定后置；启动前先补暗色/多语言测试与视觉基线。
+6. Docker 发布策略（部分完成）：release 定时无新 tag 不重建/覆盖 latest、Docker Hub README 仅在 docker.yml 同步已完成；基础镜像固定 digest、非 root、HEALTHCHECK 作为可选加固暂缓（见 T2 方案）。
+7. 授权与推进方式（已完成）：`AGENTS.md` 与 docs 指针已在 T2 同步；后续 T3/T4 待用户确定范围后排期。
 
 ## 相关链接
 

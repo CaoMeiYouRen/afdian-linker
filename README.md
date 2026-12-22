@@ -20,7 +20,7 @@
 </p>
 
 
-> afdian-linker 是一个基于 Nuxt 3 & TypeScript 的全栈项目。集成了爱发电 API，提供统一的订单管理、赞助支付和外部查询能力。
+> afdian-linker 是一个基于 Nuxt 4 & TypeScript 的全栈项目。集成了爱发电 API，提供统一的订单管理、赞助支付和外部查询能力。
 
 ## ✨ 功能简介
 

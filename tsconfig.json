@@ -6,7 +6,7 @@
         "strictPropertyInitialization": false,
         "target": "ESNext",
         "module": "ESNext",
-        "moduleResolution": "Node", // 修改为 Node 而不是 Bundler
+        "moduleResolution": "Bundler", // TypeScript 6 弃用 Node10，Nuxt 4 使用 Bundler 解析
         "skipLibCheck": true,
         "resolveJsonModule": true,
         "noImplicitAny": false,

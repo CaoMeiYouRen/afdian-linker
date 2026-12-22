@@ -1,4 +1,5 @@
-import { clearAuthSession, getAuthSession, isSessionRevoked } from '@/server/utils/session'
+import { getBetterAuthSession, isUserBanned, toSessionUser, type AuthSessionUser } from '@/server/utils/auth-session'
+import { clearAuthSession } from '@/server/utils/session'
 import { isAdminRequestPath, isPathWithin, normalizeRequestPath } from '@/server/utils/path'
 import { UserRole } from '@/types/user'
 import { publicPaths } from '@/utils/public-paths'
@@ -25,11 +26,25 @@ export default defineEventHandler(async (event) => {
     if (publicPaths.some((publicPath) => isPathWithin(path, publicPath))) { // 公共路由直接放通
         return
     }
-    let session = getAuthSession(event)
-    if (session && await isSessionRevoked(session)) {
-        // 改密/重置密码后旧 token 立即失效
+    let session: AuthSessionUser | null = null
+    try {
+        const result = await getBetterAuthSession(event)
+        if (result?.user) {
+            session = toSessionUser(result.user)
+        }
+    } catch (error) {
+        console.error('读取会话失败:', error)
+    }
+    if (session && isUserBanned(session)) {
         await clearAuthSession(event)
         session = null
+        if (path.startsWith('/api')) {
+            throw createError({
+                statusCode: 403,
+                message: '账号已被封禁',
+            })
+        }
+        return sendRedirect(event, '/login?error=account_banned', 302)
     }
     if (!session) {
         // 区分 API 请求和页面请求
@@ -47,11 +62,10 @@ export default defineEventHandler(async (event) => {
     }
     event.context.auth = session
     // 管理员路由权限验证（大小写不敏感，避免页面路由大小写不敏感匹配导致绕过）
-    if (isAdminRequestPath(path) && session?.role !== UserRole.ADMIN) {
+    if (isAdminRequestPath(path) && session.role !== UserRole.ADMIN) {
         throw createError({
             statusCode: 403,
             message: '需要管理员权限',
         })
     }
-    // 其他路由权限验证
 })

@@ -1,10 +1,11 @@
 import { z } from 'zod'
-import { compare } from 'bcrypt'
-import { setAuthSession } from '@/server/utils/session'
-import { assertSameOrigin } from '@/server/utils/request'
 import { getDataSource } from '@/server/utils/database'
 import { User } from '@/server/entities/user'
+import { assertSameOrigin } from '@/server/utils/request'
 import { createApiResponse } from '@/server/types/api'
+import { getAuth } from '@/server/utils/auth-instance'
+import { applyBetterAuthHeaders, toWebHeaders } from '@/server/utils/auth-session'
+import { rateLimit } from '@/server/utils/rate-limit'
 
 const loginSchema = z.object({
     username: z.string().min(1).max(255),
@@ -15,52 +16,37 @@ export default defineEventHandler(async (event) => {
     try {
         assertSameOrigin(event)
         const body = loginSchema.parse(await readBody(event))
+        await rateLimit(event, {
+            window: 15 * 60_000,
+            max: 10,
+            key: `login:${body.username.trim().toLowerCase()}`,
+        })
+
+        const auth = getAuth()
+        const { headers, response } = await auth.api.signInUsername({
+            body: {
+                username: body.username,
+                password: body.password,
+            },
+            headers: toWebHeaders(event),
+            returnHeaders: true,
+        })
+        applyBetterAuthHeaders(event, headers)
+
         const dataSource = await getDataSource()
         const userRepo = dataSource.getRepository(User)
-
-        const user = await userRepo.createQueryBuilder('user')
-            .where({
-                username: body.username,
-            })
-            .addSelect('user.password') // 手动选择密码字段，否则没有该字段
-            .getOne()
-
-        // 验证用户存在性
+        const user = await userRepo.findOneBy({ id: response.user.id })
         if (!user) {
-            throw createError({
-                statusCode: 401,
-            })
+            throw createError({ statusCode: 401, message: '用户名或密码错误' })
         }
-        // 验证密码
-        const passwordValid = await compare(body.password, user.password)
-        if (!passwordValid) {
-            throw createError({
-                statusCode: 401,
-                message: '密码错误',
-            })
-        }
-
-        // 验证管理员权限
-        // if (user.role !== UserRole.ADMIN) {
-        //     throw createError({
-        //         statusCode: 403,
-        //         message: '仅限管理员登录',
-        //     })
-        // }
-
-        // JWT 令牌生成
-        const token = setAuthSession(event, {
-            id: user.id,
-            role: user.role,
-        })
 
         return createApiResponse({
             requirePasswordChange: user.initialPassword,
             requireEmailChange: user.initialEmail,
-            requireEmailVerification: user.emailVerified,
-            token,
-        })
-    } catch (error) {
+            requireEmailVerification: !user.emailVerified,
+            token: response.token || '',
+        }, 200, '登录成功')
+    } catch (error: any) {
         if (error instanceof z.ZodError) {
             throw createError({
                 statusCode: 400,
@@ -68,6 +54,26 @@ export default defineEventHandler(async (event) => {
                 data: error.issues,
             })
         }
-        throw error
+        if (error?.statusCode && error?.statusCode < 500 && typeof error?.message === 'string' && !error?.body) {
+            throw error
+        }
+        const statusCode = error?.statusCode || error?.status || 401
+        const code = error?.body?.code || error?.code || ''
+        if (code === 'EMAIL_NOT_VERIFIED') {
+            throw createError({
+                statusCode: 403,
+                message: '邮箱尚未验证，验证邮件已重新发送，请查收后再登录',
+            })
+        }
+        if (statusCode === 401 || statusCode === 400 || statusCode === 422) {
+            throw createError({
+                statusCode: 401,
+                message: '用户名或密码错误',
+            })
+        }
+        throw createError({
+            statusCode: 500,
+            message: '登录失败，请稍后重试',
+        })
     }
 })

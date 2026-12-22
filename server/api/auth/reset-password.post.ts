@@ -1,17 +1,15 @@
 import { defineEventHandler, readBody } from 'h3'
 import { z } from 'zod'
-import { hash } from 'bcrypt'
-import { MoreThanOrEqual } from 'typeorm'
 import { getDataSource } from '@/server/utils/database'
 import { User } from '@/server/entities/user'
-import { VerificationCode } from '@/server/entities/verification-code'
-import { revokeUserSessions } from '@/server/utils/session'
 import { assertSameOrigin } from '@/server/utils/request'
 import { createApiResponse } from '@/server/types/api'
+import { getAuth } from '@/server/utils/auth-instance'
+import { MIN_PASSWORD_LENGTH } from '@/server/utils/security'
 
 const schema = z.object({
-    token: z.string().min(1, '无效的重置链接').max(255, '重置链接长度不能超过255个字符'),
-    password: z.string().min(6, '密码长度至少为6位').max(255, '密码长度不能超过255个字符'),
+    token: z.string().min(1, '无效的重置链接').max(4096, '重置链接过长'),
+    password: z.string().min(MIN_PASSWORD_LENGTH, `密码长度至少为${MIN_PASSWORD_LENGTH}位`).max(255, '密码长度不能超过255个字符'),
 }).strict()
 
 export default defineEventHandler(async (event) => {
@@ -19,40 +17,30 @@ export default defineEventHandler(async (event) => {
         assertSameOrigin(event)
         const body = schema.parse(await readBody(event))
         const { token, password } = body
-        const dataSource = await getDataSource()
-        const codeRepo = dataSource.getRepository(VerificationCode)
-        const userRepo = dataSource.getRepository(User)
-
-        // 查找有效且未用的重置密码验证码
-        const code = await codeRepo.findOne({
-            where: {
-                code: token,
-                type: 'reset_password',
-                used: false,
-                expiresAt: MoreThanOrEqual(new Date()),
-            },
-            relations: ['user'],
-        })
-
-        if (!code?.user) {
-            throw createError({ statusCode: 400, message: '重置链接已失效或无效' })
+        const auth = getAuth()
+        const context = await auth.$context
+        const verification = await context.internalAdapter.findVerificationValue(`reset-password:${token}`)
+        const userId = verification?.value
+        try {
+            await auth.api.resetPassword({
+                body: {
+                    token,
+                    newPassword: password,
+                },
+            })
+        } catch (error: any) {
+            const statusCode = error?.statusCode || 400
+            throw createError({
+                statusCode,
+                message: error?.body?.message || '重置链接已失效或无效',
+            })
         }
-
-        // 重置密码
-        await userRepo.update(code.user.id, {
-            password: await hash(password, 10),
-            initialPassword: false,
-        })
-
-        // 标记验证码为已用
-        code.used = true
-        await codeRepo.save(code)
-
-        // 重置密码后吊销该用户此前签发的所有会话
-        await revokeUserSessions(code.user.id)
-
+        if (userId) {
+            const dataSource = await getDataSource()
+            await dataSource.getRepository(User).update(userId, { initialPassword: false })
+        }
         return createApiResponse(null, 200, '密码重置成功')
-    } catch (error) {
+    } catch (error: any) {
         if (error instanceof z.ZodError) {
             throw createError({
                 statusCode: 400,

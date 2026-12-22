@@ -6,6 +6,10 @@ import { Order } from '@/server/entities/order'
 import { User, UserRole } from '@/server/entities/user'
 import { WebhookLog } from '@/server/entities/webhook-log'
 import { Plan } from '@/server/entities/plan'
+import { AuthAccount } from '@/server/entities/auth-account'
+import { AuthSession } from '@/server/entities/auth-session'
+import { AuthVerification } from '@/server/entities/auth-verification'
+import { AuditLog } from '@/server/entities/audit-log'
 
 let AppDataSource: DataSource = null as any
 
@@ -18,7 +22,7 @@ export const initializeDB = async () => {
             AppDataSource = new DataSource({
                 type: 'postgres',
                 url: process.env.DATABASE_URL,
-                entities: [Order, User, WebhookLog, Plan, VerificationCode],
+                entities: [Order, User, WebhookLog, Plan, VerificationCode, AuthAccount, AuthSession, AuthVerification, AuditLog],
                 synchronize: process.env.NODE_ENV !== 'production',
                 logging: process.env.NODE_ENV === 'development',
                 ssl: false,
@@ -68,10 +72,26 @@ export const initAdmin = async () => {
             email: process.env.ADMIN_EMAIL || 'admin@example.com', // 初始邮箱
             initialPassword: requiresPasswordChange, // 是否需要修改初始密码
             initialEmail: !process.env.ADMIN_EMAIL, // 是否需要修改初始邮箱
-            emailVerified: false, // 是否已验证邮箱
+            emailVerified: true, // 管理员邮箱由部署者通过 ADMIN_EMAIL 提供，视为已验证，避免新部署无法登录
             role: UserRole.ADMIN,
+            image: null,
+            banned: false,
         })
+        // 密码在读取时不可选，需要显式获取哈希后写入 better-auth credential account
         await userRepository.save(newAdminUser)
+        const savedAdmin = await userRepository.createQueryBuilder('user').where({ id: newAdminUser.id }).addSelect('user.password').getOne()
+        if (savedAdmin?.password) {
+            const accountRepo = AppDataSource.getRepository(AuthAccount)
+            const existAccount = await accountRepo.findOneBy({ providerId: 'credential', accountId: savedAdmin.id })
+            if (!existAccount) {
+                await accountRepo.save(accountRepo.create({
+                    userId: savedAdmin.id,
+                    providerId: 'credential',
+                    accountId: savedAdmin.id,
+                    password: savedAdmin.password,
+                }))
+            }
+        }
         console.info('管理员用户已创建:', newAdminUser.id)
         if (generatedPassword) {
             console.warn('未配置有效的 ADMIN_PASSWORD，已生成随机初始密码。请立即保存并在首次登录后修改：')

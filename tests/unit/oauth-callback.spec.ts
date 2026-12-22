@@ -41,6 +41,7 @@ vi.mock('@/server/utils/database', () => ({
 
 vi.mock('@/server/utils/session', () => ({
     setAuthSession: mocks.setAuthSession,
+    linkExternalAuthAccount: vi.fn(async () => undefined),
 }))
 
 vi.mock('@/server/utils/cache', () => ({

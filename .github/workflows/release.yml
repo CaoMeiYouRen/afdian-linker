@@ -1,7 +1,8 @@
 name: Release
 on:
-  # 保持注释：master push 由 docker.yml 构建并同步 Docker Hub README，
-  # Release 仅在手动/定时触发 semantic-release 后构建发布版本镜像，避免同一次推送重复构建。
+  # 保持注释：master push 由 docker.yml 构建并同步 Docker Hub README（README 同步只在 docker.yml 进行）；
+  # Release 仅在手动/定时触发 semantic-release 后构建发布版本镜像，避免同一次推送重复构建；
+  # 定时触发且无新 tag 时跳过镜像构建，不按旧 HEAD 重建或覆盖 latest。
   # push:
   #   branches:
   #     - master
@@ -27,6 +28,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # 拉取全部历史与 tag，用于判断本次 release 是否真正产生新 tag
+          fetch-depth: 0
           persist-credentials: false
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -42,14 +45,37 @@ jobs:
       - run: pnpm run lint
       - run: pnpm test
       - run: pnpm run build
+      - name: Record existing tags on HEAD
+        id: before_tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAGS="$(git tag --points-at HEAD | sort | tr '\n' ' ')"
+          echo "tags=${TAGS}" >> "${GITHUB_OUTPUT}"
       - env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm run release
-      - name: Get git tag
+      - name: Get newly created git tag
         id: git_tag
+        shell: bash
+        env:
+          BEFORE_TAGS: ${{ steps.before_tag.outputs.tags }}
         run: |
-          GIT_TAG=$(git describe --tags --exact-match HEAD 2>/dev/null || true)
-          echo "tag=${GIT_TAG}" >> "${GITHUB_OUTPUT}"
+          set -euo pipefail
+          NEW_TAG=""
+          for tag in $(git tag --points-at HEAD | sort); do
+            case " ${BEFORE_TAGS} " in
+              *" ${tag} "*) ;;
+              *)
+                NEW_TAG="${tag}"
+                break
+                ;;
+            esac
+          done
+          if [ -z "${NEW_TAG}" ]; then
+            echo "No new git tag created for HEAD; skip image build/publish."
+          fi
+          echo "tag=${NEW_TAG}" >> "${GITHUB_OUTPUT}"
 
   # amd64 / arm64 分别用原生 runner 构建并 push-by-digest，不再使用 QEMU 模拟。
   build:

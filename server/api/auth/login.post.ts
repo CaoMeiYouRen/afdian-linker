@@ -32,7 +32,6 @@ export default defineEventHandler(async (event) => {
             headers: toWebHeaders(event),
             returnHeaders: true,
         })
-        applyBetterAuthHeaders(event, headers)
 
         const dataSource = await getDataSource()
         const userRepo = dataSource.getRepository(User)
@@ -44,6 +43,7 @@ export default defineEventHandler(async (event) => {
             await revokeUserSessions(user.id)
             throw createError({ statusCode: 403, message: '账号已被封禁' })
         }
+        applyBetterAuthHeaders(event, headers)
 
         return createApiResponse({
             requirePasswordChange: user.initialPassword,

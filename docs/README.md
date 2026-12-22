@@ -91,6 +91,8 @@ docker-compose up -d
 `docker-compose.yml` 会校验 `DATABASE_URL`、`JWT_SECRET`、`ADMIN_PASSWORD` 是否已设置，并自动把
 `AFDIAN_*`、`SMTP_*`、`OAUTH_*` 等变量映射为 Nuxt 运行时需要的 `NUXT_` 前缀。
 
+镜像支持 `linux/amd64` 与 `linux/arm64` 多架构，由 GitHub Actions 使用对应架构的原生 runner 构建并发布多架构 manifest。
+
 > 不要在构建镜像时注入生产密钥。项目已通过 `.dockerignore` 排除 `.env`，请在运行时通过环境变量注入。
 
 ### 3. 访问服务

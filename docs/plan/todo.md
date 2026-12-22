@@ -92,7 +92,7 @@
 
 - 暗色主题 / i18n：用户已裁定后置。
 - `AGENTS.md` 项目现状计数同步：修改需用户明确授权。
-- Docker 基础镜像钉版本 / arm64/QEMU 构建优化：远端 Registry 不可达、涉及镜像版本选择与发布策略，仅保留风险记录。
+- Docker 基础镜像钉版本：远端 Registry 不可达、涉及镜像版本选择与发布策略，仅保留风险记录；arm64/QEMU 多架构构建已在 2026-12-22 改为原生 runner + push-by-digest + manifest 合并（见方案 §14）。
 - push、发布、Release、合并 PR/issue：本轮未获授权。
 
 ## 切片通用门禁

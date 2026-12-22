@@ -1,7 +1,7 @@
 # afdian-linker T2 工程与发布治理实施方案与记录
 
 > 日期：2026-12-23
-> 状态：**T2 实施完成（待推送与 CI 验证）**（用户 2026-12-23 裁定：按 T1→T2→T3→T4 顺序推进，批准 T2 工程与发布治理轻量并行；本轮不启动 T3/T4）
+> 状态：**T2 已完成**（用户 2026-12-23 裁定：按 T1→T2→T3→T4 顺序推进，批准 T2 工程与发布治理轻量并行；本轮不启动 T3/T4；已完成本地验证、独立 Review Gate、推送与 CI 验证）
 > 基线：`0ea0ead`（T1 已完成并推送，`origin/master` 同步）
 > 关联：[todo.md](./todo.md)、[backlog.md](./backlog.md)、[下一阶段规划候选草案](./drafts/2026-12-22-next-stage-planning.md)、[技术栈文档](../tech-stack.md)
 > 约束：用户本轮授权同步 `AGENTS.md`（仅必要章节）；未修改 `.env`、未自动发布/合并 PR/issue、未 force push。
@@ -87,7 +87,7 @@
 - Workflow 校验：`actionlint 1.7.12` 对 `.github/workflows/*.yml` 通过；release tag 逻辑用临时 git 仓库模拟无新 tag/新 tag 两场景通过（`/tmp/opencode/t2-tag-sim`）；YAML 经 `git diff --check` 检查。
 - 容器冒烟：本地 `docker build --platform linux/amd64`（使用本地缓存基础镜像）成功（`/tmp/opencode/t2-docker-build.log`）；启动容器后实测 `/api/health` 200（含健康检查响应 body）与 `/login` 200（含 HTML 响应前缀），完整输出见 `/tmp/opencode/t2-docker-smoke.log`。arm64 本地不可构建，由 CI 原生 runner 负责；基础镜像 digest 固定因 Docker Hub Registry 不可达未做。
 - 文档校验：`lint-md`（`@lint-md/core`）对 AGENTS/新增/修改文档 0 error；相对链接检查通过。
-- CI 验证（待执行）：待推送后由本次 push 触发的 Test、Publish Docker Image、Run TODO to Issue 工作流验证 `pnpm test` 在 Test workflow 与 Docker Test job 中实际运行并可见通过；取得实际 CI run 结果后再回填完成记录（在此之前不标记为已完成）；不手动触发 Release/npm 发布。
+- CI 验证（`ba37233` push）：Test workflow run `51144436419` success（`Run pnpm test`：16 文件/83 例通过）；Publish Docker Image run `51144422553` success（Test job 实际执行 `Run pnpm test`：16 文件/83 例通过，amd64/arm64 构建与多架构 manifest 发布成功）；Run TODO to Issue run `51144422565` success；未手动触发 Release/npm 发布。
 
 ## 7. 遗留事项
 

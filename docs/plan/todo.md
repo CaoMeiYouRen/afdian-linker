@@ -105,7 +105,7 @@
 
 ## 当前阶段 — T2 工程与发布治理（2026-12-23 用户裁定，轻量并行）
 
-状态：**实施完成（待推送与 CI 验证）**（仅 T2；T3/T4 待后续推进）；范围 CI 测试门禁、AGENTS/docs 同步、release 定时无新 tag 治理、Docker Hub README 同步策略、Dockerfile 检查、依赖清理；详见 [T2 方案](./2026-12-23-t2-engineering-release-plan.md)。
+状态：**已完成**（仅 T2；T3/T4 待后续推进）；范围 CI 测试门禁、AGENTS/docs 同步、release 定时无新 tag 治理、Docker Hub README 同步策略、Dockerfile 检查、依赖清理；详见 [T2 方案](./2026-12-23-t2-engineering-release-plan.md)。
 
 - [x] CI 质量门：`pnpm test` 接入 `.github/workflows/test.yml`、`docker.yml` Test job 与 `release.yml` Release job；核对 CI `lts/*` 与 `engines.node` 一致；评估 coverage/视觉基线入 CI 成本与稳定性并记录结论（不强行引入浏览器依赖）
 - [x] 文档/AGENTS 同步：`AGENTS.md` 仅保留大版本/链接并删除旧栈“迁移中”与过期 patch 版本号；新增 `docs/tech-stack.md` 记录详细技术栈版本；同步 `docs/plan/todo.md`、`docs/plan/README.md`、`docs/plan/backlog.md`、`docs/README.md` 与规划草案状态/历史授权措辞
@@ -113,7 +113,7 @@
 - [x] 依赖/工具链清理：移除已过窗口的 `minimumReleaseAgeExclude` 条目；`@typescript-eslint` 双实例统一到 8.76.0；`@stylistic` 5/6 上游约束记录；TS 7 等大版本继续暂缓
 - [x] 可选加固取舍（未实施并记录理由）：基础镜像固定 tag/digest（本轮 Docker Hub Registry 不可达）、非 root USER、HEALTHCHECK、test/todo workflow Actions 完整 SHA 钉定
 - [x] 本地验证：actionlint、release tag 逻辑模拟、lint-md/链接、质量门与本地容器冒烟；V 跳过：无 UI 影响
-- [ ] Review Gate 复审通过后推送，并监控本次 push 触发的 Test / Publish Docker Image / Run TODO to Issue 至终态；取得真实 CI 结果后回填并勾选
+- [x] Review Gate 复审通过后推送，并监控本次 push 触发的 Test / Publish Docker Image / Run TODO to Issue 至终态：Test run `51144436419` success、Publish Docker Image run `51144422553` success（Test job 运行 `pnpm test` 16 文件/83 例通过）、Run TODO to Issue run `51144422565` success
 
 ## 下一阶段规划（T1/T2 已完成，T3/T4 待用户后续确认）
 

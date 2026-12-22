@@ -68,7 +68,7 @@
 
 ## 4. 验证与部署/回滚说明
 
-- 质量门：`pnpm install --frozen-lockfile`、`pnpm run lint`、`pnpm run typecheck`、`pnpm test`（16 文件/83 例通过）、`pnpm run lint:css`、`pnpm test:coverage`（Statements 66.83%）、`pnpm build`、`pnpm test:visual`（18/18 PASS，diffPixels=0），详见提交与 CI 日志。
+- 质量门：`pnpm install --frozen-lockfile`、`pnpm run lint`、`pnpm run typecheck`、`pnpm test`（16 文件/83 例通过）、`pnpm run lint:css`、`pnpm test:coverage`（Statements 66.92%）、`pnpm build`、`pnpm test:visual`（18/18 PASS，diffPixels=0），详见提交与 CI 日志。
 - 回归探针：认证/订单/会话/治理/配置/迁移测试（新增 `orders-create`、`auth-routes`、`auth-middleware`、`admin-governance`、`security`、`better-auth-config` 等）；真实浏览器探针验证登录未验证邮箱提示与注册最小 8 位校验（`/tmp/opencode/t1-ui-probe.log`），视觉基线 18/18 通过。
 - **真实 PostgreSQL 冒烟**：本地临时 `postgres:16` 容器创建既有 schema + legacy bcrypt 用户后执行迁移脚本（dry-run/实际/幂等/rollback 均通过）；启动生产构建服务实测 initAdmin + better-auth 管理员登录、legacy 密码登录、登出会话吊销、注册/未验证登录 403/校验后登录、改密会话轮换、忘记/重置密码与会话吊销、订单服务端派生/防篡改、管理员角色/封禁/审计 API、封禁登录拒绝、cron Bearer 契约，全部 PASS（`/tmp/opencode/t1-real-db-smoke4.log`、`t1-migration-apply3.log`、`t1-migration-idempotent.log`、`t1-rollback-apply.log`）。当前环境未验证真实 SMTP 外发（发信失败已按异步日志降级，不影响响应）。
 - 已知剩余注意：无 Redis 时限流仍为单实例；Serverless 下 fire-and-forget 邮件存在丢信风险（建议 waitUntil/队列，后续 T2/运维加固）；最后管理员并发降级检查未加事务锁（建议后续改事务/约束）；自定义 `ENTITY_PREFIX` 需同步调整迁移脚本；回滚以数据库备份为主。

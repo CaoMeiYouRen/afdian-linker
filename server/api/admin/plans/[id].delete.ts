@@ -2,8 +2,10 @@ import { createError } from 'h3'
 import { getDataSource } from '@/server/utils/database'
 import { Plan } from '@/server/entities/plan'
 import { createApiResponse } from '@/server/types/api'
+import { assertSameOrigin } from '@/server/utils/request'
 
 export default defineEventHandler(async (event) => {
+    assertSameOrigin(event)
     await requireAdmin(event)
     const planId = getRouterParam(event, 'id')
     const dataSource = await getDataSource()

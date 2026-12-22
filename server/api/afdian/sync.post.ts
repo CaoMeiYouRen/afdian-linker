@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { syncAfdianOrders } from '@/server/utils/orders/sync-afdian'
+import { assertSameOrigin } from '@/server/utils/request'
 
 const querySchema = z.object({
     page: z.coerce.number().min(1).default(1),
@@ -7,6 +8,7 @@ const querySchema = z.object({
 })
 
 export default defineEventHandler(async (event) => {
+    assertSameOrigin(event)
     await requireAdmin(event)
     try {
         const body = querySchema.parse(await readBody(event))

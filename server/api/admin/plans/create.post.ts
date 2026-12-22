@@ -3,6 +3,7 @@ import { createError } from 'h3'
 import { getDataSource } from '@/server/utils/database'
 import { Plan } from '@/server/entities/plan'
 import { createApiResponse } from '@/server/types/api'
+import { assertSameOrigin } from '@/server/utils/request'
 
 const planSchema = z.object({
     paymentChannel: z.string().default('afdian').optional(),
@@ -20,6 +21,7 @@ const planSchema = z.object({
 })
 
 export default defineEventHandler(async (event) => {
+    assertSameOrigin(event)
     await requireAdmin(event)
     try {
         const body = await readBody(event)

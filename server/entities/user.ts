@@ -20,7 +20,7 @@ export class User extends BaseEntity implements BaseUser {
     @Column({ type: 'varchar', unique: true, length: 255 })
     username: string
 
-    // 昵称
+    // 昵称（同时作为 better-auth user.name）
     @Column({ type: 'varchar', length: 255, nullable: true })
     nickname: string
 
@@ -69,6 +69,18 @@ export class User extends BaseEntity implements BaseUser {
 
     @Column({ type: 'varchar', length: 255, unique: true, nullable: true })
     oauthId?: string
+
+    @Column({ type: 'varchar', length: 255, nullable: true })
+    image?: string | null
+
+    @Column({ type: 'boolean', default: false })
+    banned: boolean
+
+    @Column({ type: 'varchar', length: 255, nullable: true })
+    banReason?: string | null
+
+    @Column({ type: 'timestamp with time zone', nullable: true })
+    banExpires?: Date | null
 
     @OneToMany(() => Order, (order) => order.user, {
         cascade: true,

@@ -71,6 +71,7 @@
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@vercel/nft": "^1.11.23",
+    "@vitest/coverage-v8": "5.1.2",
     "@vue/test-utils": "^2.6.0",
     "commitizen": "^6.1.0",
     "commitlint-config-cmyr": "1.0.1",

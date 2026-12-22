@@ -13,6 +13,7 @@ node_modules
 logs
 *.log
 test-results/
+coverage/
 
 # Misc
 .DS_Store

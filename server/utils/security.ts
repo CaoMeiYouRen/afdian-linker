@@ -72,7 +72,7 @@ export function validateServerConfig(env: EnvRecord = process.env): ServerConfig
         warnings.push('未配置 Webhook Token，Webhook 回调将按 fail-closed 拒绝外部请求')
     }
     if (!env.REDIS_URL && env.NODE_ENV === 'production') {
-        warnings.push('未配置 REDIS_URL，多实例部署时限流与吊销状态只在单实例生效')
+        warnings.push('未配置 REDIS_URL，多实例部署时限流与缓存只在单实例生效')
     }
     return { errors, warnings }
 }

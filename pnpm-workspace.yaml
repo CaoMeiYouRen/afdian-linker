@@ -5,9 +5,6 @@ allowBuilds:
   browser-tabs-lock: true
   esbuild: true
   unrs-resolver: true
-minimumReleaseAgeExclude:
-  - caomei-ui@1.9.0
-  - eslint-plugin-vue@10.14.0
 onlyBuiltDependencies:
   - "@parcel/watcher"
   - "@sentry/cli"
@@ -37,6 +34,11 @@ overrides:
   # eslint-plugin-vue@10.14.0 要求 vue-eslint-parser ^10.5.1，@nuxt/eslint-config 声明 ^10.4.1；
   # 统一到 10.5.1 满足 peer，避免双版本 parser。
   vue-eslint-parser: ^10.5.1
+  # 对齐 @typescript-eslint 到 8.76.x，消除 8.69/8.76 双实例（与 @nuxt/eslint-config、eslint-config-cmyr 声明范围兼容）
+  "@typescript-eslint/eslint-plugin": ^8.76.0
+  "@typescript-eslint/parser": ^8.76.0
+  "@typescript-eslint/types": ^8.76.0
+  "@typescript-eslint/utils": ^8.76.0
   # stylelint-config-cmyr@1.1.0 已声明支持 stylelint 18，但其传递依赖 recommended-scss ^17
   # 的 peer 仍指向 stylelint 17；对齐到 18.x 并抬升 css-tokenizer 消除 peer 冲突。
   stylelint-config-recommended-scss: ^18.0.0

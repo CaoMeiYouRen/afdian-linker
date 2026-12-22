@@ -55,7 +55,7 @@ export async function runMigration({ databaseUrl = process.env.DATABASE_URL, dry
 async function main(argv = process.argv.slice(2)) {
     const dryRun = argv.includes('--dry-run')
     const rollback = argv.includes('--rollback')
-    if (rollback && !argv.includes('--yes')) {
+    if (rollback && !dryRun && !argv.includes('--yes')) {
         throw new Error('--rollback 会删除认证/审计表并丢失会话，需同时传入 --yes 且先确认数据库已备份')
     }
     const result = await runMigration({ dryRun, rollback })

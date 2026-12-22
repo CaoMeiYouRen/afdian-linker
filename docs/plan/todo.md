@@ -1,6 +1,7 @@
 # afdian-linker 规划待办（当前阶段与切片）
 
 > 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2、S3、S4、S5 与 S6 均已完成，**caomei-ui 迁移已收口**；Docker 原生多架构与工具链首批升级已推送。
+> **当前阶段：T1 安全加固与账号治理（2026-12-22 用户裁定按 T1→T2→T3→T4 推进；T1b 明确引入 better-auth），Docker/T1 详情见 [T1 方案](./2026-12-22-t1-security-better-auth-plan.md)。**
 > 详细实施方案见 [2026-12-20-caomei-ui-migration-plan.md](./2026-12-20-caomei-ui-migration-plan.md)。
 > 当前用户裁定：按方案 B 渐进迁移到 caomei-ui 1.9.0，最终移除 Vuetify 与 PrimeVue；暗色/i18n 后置。
 > **下一阶段规划候选已落档但待用户裁定（未立项、未登记执行任务、未进入实现）**：见 [下一阶段规划候选草案](./drafts/2026-12-22-next-stage-planning.md) 与 [backlog.md](./backlog.md)。
@@ -89,7 +90,20 @@
 - [x] 真实浏览器回归：S3/S4/S5 三个探针全部 PASS（`/tmp/opencode/s6-final-*.log`），含 admin 分页/CRUD、390×844 订单详情与 S4 页面、认证全流程；S4/S5 断言 `pageErrors=[]`、`consoleErrors=[]`，S3 无 pageerror
 - [x] 质量门、文档同步、独立 Review Gate Pass（无 blocker；复审提出的 lockfile 行数、旧栈引用措辞与视觉更新说明已整改）、本地中文提交（未 push；批 1 `9c023dd`、批 2 `a173e07`、批 3 `a1ef09a`、批 4 `9b2e7a0` + 文档批次）
 
-## 下一阶段规划（待用户确认，未登记执行任务）
+
+## 当前阶段 — T1 安全加固与账号治理（2026-12-22 用户裁定）
+
+状态：**已完成**（仅 T1；T2/T3/T4 尚未启动，待后续裁定/排期）；范围 T1a 安全加固 + T1b better-auth 实际引入与账号治理；详见 [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)。
+
+- [x] T1a-1 订单信任边界：`orders/create` 以 `planId` 为事实源服务端校验启用方案/渠道并派生金额、币种、月数、商品类型；先校验再落库；补订单篡改/停用方案/无效渠道/非法 ID 回归测试
+- [x] T1a-2 认证语义与枚举：统一登录/注册/忘记密码失败响应与时序；修正 `requireEmailVerification` 与前端提示；邮箱验证默认 true 可通过 `AUTH_REQUIRE_EMAIL_VERIFICATION=false` 过渡；保留第三方已验证邮箱绑定；密码最小长度 8；补认证路由测试
+- [x] T1a-3 会话与权限：接入 better-auth DB 会话；登出/改密/重置吊销一致；鉴权读取当前用户存在/角色/封禁状态；补登出/改密/重置/角色/封禁测试
+- [x] T1a-4 边界加固：全 API 写请求同源校验中间件（无 Origin 外部客户端保持兼容）；账号+IP 限流；API Key/Webhook/cron 恒定时间比较；关键密钥/配置启动校验；补对应测试
+- [x] T1b better-auth：实际引入 `better-auth@1.7.31`（username 插件、bcrypt、邮箱验证/重置邮件、DB session/account/verification、UUID、自定义表字段映射）；保留现有 Auth0/OAuth 流程并同步 account；新增幂等迁移/回滚脚本与部署说明
+- [x] T1b 账号治理：管理员角色/封禁 API（禁止自改/最后管理员/自封禁，封禁吊销会话）、`audit_log` 表与管理员审计查询、关键操作审计
+- [ ] T1 遗留/后续决策：2FA、细粒度 RBAC、OAuth 多身份/解绑/合并、用户删除、`AGENTS.md` 同步（需授权）；T2 启动前确认项见汇报
+
+## 下一阶段规划（原候选已转入 T1，其余 T2/T3/T4 待用户后续确认）
 
 - 现状/遗留/安全与体验盘点、T1–T4 候选、推荐组合与待裁定事项已写入 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；本轮不登记执行任务、不进入实现。确认下一阶段主线后再按规划规范另行立项/拆分切片。
 

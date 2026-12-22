@@ -8,14 +8,15 @@
 
 | 编号 | 候选 | 来源/日期 | 状态 | 说明 | 文档 |
 |:---|:---|:---|:---|:---|:---|
-| CAND-2026-12-20-BETTER-AUTH | 评估迁移到 better-auth 用户/会话/权限体系 | 用户 2026-12-20 指示 + 只读调研 | 候选（待用户裁定，未立项） | 推荐方案 C（暂不迁移、登记候选）；如需验证先做方案 A 隔离 PoC（3–6 人日），暂不启动方案 B；不并行于 caomei-ui 迁移，建议在 caomei-ui 稳定后或出现 2FA/RBAC/多管理员/OAuth 多身份需求时触发 | [better-auth 迁移可行性评估草稿](./drafts/2026-12-20-better-auth-migration-assessment.md) |
-| CAND-2026-12-22-NEXT-STAGE | 下一阶段规划候选（T1 安全加固与账号治理 / T2 工程与发布治理 / T3 暗色与 i18n / T4 数据测试与可访问性横切） | 用户 2026-12-22 指示 + 项目只读盘点 | 候选（待用户裁定，未立项、未登记执行任务） | 推荐组合 A：T1a 安全加固为主 + T2 工程/发布治理并行 + T4 最小测试/迁移前置；T3 后置，T1b/账号体系在 T1a 后裁定；详见草案 §3–§5 | [下一阶段规划候选草案](./drafts/2026-12-22-next-stage-planning.md) |
+| CAND-2026-12-20-BETTER-AUTH | 评估迁移到 better-auth 用户/会话/权限体系 | 用户 2026-12-20 指示 + 只读调研 | 已并入 T1b（2026-12-22 用户裁定引入 better-auth） | 用户 2026-12-22 明确要求 actual 引入 better-auth；已按 T1b 完成接入（username/bcrypt/邮箱验证/DB session/admin 局部治理/迁移脚本），未做 2FA/细粒度 RBAC/OAuth 多身份 | [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md) |
+| CAND-2026-12-22-NEXT-STAGE | 下一阶段规划候选（T1 安全加固与账号治理 / T2 工程与发布治理 / T3 暗色与 i18n / T4 数据测试与可访问性横切） | 用户 2026-12-22 指示 + 项目只读盘点 | T1 已裁定启动并完成；T2/T3/T4 候选待后续推进 | 用户裁定按 T1→T2→T3→T4 顺序；T1b 要求实际引入 better-auth（已完成）；详见 T1 方案与候选草案 | [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)、[候选草案](./drafts/2026-12-22-next-stage-planning.md) |
 
 ## 已裁定进入阶段执行
 
 | 编号 | 事项 | 裁定日期 | 状态 | 说明 | 文档 |
 |:---|:---|:---|:---|:---|:---|
 | CAND-2026-12-20-CAOMEI-UI | 迁移到 caomei-ui 组件库 | 2026-12-20 用户裁定 | 已启动阶段 0（非候选池） | 按方案 B 渐进迁移；最终移除 Vuetify 与 PrimeVue；暗色/i18n 后置；阶段 0 仅方案/视觉基线/AI 基建 | [todo.md](./todo.md)、[实施方案](./2026-12-20-caomei-ui-migration-plan.md) |
+| CAND-2026-12-22-T1 | T1 安全加固与账号治理（含 better-auth 引入） | 2026-12-22 用户裁定 | 已完成（仅 T1；T2/T3/T4 待后续） | T1a 订单/认证/会话/边界加固 + T1b better-auth 接入/迁移/角色封禁审计；不改 AGENTS.md/.env | [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)、[todo.md](./todo.md) |
 
 ## 待用户裁定（better-auth 候选）
 

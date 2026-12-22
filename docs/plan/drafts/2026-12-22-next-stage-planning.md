@@ -1,7 +1,7 @@
 # afdian-linker 下一阶段规划候选（草案）
 
 > 日期：2026-12-22
-> 状态：**下一阶段规划候选草案**（仅现状盘点、候选方案与待用户裁定事项；未立项、未登记执行任务、未修改运行代码/配置/依赖）
+> 状态：**下一阶段规划候选草案（2026-12-22 用户已裁定：按 T1→T2→T3→T4 顺序推进；本轮只实施 T1，且 T1b 要求实际引入 better-auth）**；T2/T3/T4 仍待后续推进；T1 方案/实施见 [T1 方案](../2026-12-22-t1-security-better-auth-plan.md)
 > 基线：`master` HEAD `f69b8c7`（与 `origin/master` 同步，工具链升级试点已推送；工作区干净）
 > 近期已交付基线：caomei-ui 迁移 S0–S6 已推送（`3c0d6e7`）；Docker 原生多架构已推送（`2f356cc`）；工具链升级试点已推送（`f69b8c7`）
 > 关联：[backlog](../backlog.md)、[todo](../todo.md)、[规划索引](../README.md)、[better-auth 评估](./2026-12-20-better-auth-migration-assessment.md)、[caomei-ui 迁移方案](../2026-12-20-caomei-ui-migration-plan.md)

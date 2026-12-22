@@ -6,6 +6,7 @@
 > 近期已交付基线：caomei-ui 迁移 S0–S6 已推送（`3c0d6e7`）；Docker 原生多架构已推送（`2f356cc`）；工具链升级试点已推送（`f69b8c7`）
 > 关联：[backlog](../backlog.md)、[todo](../todo.md)、[规划索引](../README.md)、[better-auth 评估](./2026-12-20-better-auth-migration-assessment.md)、[caomei-ui 迁移方案](../2026-12-20-caomei-ui-migration-plan.md)
 > 说明：仓库当前无独立 `docs/plan/roadmap.md`，规划由 `todo.md`/`backlog.md`/`drafts/` 与索引构成；本文不新增 roadmap 文件，避免越权。
+> 注：§2 现状盘点（含 `AGENTS.md` 旧版本/旧 UI 栈、CI 未跑单测、待授权等）为 `f69b8c7`（2026-12-22）历史快照；T1/T2 已完成，AGENTS/docs 同步、CI `pnpm test`、release 治理等均已落地，详见 T1/T2 方案。
 
 ## 1. 结论摘要
 

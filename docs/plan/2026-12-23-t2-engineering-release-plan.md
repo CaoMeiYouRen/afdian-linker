@@ -1,7 +1,7 @@
 # afdian-linker T2 工程与发布治理实施方案与记录
 
 > 日期：2026-12-23
-> 状态：**T2 实施完成**（用户 2026-12-23 裁定：按 T1→T2→T3→T4 顺序推进，批准 T2 工程与发布治理轻量并行；本轮不启动 T3/T4）
+> 状态：**T2 实施完成（待推送与 CI 验证）**（用户 2026-12-23 裁定：按 T1→T2→T3→T4 顺序推进，批准 T2 工程与发布治理轻量并行；本轮不启动 T3/T4）
 > 基线：`0ea0ead`（T1 已完成并推送，`origin/master` 同步）
 > 关联：[todo.md](./todo.md)、[backlog.md](./backlog.md)、[下一阶段规划候选草案](./drafts/2026-12-22-next-stage-planning.md)、[技术栈文档](../tech-stack.md)
 > 约束：用户本轮授权同步 `AGENTS.md`（仅必要章节）；未修改 `.env`、未自动发布/合并 PR/issue、未 force push。
@@ -23,7 +23,7 @@
 - `.github/workflows/test.yml`：`pnpm test` 加入 push/PR/手动触发的 Test workflow（install → typecheck → lint → test → build）。
 - `.github/workflows/docker.yml`：Test job 同步加入 `pnpm test`，test 通过后才进入 amd64/arm64 构建与发布。
 - `.github/workflows/release.yml`：Release job 质量门同步加入 `pnpm test`（与 Test/Docker 一致；Release 仍只由手动/定时触发）。
-- 已确认 CI Node 版本与 engines 一致：`package.json` `engines.node = ^22.22.2 || ^24.15.0 || >=26.0.0`；workflow 使用 `node-version: "lts/*"`，当前解析到的 LTS 主版本落在 engines 允许范围（本地 Node v26.13.1 全量质量门通过）；不改为固定旧版本。
+- 已确认 CI Node 版本与 engines 一致：`package.json` `engines.node = ^22.22.2 || ^24.15.0 || >=26.0.0`；workflow 使用 `node-version: "lts/*"`（浮动 tag，当前解析到 Node 26 LTS 主版本，后续偶数 LTS 仍满足 `>=26.0.0`；本地 Node v26.13.1 全量质量门通过）；不改为固定旧版本。
 
 ### 2.2 coverage / 视觉基线入 CI 评估结论
 
@@ -85,9 +85,9 @@
 - 质量门（日志 `/tmp/opencode/t2-install-final.log`、`t2-tc-final.log`、`t2-lint-final.log`、`t2-test-final.log`、`t2-style-final.log`、`t2-cov-final.log`、`t2-build-final.log`）：`pnpm install --frozen-lockfile --registry=https://registry.npmjs.org`、`pnpm run typecheck`、`pnpm run lint`、`pnpm test`（16 文件/83 例）、`pnpm run lint:css`、`pnpm test:coverage`（Statements 66.92%）、`pnpm build` 全部通过；`pnpm peers check` 无 peer 依赖问题。
 - 视觉验证：**V 跳过：无 UI 影响**（本轮仅 CI/workflow、依赖、配置文案与文档改动，无页面/组件/样式改动；未更新视觉基线）。
 - Workflow 校验：`actionlint 1.7.12` 对 `.github/workflows/*.yml` 通过；release tag 逻辑用临时 git 仓库模拟无新 tag/新 tag 两场景通过（`/tmp/opencode/t2-tag-sim`）；YAML 经 `git diff --check` 检查。
-- 容器冒烟：本地 `docker build --platform linux/amd64`（使用本地缓存基础镜像）成功（`/tmp/opencode/t2-docker-build.log`）；启动容器后 `/api/health` 200、`/login` 200（`/tmp/opencode/t2-docker-run.log`）。arm64 本地不可构建，由 CI 原生 runner 负责；基础镜像 digest 固定因 Docker Hub Registry 不可达未做。
+- 容器冒烟：本地 `docker build --platform linux/amd64`（使用本地缓存基础镜像）成功（`/tmp/opencode/t2-docker-build.log`）；启动容器后实测 `/api/health` 200（含健康检查响应 body）与 `/login` 200（含 HTML 响应前缀），完整输出见 `/tmp/opencode/t2-docker-smoke.log`。arm64 本地不可构建，由 CI 原生 runner 负责；基础镜像 digest 固定因 Docker Hub Registry 不可达未做。
 - 文档校验：`lint-md`（`@lint-md/core`）对 AGENTS/新增/修改文档 0 error；相对链接检查通过。
-- CI：push 后由 Test、Publish Docker Image、Run TODO to Issue 工作流验证 `pnpm test` 在 Test workflow 与 Docker Test job 中实际运行并可见通过（见最终汇报与 CI run 记录）；未手动触发 Release/npm 发布。
+- CI 验证（待执行）：待推送后由本次 push 触发的 Test、Publish Docker Image、Run TODO to Issue 工作流验证 `pnpm test` 在 Test workflow 与 Docker Test job 中实际运行并可见通过；取得实际 CI run 结果后再回填完成记录（在此之前不标记为已完成）；不手动触发 Release/npm 发布。
 
 ## 7. 遗留事项
 
@@ -95,3 +95,4 @@
 - 可选加固（基础镜像 digest/非 root/HEALTHCHECK、Actions SHA 统一、视觉/coverage 入 CI）未实施，按 §4.3/§2.2 记录取舍。
 - `@stylistic/eslint-plugin` 双实例待上游 `@nuxt/eslint-config` 允许 6.x 后清理。
 - T1 遗留的 Redis 提示文案已同步（`docs/README.md`、`.env.example`、`server/utils/security.ts`）：登录会话已存于数据库跨实例共享，未配置 `REDIS_URL` 时仅限流/缓存为单实例生效。
+- Release 部分失败恢复：若 semantic-release 已创建/推送 tag 但镜像 build 或 publish 失败，当前 before/after “新 tag”判定在重跑 workflow 时不会重复构建（tag 已不再算新增）；需要人工补救（如处理该 tag 后重跑，或后续增加 `workflow_dispatch` 显式重建已有 tag 的入口）。本轮按轻量原则未新增该入口，保留为后续改进项。

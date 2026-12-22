@@ -7,7 +7,7 @@
 
 | 项目 | 当前版本/范围 | 说明 |
 |:---|:---|:---|
-| Node.js | `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0`（本地验证 v26.13.1） | `package.json` `engines.node`；CI 使用 `node-version: "lts/*"` 安装当前 LTS，engines 覆盖 22/24/26+ 版本线 |
+| Node.js | `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0`（本地验证 v26.13.1） | `package.json` `engines.node`；CI `node-version: "lts/*"` 为浮动 tag，当前解析到 Node 26 LTS 主版本，后续偶数 LTS 仍满足 `>=26.0.0`；本地 v26.13.1 质量门通过 |
 | pnpm | 11（CI `version: "11"`，本地 11.28.5） | `--frozen-lockfile` 安装；`pnpm-workspace.yaml` 管理 overrides/构建白名单 |
 | 框架 | Nuxt 4.7.1、Vue 3.5.48、Vue Router 5.7.5 | 全栈 SSR/CSR；Nuxt 4 目录结构 |
 | 语言 | TypeScript 6.0.3（严格模式） | TS 7 暂缓；`nuxt typecheck --noEmit` |

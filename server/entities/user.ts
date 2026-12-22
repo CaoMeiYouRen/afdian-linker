@@ -29,8 +29,9 @@ export class User extends BaseEntity implements BaseUser {
     email: string
 
     // 密码
-    @Column({ type: 'varchar', length: 255, select: false })
-    password: string
+    // better-auth credential account 持有新密码；保留旧列用于迁移/回滚，允许为空
+    @Column({ type: 'varchar', length: 255, select: false, nullable: true })
+    password?: string
 
     @BeforeInsert()
     @BeforeUpdate()

@@ -7,6 +7,9 @@ ALTER TABLE afdian_user ADD COLUMN IF NOT EXISTS banned boolean NOT NULL DEFAULT
 ALTER TABLE afdian_user ADD COLUMN IF NOT EXISTS ban_reason varchar(255);
 ALTER TABLE afdian_user ADD COLUMN IF NOT EXISTS ban_expires timestamp with time zone;
 
+-- better-auth 将密码存入 afdian_account(provider_id='credential')，旧列保留但允许为空
+ALTER TABLE afdian_user ALTER COLUMN password DROP NOT NULL;
+
 -- better-auth user.name 映射到 nickname；补全历史空昵称
 UPDATE afdian_user SET nickname = username WHERE nickname IS NULL OR btrim(nickname) = '';
 

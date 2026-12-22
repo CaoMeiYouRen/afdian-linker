@@ -152,7 +152,7 @@ docker-compose up -d
 ## 规划与候选
 
 - [规划文档索引](./plan/README.md)
-- [当前阶段与切片（阶段 0～S6 已完成；caomei-ui 迁移收口）](./plan/todo.md)
+- [当前阶段与切片（阶段 0～S6 已完成；下一阶段候选规划待确认）](./plan/todo.md)
 - [caomei-ui 迁移实施方案](./plan/2026-12-20-caomei-ui-migration-plan.md)
 - [视觉基线与脚本说明](../tests/visual/README.md)
 - [候选池](./plan/backlog.md)

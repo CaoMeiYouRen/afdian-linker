@@ -1,8 +1,9 @@
 # afdian-linker 规划待办（当前阶段与切片）
 
-> 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2、S3、S4、S5 与 S6 均已完成，**caomei-ui 迁移已收口**。
+> 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2、S3、S4、S5 与 S6 均已完成，**caomei-ui 迁移已收口**；Docker 原生多架构与工具链首批升级已推送。
 > 详细实施方案见 [2026-12-20-caomei-ui-migration-plan.md](./2026-12-20-caomei-ui-migration-plan.md)。
 > 当前用户裁定：按方案 B 渐进迁移到 caomei-ui 1.9.0，最终移除 Vuetify 与 PrimeVue；暗色/i18n 后置。
+> **下一阶段规划候选已落档但待用户裁定（未立项、未登记执行任务、未进入实现）**：见 [下一阶段规划候选草案](./drafts/2026-12-22-next-stage-planning.md) 与 [backlog.md](./backlog.md)。
 
 ## 已完成切片
 
@@ -87,6 +88,10 @@
 - [x] 视觉基线：更新前 5 张认证基线 0 diff，13 张默认布局基线因移除嵌套 `<v-app>` 高度 1440×964→1440×900（`orders-dialog` 另 6,640px 弹窗区域差异）归因更新；连续两次全量 18/18 PASS
 - [x] 真实浏览器回归：S3/S4/S5 三个探针全部 PASS（`/tmp/opencode/s6-final-*.log`），含 admin 分页/CRUD、390×844 订单详情与 S4 页面、认证全流程；S4/S5 断言 `pageErrors=[]`、`consoleErrors=[]`，S3 无 pageerror
 - [x] 质量门、文档同步、独立 Review Gate Pass（无 blocker；复审提出的 lockfile 行数、旧栈引用措辞与视觉更新说明已整改）、本地中文提交（未 push；批 1 `9c023dd`、批 2 `a173e07`、批 3 `a1ef09a`、批 4 `9b2e7a0` + 文档批次）
+
+## 下一阶段规划（待用户确认，未登记执行任务）
+
+- 现状/遗留/安全与体验盘点、T1–T4 候选、推荐组合与待裁定事项已写入 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；本轮不登记执行任务、不进入实现。确认下一阶段主线后再按规划规范另行立项/拆分切片。
 
 ## 跳过/待用户确认（本轮未处理）
 

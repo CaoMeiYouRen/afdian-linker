@@ -13,7 +13,7 @@ html:root {
 }
 
 /* 默认/auto 浅色（auto 系统深色会被下方更高特异性的媒体查询覆盖） */
-html:root:not(.dark):not([data-theme="dark"]) {
+html:root:not(.dark, [data-theme="dark"]) {
     --caomei-color-primary: #1976D2;
     --caomei-color-primary-solid: #1976D2;
     --caomei-color-primary-foreground: #FFF;
@@ -43,7 +43,7 @@ html[data-theme="dark"] {
 
 /* auto 且系统偏好暗色：特异性高于上方浅色规则与 caomei-ui 的 auto 暗色规则 */
 @media (prefers-color-scheme: dark) {
-    html:root[data-scheme="auto"]:not(.light):not([data-theme="light"]) {
+    html:root[data-scheme="auto"]:not(.light, [data-theme="light"]) {
         --caomei-color-primary: #60a5fa;
         --caomei-color-primary-solid: #1976D2;
         --caomei-color-primary-foreground: #0b0b0d;

@@ -7,7 +7,7 @@ import { zhCNMessages, enUSMessages } from '@/server/utils/i18n-messages'
 
 const zhCN = JSON.parse(zhCNRaw)
 const enUS = JSON.parse(enUSRaw)
-import { createLocalizedError, formatValidationError, getMessage, getRequestLocale, normalizeAppLocale, translateServer } from '@/server/utils/i18n'
+import { createLocalizedError, formatValidationError, getMessage, getRequestLocale, getWebRequestLocale, normalizeAppLocale, translateServer } from '@/server/utils/i18n'
 import { normalizeAppLocale as normalizeClientLocale, toCaomeiLocale, toI18nLocale } from '@/utils/i18n-locale'
 import { isLocalizedAdminPath, localizePath, stripLocalePrefix } from '@/utils/i18n-path'
 import { isAdminRequestPath } from '@/server/utils/path'
@@ -83,4 +83,22 @@ describe('i18n utilities', () => {
         expect(formatValidationError(fakeEvent({ 'accept-language': 'en' }), [{ message: 'validation.passwordTooShort' }], { count: 8 })).toBe('Password must be at least 8 characters')
         expect(formatValidationError(fakeEvent({}), [{ message: 'validation.passwordTooShort' }], { count: 8 })).toBe('密码长度至少为8位')
     })
+    it('detects request locale from web Request query, cookie and accept-language', () => {
+        expect(getWebRequestLocale(undefined)).toBe('zh-CN')
+        expect(getWebRequestLocale(new Request('http://localhost/api/test?lang=en'))).toBe('en')
+        expect(getWebRequestLocale(new Request('http://localhost/api/test?locale=en-US'))).toBe('en')
+        expect(getWebRequestLocale(new Request('http://localhost/api/test', {
+            headers: { cookie: 'afdian_locale=en' },
+        }))).toBe('en')
+        expect(getWebRequestLocale(new Request('http://localhost/api/test', {
+            headers: { 'accept-language': 'en-US,en;q=0.9' },
+        }))).toBe('en')
+        expect(getWebRequestLocale(new Request('http://localhost/api/test', {
+            headers: { cookie: 'afdian_locale=zh-CN', 'accept-language': 'en-US' },
+        }))).toBe('zh-CN')
+        expect(getWebRequestLocale(new Request('http://localhost/api/test?lang=en', {
+            headers: { cookie: 'afdian_locale=zh-CN' },
+        }))).toBe('en')
+    })
+
 })

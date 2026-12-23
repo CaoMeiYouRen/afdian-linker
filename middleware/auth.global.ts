@@ -11,7 +11,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
     const runtimeConfig = useRuntimeConfig()
     const { locale, path: localeStrippedPath } = stripLocalePrefix(to.path)
     if (runtimeConfig.public?.i18nEnabled === false && to.path !== localeStrippedPath) {
-        return navigateTo(localeStrippedPath)
+        const queryIndex = to.fullPath.indexOf('?')
+        const search = queryIndex >= 0 ? to.fullPath.slice(queryIndex) : ''
+        return navigateTo(`${localeStrippedPath}${search}`)
     }
 
     // 白名单路径（剥离 locale 前缀后判断）

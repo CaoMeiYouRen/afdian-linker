@@ -122,12 +122,7 @@ export default defineNuxtConfig({
         strategy: 'prefix_except_default',
         langDir: 'locales',
         baseUrl: process.env.NUXT_PUBLIC_SITE_URL || process.env.BASE_URL || process.env.NUXT_BASE_URL || 'http://localhost:3000',
-        detectBrowserLanguage: {
-            useCookie: true,
-            cookieKey: 'afdian_locale',
-            redirectOn: 'root',
-            fallbackLocale: 'zh-CN',
-        },
+        detectBrowserLanguage: false,
         experimental: {
             localeDetector: 'localeDetector.ts',
         },

@@ -2,11 +2,16 @@ import { computed } from 'vue'
 
 export function useRuntimeSiteUrl() {
     const runtimeConfig = useRuntimeConfig()
-    const siteUrl = runtimeConfig.public?.siteUrl
-        || runtimeConfig.public?.baseUrl
-        || runtimeConfig.baseUrl
-        || 'http://localhost:3000'
-    return String(siteUrl).replace(/\/$/, '')
+    const siteUrlState = useState<string>('afdian-site-url', () => {
+        const configured = runtimeConfig.public?.siteUrl
+            || runtimeConfig.baseUrl
+            || process.env.NUXT_PUBLIC_SITE_URL
+            || process.env.BASE_URL
+            || process.env.NUXT_BASE_URL
+            || 'http://localhost:3000'
+        return String(configured).replace(/\/$/, '')
+    })
+    return siteUrlState.value
 }
 
 export function useLocaleSeoLinks() {

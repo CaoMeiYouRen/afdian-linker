@@ -12,6 +12,20 @@ export default defineEventHandler(async (event) => {
     const path = normalizeRequestPath(event.path)
     event.context.path = path
     event.context.rawPath = event.path
+    const localeStrippedPath = stripLocalePathPrefix(path)
+    const i18nEnabled = (process.env.NUXT_PUBLIC_I18N_ENABLED ?? 'true') !== 'false'
+    const rawReqUrl = event.node?.req?.url || path
+    const queryIndex = rawReqUrl.indexOf('?')
+    const rawSearch = queryIndex >= 0 ? rawReqUrl.slice(queryIndex) : ''
+    if (!i18nEnabled && path !== localeStrippedPath) {
+        return sendRedirect(event, `${localeStrippedPath}${rawSearch}`, 302)
+    }
+    if (i18nEnabled && path === '/' && !(event.node?.req?.headers?.cookie || '').includes('afdian_locale=')) {
+        const acceptLanguage = String(event.node?.req?.headers?.['accept-language'] || '')
+        if (/^en\b/i.test(acceptLanguage)) {
+            return sendRedirect(event, `/en${rawSearch}`, 302)
+        }
+    }
     if (path === '/') { // 首页路由直接放通
         return
     }
@@ -23,10 +37,6 @@ export default defineEventHandler(async (event) => {
     }
     if (isPathWithin(path, '/api/public')) { // 公共 API 路由直接放通
         return
-    }
-    const localeStrippedPath = stripLocalePathPrefix(path)
-    if ((process.env.NUXT_PUBLIC_I18N_ENABLED ?? 'true') === 'false' && path !== localeStrippedPath) {
-        return sendRedirect(event, localeStrippedPath, 302)
     }
     if (publicPaths.some((publicPath) => isPathWithin(localeStrippedPath, publicPath))) { // 公共路由直接放通（兼容 locale 前缀）
         return

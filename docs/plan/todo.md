@@ -1,10 +1,10 @@
 # afdian-linker 规划待办（当前阶段与切片）
 
 > 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2、S3、S4、S5 与 S6 均已完成，**caomei-ui 迁移已收口**；Docker 原生多架构与工具链首批升级已推送。
-> **T1 安全加固与账号治理（2026-12-22 用户裁定）与 T2 工程与发布治理（2026-12-23 用户裁定）已完成**；用户裁定顺序为 T1→T2→T3→T4，**T3 暗色/i18n 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行）；T3 Phase D 暗色模式（D1–D4）已完成，i18n I1–I8 由后续任务执行，T4 待后续推进**。
+> **T1 安全加固与账号治理（2026-12-22 用户裁定）与 T2 工程与发布治理（2026-12-23 用户裁定）已完成**；用户裁定顺序为 T1→T2→T3→T4，**T3 暗色/i18n 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行）；T3 Phase D 暗色模式（D1–D4）与 i18n I1–I8a 已完成（I8b en 浅色基线与收尾待后续），T4 待后续推进**。
 > 详情见 [T1 方案](./2026-12-22-t1-security-better-auth-plan.md)、[T2 方案](./2026-12-23-t2-engineering-release-plan.md)、[技术栈文档](../tech-stack.md)。
 > 当前用户裁定：按方案 B 渐进迁移到 caomei-ui，最终移除 Vuetify 与 PrimeVue（已完成收口）；暗色/i18n 后置。
-> 下一阶段规划草案见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已实施，T3 方案 [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md) 已确认且 Phase D 暗色模式已完成（i18n I1–I8 后续），T4 待后续裁定。
+> 下一阶段规划草案见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已实施，T3 方案 [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md) 已确认，Phase D 暗色模式与 i18n I1–I8a 已完成（I8b 待后续），T4 待后续裁定。
 
 ## 已完成切片
 
@@ -93,7 +93,7 @@
 
 ## 当前阶段 — T1 安全加固与账号治理（2026-12-22 用户裁定）
 
-状态：**已完成**（仅 T1；T2 已完成，T3 Phase D 已完成，T4 待后续）；范围 T1a 安全加固 + T1b better-auth 实际引入与账号治理；详见 [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)。
+状态：**已完成**（仅 T1；T2 已完成，T3 Phase D 与 i18n I1–I8a 已完成，T4 待后续）；范围 T1a 安全加固 + T1b better-auth 实际引入与账号治理；详见 [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)。
 
 - [x] T1a-1 订单信任边界：`orders/create` 以 `planId` 为事实源服务端校验启用方案/渠道并派生金额、币种、月数、商品类型；先校验再落库；补订单篡改/停用方案/无效渠道/非法 ID 回归测试
 - [x] T1a-2 认证语义与枚举：统一登录/注册/忘记密码失败响应与时序；修正 `requireEmailVerification` 与前端提示；邮箱验证默认 true 可通过 `AUTH_REQUIRE_EMAIL_VERIFICATION=false` 过渡；保留第三方已验证邮箱绑定；密码最小长度 8；补认证路由测试
@@ -105,7 +105,7 @@
 
 ## 当前阶段 — T2 工程与发布治理（2026-12-23 用户裁定，轻量并行）
 
-状态：**已完成**（仅 T2；T3 Phase D 已完成，i18n/T4 待后续）；范围 CI 测试门禁、AGENTS/docs 同步、release 定时无新 tag 治理、Docker Hub README 同步策略、Dockerfile 检查、依赖清理；详见 [T2 方案](./2026-12-23-t2-engineering-release-plan.md)。
+状态：**已完成**（仅 T2；T3 Phase D 与 i18n I1–I8a 已完成，I8b/T4 待后续）；范围 CI 测试门禁、AGENTS/docs 同步、release 定时无新 tag 治理、Docker Hub README 同步策略、Dockerfile 检查、依赖清理；详见 [T2 方案](./2026-12-23-t2-engineering-release-plan.md)。
 
 - [x] CI 质量门：`pnpm test` 接入 `.github/workflows/test.yml`、`docker.yml` Test job 与 `release.yml` Release job；核对 CI `lts/*` 与 `engines.node` 一致；评估 coverage/视觉基线入 CI 成本与稳定性并记录结论（不强行引入浏览器依赖）
 - [x] 文档/AGENTS 同步：`AGENTS.md` 仅保留大版本/链接并删除旧栈“迁移中”与过期 patch 版本号；新增 `docs/tech-stack.md` 记录详细技术栈版本；同步 `docs/plan/todo.md`、`docs/plan/README.md`、`docs/plan/backlog.md`、`docs/README.md` 与规划草案状态/历史授权措辞
@@ -115,13 +115,14 @@
 - [x] 本地验证：actionlint、release tag 逻辑模拟、lint-md/链接、质量门与本地容器冒烟；V 跳过：无 UI 影响
 - [x] Review Gate 复审通过后推送，并监控本次 push 触发的 Test / Publish Docker Image / Run TODO to Issue 至终态：Test run `51144436419` success、Publish Docker Image run `51144422553` success（Test job 运行 `pnpm test` 16 文件/83 例通过）、Run TODO to Issue run `51144422565` success
 
-## 当前阶段 — T3 暗色模式与 i18n（Phase D 暗色模式，2026-12-23 用户确认方案）
+## 当前阶段 — T3 暗色模式与 i18n（Phase D 暗色模式 + Phase I i18n，2026-12-23 用户确认方案）
 
-状态：**Phase D 暗色模式已完成**（D1–D4；i18n I1–I8 由后续任务执行）；方案见 [T3 暗色/i18n 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)。范围/验收（仅暗色）：
+状态：**Phase D 暗色模式已完成**（D1–D4）；**Phase I i18n I1–I8a 已完成**（I8b en 浅色基线与收尾待后续）；方案见 [T3 暗色/i18n 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)。范围/验收（仅暗色）：
 - 默认暗色 `auto` 跟随系统；手动三态 `auto/light/dark` 全局切换（顶栏/认证页）；cookie `afdian_theme`（SameSite=Lax、Path=/、Max-Age 1 年）；`caomeiUI.darkMode: 'class'`；`runtimeConfig.public.themeMode` 默认 `auto`，`NUXT_PUBLIC_THEME_MODE=light` 可强制浅色回退；SSR 无闪烁。
 - 修正 `assets/caomei-theme.css` 浅色/auto/暗色 token 作用域与暗色品牌 token；`assets/base.css` 使用语义 token 与按模式 `color-scheme`；清理 §2.4 硬编码颜色（含 `utils/color.ts` 对比校验）。
 - 视觉基线：18 张浅色基线归因更新（D2b，分 ≤10 文件子提交）+ 18 张 zh-CN 暗色基线（D4b/D4c，9+9）；连续两次全量 PASS；真实浏览器验证首屏无闪烁/无 hydration mismatch、系统偏好/手动切换/持久化/刷新、认证与后台/弹窗/Toast/DataTable/表单、移动/桌面、亮暗；ui-validator 证据留存 `artifacts/ui-audit/`。
-- 不改 `AGENTS.md`、不实现 i18n（I1–I8 后续）、不改 API/认证/数据模型、不自动发布；逐批 ≤10 文件/新增 <800 行、独立 Review Gate、中文 Conventional Commits。
+- Phase D 不改 `AGENTS.md`、不改 API/认证/数据模型、不自动发布；逐批 ≤10 文件/新增 <800 行、独立 Review Gate、中文 Conventional Commits。
+- Phase I i18n：每批质量门（lint:css/typecheck/lint/test/build，UI 批加视觉/真实浏览器审计）、独立 Review Gate、中文 Conventional Commits 推送并监控 CI；英文翻译初稿由 agent 产出并登记待人工审校。
 
 - [x] D1 主题基础设施（`nuxt.config.ts` darkMode class/public themeMode/首屏脚本、`app.vue`、`composables/use-app-theme.ts`、`components/theme-toggle.vue`、`assets/caomei-theme.css`、`assets/base.css`、`tests/unit/theme.spec.ts`；含 auto+系统浅色/深色 computed token 断言）
 - [x] D2a 布局与认证页暗色（layouts/default、layouts/blank、auth-page-card、login、change-password）
@@ -132,13 +133,26 @@
 - [x] 对比度抽查、真实浏览器验证（亮/暗/移动/桌面/键盘/持久化/无闪烁、320×640 窄屏）、ui-validator 证据 `artifacts/ui-audit/`（浅色渠道/浅色 accent 对比度残余登记 T4）
 - [x] 质量门、独立 Review Gate、中文提交、推送并监控 CI 至终态：实现提交 `2a2de8b`（CI runs success）；Test run `51293341397` success、Publish Docker Image run `51293341288` success、Run TODO to Issue run `51293341160` success
 
-## 下一阶段规划（T1/T2 已完成，T3 Phase D 已完成，i18n 与 T4 待后续）
+### Phase I i18n 实施记录（2026-12-23 至 2026-12-24）
 
-- 现状/遗留/安全与体验盘点、T1–T4 候选、推荐组合与待裁定事项见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已完成；T3 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行），Phase D 暗色模式已完成（见 [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)），i18n I1–I8 后续执行；T4（数据迁移/测试/可访问性基线）待后续。
+状态：**I1–I8a 已完成并推送**，I6a–I6f、I7 及页面/后台批次 Reviewer Gate 均 Pass；**I8b（en 浅色 6 张视觉基线）与 i18n 收尾待后续**。最终已推送提交：I1/I2 基础 `c4b4030`、I2b/I3/I3b `9cca72a`、I4/I4b `4b1d611`、I5 `04cec83`、I6a `f00d549`、I6b `934a8ed`、I6c `1165fdb`、I6d `9fa2028`、I6e `9b046d5`、I6f `d4a9068`、I7 `ada0613`、I8a（本批）。
+
+- [x] I1/I2 基础设施与前端门禁：`@nuxtjs/i18n@10.8.0`（zh-CN 默认无前缀 + `/en`，cookie `afdian_locale`，`NUXT_PUBLIC_I18N_ENABLED=false` 回退）、localeDetector、服务端 `translateServer`/`getRequestLocale`/`getWebRequestLocale`、SEO/hreflang、`error.vue`、门禁 locale 前缀、基线/视觉脚本更新
+- [x] I2b/I3/I3b 回调与服务端门禁本地化、认证/公共页 8 页文案抽取、语言切换器挂载与持久化、认证页 zh 浅/暗基线重采、真实浏览器审计
+- [x] I4/I4b 用户页与布局本地化（首页/关于/赞助/订单/订单详情/个人中心）、`useAppFormat`（Intl 日期/货币/时区默认 `Asia/Shanghai`、`NUXT_PUBLIC_TIMEZONE` 可配、渠道/状态文案）、`usePageSeo`、checkout 金额本地化基线归因、浏览器审计
+- [x] I5 后台 5 页（admin/orders、plans、users、verification-codes、webhook-logs）本地化与 `useAppFormat`/`usePageSeo`，zh 浅/暗 18/18 PASS 0 diff，浏览器审计
+- [x] I6a–I6f 全部 API 服务端本地化与 I6 全量遗漏检查：认证核心/第三方与用户/订单方案公共同步/后台管理/边界中间件健康检查日志/配置会话清理 Webhook 同步；稳定 `data.code`、本地化 `message` 与校验 `issues`、`VALIDATION_ERROR`；修复后台列表校验回归与 Webhook `parsed.data.data.order` 取值 bug，OAuth/Auth0 内部错误不再透出；认证中间件错误接入本地化
+- [x] I7 邮件/通知/日期货币时区：4 个邮件模板 zh/en（better-auth request locale 透传、转义用户名/URL）、Webhook 推送通知模板、`utils/app-format.ts` 与 `format.spec.ts` 时区/货币边界测试；修改邮箱路径透传请求语言头
+- [x] I8a 测试/文档收尾：`tests/unit/i18n-keys.spec.ts`（键值一致 + 服务端副本 + 前端/API 硬编码 CJK 门禁）、`tests/e2e/i18n.spec.ts`（根路径语言跳转/cookie 优先/locale 前缀门禁/回退开关/封禁重定向）、`tests/e2e/theme.spec.ts`（首屏主题引导脚本 + token 作用域）、`utils/theme-bootstrap.ts` 提取、移除未引用 `utils/format.ts`、同步 `docs/tech-stack.md` 与本待办
+- [ ] I8b（待后续）：en 浅色 6 张视觉基线（login/home/checkout/orders/profile/admin-orders，脚本已支持 `--locale`）；处理 `server/utils/i18n-messages.ts` 既有 `max-lines` warning（拆分或定向 override）；en-US 翻译人工审校
+
+## 下一阶段规划（T1/T2 已完成，T3 Phase D 与 i18n I1–I8a 已完成，I8b 与 T4 待后续）
+
+- 现状/遗留/安全与体验盘点、T1–T4 候选、推荐组合与待裁定事项见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已完成；T3 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行），Phase D 暗色模式与 i18n I1–I8a 已完成（见 [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)），I8b（en 浅色基线/收尾）与 T4（数据迁移/测试/可访问性基线）待后续。
 
 ## 跳过/待用户确认
 
-- 暗色主题 / i18n（T3）：用户 2026-12-23 已确认方案（先暗色后 i18n，其余 10 项按草案推荐）；Phase D 暗色模式已完成，i18n I1–I8 由后续任务执行；详见 [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)。
+- 暗色主题 / i18n（T3）：用户 2026-12-23 已确认方案（先暗色后 i18n，其余 10 项按草案推荐）；Phase D 暗色模式与 i18n I1–I8a 已完成，I8b（en 浅色 6 张基线、i18n-messages warning、en 人工审校）待后续；详见 [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)。
 - Docker 基础镜像固定 tag/digest、非 root USER、HEALTHCHECK、test/todo workflow Actions 完整 SHA 钉定：T2 评估为低优先可选加固，本轮未实施（Docker Hub Registry 本环境不可达，无法验证 tag/多架构 digest）；保留风险记录，后续需要时再评估。
 - Release/npm 发布：不手动触发 Release/npm 发布（Release 由工作流定时/手动触发其自身流程）；不合并/关闭 PR/issue。
 

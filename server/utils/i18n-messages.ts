@@ -993,7 +993,7 @@ export const enUSMessages = {
         title: 'Support Our Work',
         planAria: 'Support plans',
         months: '{count} month(s)',
-        discount: '{value} off',
+        discount: '{value}/10',
         notesTitle: 'Payment notes',
         note1: 'Choose a support plan you like',
         note2: 'Leave a message (optional)',

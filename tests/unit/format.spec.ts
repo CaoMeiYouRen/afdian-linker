@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it } from 'vitest'
-import { formatAppCurrency, formatAppDate } from '@/utils/app-format'
+import { formatAppCurrency, formatAppDate, getDiscountPercent } from '@/utils/app-format'
 
 describe('日期/货币/时区格式化', () => {
     it('按 locale 与时区格式化日期并保留中文连字符样式', () => {
@@ -28,5 +28,12 @@ describe('日期/货币/时区格式化', () => {
         expect(formatAppCurrency(12.5, 'zh-CN', 'USD')).toBe('US$12.50')
         expect(formatAppCurrency(10, 'zh-CN')).toBe('¥10.00')
         expect(formatAppCurrency(10, 'zh-CN', '')).toBe('¥10.00')
+    })
+
+    it('将折数换算为实际优惠百分比（英文折扣展示）', () => {
+        expect(getDiscountPercent('8.3')).toBe(17)
+        expect(getDiscountPercent(8.33)).toBe(17)
+        expect(getDiscountPercent('10')).toBe(0)
+        expect(getDiscountPercent('9.5')).toBe(5)
     })
 })

@@ -21,6 +21,16 @@ const casesArg = process.argv.find((arg) => arg.startsWith('--cases='))
 const cases = casesArg
     ? casesArg.slice('--cases='.length).split(',').map((name) => name.trim()).filter(Boolean)
     : []
+const allCaseNames = [
+    'login', 'login-mobile', 'register', 'forgot-password', 'reset-password', 'about-public',
+    'home', 'checkout', 'profile', 'orders', 'orders-dialog', 'order-detail', 'about',
+    'admin-orders', 'admin-plans', 'admin-users', 'admin-verification-codes', 'admin-webhook-logs',
+]
+for (const name of cases) {
+    if (!allCaseNames.includes(name)) {
+        throw new Error(`未知的 --cases 用例：${name}（可选：${allCaseNames.join(', ')}）`)
+    }
+}
 const themeArg = process.argv.find((arg) => arg.startsWith('--theme='))
 const theme = (themeArg ? themeArg.slice('--theme='.length) : (process.env.VISUAL_THEME || 'light')).trim().toLowerCase()
 if (theme !== 'light' && theme !== 'dark') {

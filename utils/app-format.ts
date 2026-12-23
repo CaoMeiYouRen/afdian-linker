@@ -32,3 +32,7 @@ export function formatAppCurrency(amount: number | string, locale: string, curre
         maximumFractionDigits: 2,
     }).format(Number(amount))
 }
+
+export function getDiscountPercent(discount: string | number): number {
+    return Math.round((10 - Number(discount)) * 10)
+}

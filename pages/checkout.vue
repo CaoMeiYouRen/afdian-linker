@@ -69,7 +69,7 @@
                             rounded
                             class="plan-discount"
                         >
-                            {{ t('checkout.discount', {value: plan.discount}) }}
+                            {{ locale === 'en' ? t('checkout.discountPercent', {value: getDiscountPercent(plan.discount)}) : t('checkout.discount', {value: plan.discount}) }}
                         </CaomeiTag>
                     </div>
                     <p class="plan-description">

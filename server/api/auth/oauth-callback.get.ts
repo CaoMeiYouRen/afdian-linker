@@ -7,7 +7,7 @@ import { linkExternalAuthAccount, setAuthSession } from '@/server/utils/session'
 import { isUserBanned } from '@/server/utils/auth-session'
 import { getCacheStore } from '@/server/utils/cache'
 import { OAUTH_STATE_COOKIE } from '@/server/types/oauth'
-import { getRequestLocale, translateServer } from '@/server/utils/i18n'
+import { createLocalizedError, getRequestLocale, translateServer } from '@/server/utils/i18n'
 import { localizePath } from '@/utils/i18n-path'
 
 export default defineEventHandler(async (event) => {
@@ -67,10 +67,7 @@ export default defineEventHandler(async (event) => {
 
         // 生成 OAuth 用户标识，使用提供商名称前缀避免冲突
         if (!userInfo.id) {
-            throw createError({
-                statusCode: 502,
-                message: 'OAuth 用户信息缺少唯一标识',
-            })
+            throw createLocalizedError(event, 502, 'AUTH_OAUTH_USER_INFO_INVALID', 'errors.AUTH_OAUTH_USER_INFO_INVALID')
         }
         const oauthId = `${config.oauthProviderId}_${userInfo.id}`
 
@@ -91,7 +88,7 @@ export default defineEventHandler(async (event) => {
                 // 未验证邮箱不能写入账号邮箱，使用占位邮箱避免占用/冒用他人邮箱
                 email: verifiedEmail || createSyntheticEmail('oauth', oauthId),
                 username: userInfo.username || userInfo.name || `user_${userInfo.id}`,
-                nickname: userInfo.nickname || userInfo.name || userInfo.username || '用户',
+                nickname: userInfo.nickname || userInfo.name || userInfo.username || translateServer(event, 'common.user'),
                 emailVerified: !!verifiedEmail, // 仅信任提供商明确返回的验证状态
                 initialEmail: !verifiedEmail, // 如果没有已验证邮箱则标记为初始邮箱
                 initialPassword: true, // OAuth 用户需要设置密码
@@ -103,18 +100,12 @@ export default defineEventHandler(async (event) => {
             // 通过已验证邮箱匹配到已有账号
             if (user.oauthId) {
                 // 该邮箱已绑定其他 OAuth 身份，拒绝自动登录，避免账号接管
-                throw createError({
-                    statusCode: 409,
-                    message: '该邮箱已绑定其他第三方账号，请使用原登录方式',
-                })
+                throw createLocalizedError(event, 409, 'AUTH_EMAIL_ALREADY_BOUND', 'errors.AUTH_EMAIL_ALREADY_BOUND')
             }
             // 只有本地账号的邮箱已经验证，才允许按邮箱自动绑定
             // 否则攻击者可先注册他人邮箱（无需验证）再等待对方 OAuth 登录，形成账号预劫持
             if (!user.emailVerified) {
-                throw createError({
-                    statusCode: 409,
-                    message: '该邮箱对应的本地账号尚未完成邮箱验证，请先用密码登录并验证邮箱后再绑定第三方账号',
-                })
+                throw createLocalizedError(event, 409, 'AUTH_LOCAL_EMAIL_UNVERIFIED', 'errors.AUTH_LOCAL_EMAIL_UNVERIFIED')
             }
             // 如果未绑定 OAuth ID，但邮箱已验证且相同，则绑定 OAuth ID
             user.oauthId = oauthId
@@ -129,7 +120,7 @@ export default defineEventHandler(async (event) => {
         }
 
         if (isUserBanned(user)) {
-            throw createError({ statusCode: 403, message: '账号已被封禁' })
+            throw createLocalizedError(event, 403, 'AUTH_ACCOUNT_BANNED', 'errors.AUTH_ACCOUNT_BANNED')
         }
         await linkExternalAuthAccount(user.id, config.oauthProviderId || 'oauth', String(userInfo.id))
         // 创建会话

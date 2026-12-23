@@ -2,7 +2,7 @@ import { defineEventHandler, sendRedirect, setCookie } from 'h3'
 import { generateOAuthUrl, generateState } from '@/server/utils/oauth'
 import { getCacheStore } from '@/server/utils/cache'
 import { OAUTH_STATE_COOKIE, OAUTH_STATE_TTL } from '@/server/types/oauth'
-import { createLocalizedError, translateServer } from '@/server/utils/i18n'
+import { createLocalizedError } from '@/server/utils/i18n'
 
 export default defineEventHandler(async (event) => {
     const config = useRuntimeConfig()
@@ -47,10 +47,6 @@ export default defineEventHandler(async (event) => {
         return sendRedirect(event, authUrl, 302)
     } catch (error: any) {
         console.error('OAuth 授权失败:', error)
-        throw createError({
-            statusCode: 500,
-            message: error.message || translateServer(event, 'errors.AUTH_OAUTH_AUTHORIZE_FAILED'),
-            data: { code: 'AUTH_OAUTH_AUTHORIZE_FAILED' },
-        })
+        throw createLocalizedError(event, 500, 'AUTH_OAUTH_AUTHORIZE_FAILED', 'errors.AUTH_OAUTH_AUTHORIZE_FAILED')
     }
 })

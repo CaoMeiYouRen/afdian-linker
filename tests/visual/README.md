@@ -151,3 +151,10 @@
   - 认证页：`login` 2,486px、`register` 2,661px、`forgot-password` 1,950px、`reset-password` 2,126px、`login-mobile` 1,135px，覆盖右上角主题切换按钮、卡片背景/阴影 token 及登录页 OAuth 按钮/次要链接颜色由固定值改为语义 token 后的预期变化。
 - 归因更新：18 张浅色 PNG 分 3 个子提交更新（默认布局 7 张 + 6 张、认证页 5 张）；未修改阈值（`maxDiffPixels=100`、`channelThreshold=16`）。`change-password.vue` 不在现有 18 张基线页面列表内，其浅/暗验证在 D4 真实浏览器证据中补充。
 - 验证：更新后连续两次 `node scripts/testing/visual-baseline.mjs`：18/18 PASS（第一次 `admin-verification-codes` 3px ≤100 阈值，其余 0px；第二次全部 0px；日志 `d2b-visual-compare1.log`、`d2b-visual-compare2.log`）。
+
+
+## T3 Phase I i18n 基础与 zh 基线重采（2026-12-23）
+
+- 引入 `@nuxtjs/i18n@10.8.0` 后，`app.vue` 通过 `useLocaleHead` 输出 `<html lang="zh-CN" dir="ltr">`；浏览器会因此切换 CJK 字体回退与字形渲染，导致全部 18 张浅色与 18 张暗色 zh-CN 页面截图出现像素差（非布局/组件回归）。
+- 已执行 `node scripts/testing/visual-baseline.mjs --update` 与 `--theme=dark --update` 重采 36 张 zh 基线（分 4 个提交，每提交 9 个 PNG，阈值未放宽）；更新后浅色/暗色各连续两次 18/18 PASS、diffPixels=0。
+- 语言切换器组件 `components/language-switcher.vue` 已创建，待页面文案抽取（I3–I5）与基线归因时再挂载到布局；英文基线（I8b）尚未生成。

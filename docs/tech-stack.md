@@ -31,6 +31,7 @@
 | 数据库 | PostgreSQL + TypeORM 0.3.31、pg 8.23.1 | 生产环境不启用 TypeORM `synchronize`，使用迁移脚本 |
 | 认证 | better-auth 1.7.31、bcrypt 6.0.0 | better-auth 数据库会话 + 账号/验证/审计表；bcrypt 兼容旧密码；保留 Auth0/OAuth 登录 |
 | 其他 | jsonwebtoken 9.0.3、jwks-rsa 4.0.1、Auth0 SDK 7.11.0 | Auth0 id_token 校验、既有 OAuth 流程 |
+| 国际化 | @nuxtjs/i18n 10.8.0（T3 Phase I 引入） | zh-CN 默认无前缀 + `/en` 前缀、cookie `afdian_locale`、localeDetector、hreflang；页面/API 文案抽取进行中 |
 | 校验/工具 | zod 4.6.7、lodash-es 4.18.1、lru-cache 11.6.0、nodemailer 10.6.7 | 请求校验、缓存/限流、SMTP 发信 |
 | 缓存/队列 | ioredis 5.11.1（可选） | 配置 `REDIS_URL` 后多实例共享限流/缓存；ioredis 6 暂缓 |
 

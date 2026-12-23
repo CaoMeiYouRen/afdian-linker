@@ -7,12 +7,12 @@
         >
             <div class="card-header">
                 <h1 class="card-title">
-                    管理后台
+                    {{ t('admin.title') }}
                 </h1>
             </div>
             <div class="actions-body card-body">
                 <p class="welcome-text">
-                    欢迎 <b>{{ userStore.userInfo?.nickname || '用户' }}</b> 使用爱发电订单管理系统
+                    {{ t('admin.welcomePrefix') }}<b>{{ userStore.userInfo?.nickname || t('admin.defaultUser') }}</b>{{ t('admin.welcomeOrdersSuffix') }}
                 </p>
                 <div class="button-group">
                     <CaomeiButton
@@ -26,7 +26,7 @@
                                 aria-hidden="true"
                             />
                         </template>
-                        同步爱发电订单
+                        {{ t('admin.syncOrders') }}
                     </CaomeiButton>
                     <CaomeiButton
                         variant="primary"
@@ -40,7 +40,7 @@
                                 aria-hidden="true"
                             />
                         </template>
-                        处理超时订单
+                        {{ t('admin.expireOrders') }}
                     </CaomeiButton>
                     <CaomeiButton
                         variant="secondary"
@@ -54,7 +54,7 @@
                                 aria-hidden="true"
                             />
                         </template>
-                        刷新列表
+                        {{ t('admin.refreshList') }}
                     </CaomeiButton>
                 </div>
             </div>
@@ -67,7 +67,7 @@
         >
             <div class="card-header">
                 <h2 class="card-title">
-                    最近订单
+                    {{ t('admin.recentOrders') }}
                 </h2>
             </div>
             <div class="card-body">
@@ -144,7 +144,7 @@
                             variant="solid"
                             size="sm"
                         >
-                            {{ getStatusText(row.status) }}
+                            {{ formatStatus(row.status) }}
                         </CaomeiTag>
                     </template>
                     <template #cell-createdAt="{row}">
@@ -169,7 +169,7 @@
                                     icon-only
                                     variant="ghost"
                                     tone="primary"
-                                    label="查看订单详情"
+                                    :label="t('orders.viewDetails')"
                                     class="table-action-btn"
                                     @click="handleOrderDetailClick(row)"
                                 >
@@ -182,7 +182,7 @@
                                 </CaomeiButton>
                             </CaomeiTooltipTrigger>
                             <CaomeiTooltipContent side="top">
-                                查看订单详情
+                                {{ t('orders.viewDetails') }}
                             </CaomeiTooltipContent>
                         </CaomeiTooltip>
                     </template>
@@ -192,40 +192,40 @@
 
         <CaomeiDialog
             v-model:open="orderDetailDialog"
-            title="订单详情"
+            :title="t('orders.dialogTitle')"
             size="md"
         >
             <dl
                 v-if="selectedOrder"
                 class="order-details"
             >
-                <dt>订单号</dt>
+                <dt>{{ t('orders.orderNo') }}</dt>
                 <dd>{{ selectedOrder.id }}</dd>
-                <dt>商品名称</dt>
+                <dt>{{ t('orders.planName') }}</dt>
                 <dd>{{ selectedOrder.plan?.title }}</dd>
-                <dt>自定义订单号</dt>
+                <dt>{{ t('orders.customOrderId') }}</dt>
                 <dd>{{ selectedOrder.customOrderId }}</dd>
-                <dt>渠道订单号</dt>
+                <dt>{{ t('orders.channelOrderId') }}</dt>
                 <dd>{{ selectedOrder.channelOrderId }}</dd>
-                <dt>支付渠道</dt>
+                <dt>{{ t('orders.channel') }}</dt>
                 <dd>{{ formatChannel(selectedOrder.paymentChannel) }}</dd>
-                <dt>金额</dt>
+                <dt>{{ t('orders.amount') }}</dt>
                 <dd>{{ formatCurrency(selectedOrder.amount, selectedOrder.currency) }}</dd>
-                <dt>状态</dt>
+                <dt>{{ t('orders.status') }}</dt>
                 <dd>
                     <CaomeiTag
                         :tone="toCaomeiTone(getStatusColor(selectedOrder.status))"
                         variant="solid"
                         size="sm"
                     >
-                        {{ getStatusText(selectedOrder.status) }}
+                        {{ formatStatus(selectedOrder.status) }}
                     </CaomeiTag>
                 </dd>
-                <dt>创建时间</dt>
+                <dt>{{ t('orders.createdAt') }}</dt>
                 <dd>{{ formatDate(selectedOrder.createdAt) }}</dd>
-                <dt>更新时间</dt>
+                <dt>{{ t('orders.updatedAt') }}</dt>
                 <dd>{{ formatDate(selectedOrder.updatedAt) }}</dd>
-                <dt>所属用户</dt>
+                <dt>{{ t('orders.user') }}</dt>
                 <dd>{{ (selectedOrder?.user?.nickname || selectedOrder?.user?.username || selectedOrder?.user?.id) || '-' }}</dd>
             </dl>
             <template #footer>
@@ -233,13 +233,13 @@
                     variant="ghost"
                     @click="orderDetailDialog = false"
                 >
-                    关闭
+                    {{ t('orders.close') }}
                 </CaomeiButton>
                 <CaomeiButton
                     variant="primary"
                     @click="handleOrderClick(selectedOrder?.id || '')"
                 >
-                    查看订单
+                    {{ t('orders.viewOrder') }}
                 </CaomeiButton>
             </template>
         </CaomeiDialog>
@@ -256,8 +256,7 @@ import type { DataTableColumn, DataTablePageEvent, DataTableSortEvent } from 'ca
 import { useToast as useCaomeiToast } from 'caomei-ui'
 import { CloudDownload, Eye, RefreshCw, TimerOff } from '@lucide/vue'
 import { useUserStore } from '@/stores/user'
-import { type Order, getStatusText, getStatusColor } from '@/types/order'
-import { formatDate, formatCurrency, formatChannel } from '@/utils/format'
+import { type Order, getStatusColor } from '@/types/order'
 import type { Pagination } from '@/types/pagination'
 import { getChannelColor } from '@/utils/color'
 import { shortText } from '@/utils/short-text'
@@ -265,6 +264,10 @@ import { toCaomeiTone } from '@/utils/ui-tone'
 
 const toast = useCaomeiToast()
 const userStore = useUserStore()
+const { t } = useI18n()
+const localePath = useLocalePath()
+const { formatDate, formatCurrency, formatChannel, formatStatus } = useAppFormat()
+usePageSeo('adminOrders')
 const loading = ref(false)
 const orders = ref<Order[]>([])
 const pagination = ref<Pagination>({
@@ -278,23 +281,23 @@ const syncLoading = ref(false)
 const expireLoading = ref(false)
 
 const columns: DataTableColumn<Order>[] = [
-    { key: 'id', header: '订单号', width: '200px' },
-    { key: 'plan', header: '商品名称', width: '160px' },
-    { key: 'customOrderId', header: '自定义订单号', width: '200px' },
-    { key: 'channelOrderId', header: '渠道订单号', width: '150px' },
-    { key: 'paymentChannel', header: '支付渠道', width: '150px' },
-    { key: 'amount', header: '金额', width: '120px', sortable: true },
-    { key: 'status', header: '状态', width: '100px' },
-    { key: 'user', header: '用户', width: '160px' },
-    { key: 'createdAt', header: '创建时间', width: '180px', sortable: true },
-    { key: 'updatedAt', header: '更新时间', width: '180px', sortable: true },
-    { key: 'actions', header: '操作', width: '80px', sortable: false },
+    { key: 'id', header: t('orders.orderNo'), width: '200px' },
+    { key: 'plan', header: t('orders.planName'), width: '160px' },
+    { key: 'customOrderId', header: t('orders.customOrderId'), width: '200px' },
+    { key: 'channelOrderId', header: t('orders.channelOrderId'), width: '150px' },
+    { key: 'paymentChannel', header: t('orders.channel'), width: '150px' },
+    { key: 'amount', header: t('orders.amount'), width: '120px', sortable: true },
+    { key: 'status', header: t('orders.status'), width: '100px' },
+    { key: 'user', header: t('orders.user'), width: '160px' },
+    { key: 'createdAt', header: t('orders.createdAt'), width: '180px', sortable: true },
+    { key: 'updatedAt', header: t('orders.updatedAt'), width: '180px', sortable: true },
+    { key: 'actions', header: t('orders.actions'), width: '80px', sortable: false },
 ]
 
 const sortState = ref<{ sort?: string, order?: string }>({})
 
 const handleOrderClick = (orderId: string) => {
-    navigateTo(`/orders/${orderId}`)
+    navigateTo(localePath(`/orders/${orderId}`))
 }
 
 // 获取订单列表
@@ -314,12 +317,12 @@ const fetchOrders = async (params = {}) => {
             pagination.value = data.value.data.pagination
             return
         }
-        throw new Error(getErrorMessage(error.value) || '获取订单列表失败')
+        throw new Error(getErrorMessage(error.value) || t('orders.fetchFailed'))
     } catch (error: any) {
         console.error('获取订单列表失败:', error)
         toast.danger({
-            title: '错误',
-            description: error.message || '获取订单列表失败',
+            title: t('common.error'),
+            description: error.message || t('orders.fetchFailed'),
             duration: 5000,
         })
     } finally {
@@ -354,18 +357,18 @@ const handleSync = async () => {
         })
         if (data.value?.statusCode === 200) {
             toast.success({
-                title: '同步成功',
-                description: `同步完成，更新了 ${data.value.data?.count || 0} 条订单`,
+                title: t('admin.syncSuccess'),
+                description: t('admin.syncDone', { count: data.value.data?.count || 0 }),
                 duration: 3000,
             })
             await fetchOrders()
             return
         }
-        throw new Error(getErrorMessage(error.value) || '同步失败')
+        throw new Error(getErrorMessage(error.value) || t('admin.syncFailed'))
     } catch (error: any) {
         toast.danger({
-            title: '同步失败',
-            description: error.message || '同步失败',
+            title: t('admin.syncFailed'),
+            description: error.message || t('admin.syncFailed'),
             duration: 5000,
         })
     } finally {
@@ -380,18 +383,18 @@ const handleExpire = async () => {
         const { data, error } = await useFetch('/api/admin/orders/expire', { method: 'POST' })
         if (data.value?.statusCode === 200) {
             toast.success({
-                title: '处理完成',
-                description: `已处理 ${data.value.data?.count} 条超时订单`,
+                title: t('admin.expireDone'),
+                description: t('admin.expireDoneDesc', { count: data.value.data?.count }),
                 duration: 3000,
             })
             await fetchOrders()
             return
         }
-        throw new Error(getErrorMessage(error.value) || '处理超时订单失败')
+        throw new Error(getErrorMessage(error.value) || t('admin.expireFailed'))
     } catch (error: any) {
         toast.danger({
-            title: '处理失败',
-            description: error.message || '处理超时订单失败',
+            title: t('admin.expireFailed'),
+            description: error.message || t('admin.expireFailed'),
             duration: 5000,
         })
     } finally {

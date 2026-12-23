@@ -7,7 +7,7 @@
         >
             <div class="card-header">
                 <h1 class="card-title">
-                    用户管理
+                    {{ t('admin.usersTitle') }}
                 </h1>
             </div>
             <div class="card-body">
@@ -61,7 +61,7 @@
                             variant="solid"
                             size="sm"
                         >
-                            {{ row.role === UserRole.ADMIN ? '管理员' : '普通用户' }}
+                            {{ row.role === UserRole.ADMIN ? t('profile.admin') : t('profile.user') }}
                         </CaomeiTag>
                     </template>
                     <template #cell-createdAt="{row}">
@@ -75,7 +75,7 @@
                             icon-only
                             variant="ghost"
                             tone="primary"
-                            label="重置密码"
+                            :label="t('admin.resetPassword')"
                             class="table-action-btn"
                             :loading="row.id === resettingId"
                             @click="handleResetPassword(row)"
@@ -98,7 +98,6 @@
 import type { DataTableColumn, DataTablePageEvent, DataTableSortEvent } from 'caomei-ui'
 import { useToast as useCaomeiToast } from 'caomei-ui'
 import { RefreshCw } from '@lucide/vue'
-import { formatDate } from '@/utils/format'
 import { shortText } from '@/utils/short-text'
 import { UserRole, type User } from '@/types/user'
 import type { Pagination } from '@/types/pagination'
@@ -108,6 +107,9 @@ definePageMeta({
 })
 
 const toast = useCaomeiToast()
+const { t } = useI18n()
+const { formatDate } = useAppFormat()
+usePageSeo('adminUsers')
 const loading = ref(false)
 const users = ref<User[]>([])
 const resettingId = ref('')
@@ -121,15 +123,15 @@ const pagination = ref<Pagination>({
 const columns: DataTableColumn<User>[] = [
     { key: 'id', header: 'ID', width: '200px' },
     { key: 'auth0Id', header: 'Auth0 Id', width: '200px' },
-    { key: 'username', header: '用户名', width: '150px', sortable: true },
-    { key: 'nickname', header: '昵称', width: '180px', sortable: false },
-    { key: 'email', header: '邮箱', width: '200px' },
-    { key: 'role', header: '角色', width: '120px' },
-    { key: 'initialPassword', header: '是否是初始密码', width: '150px' },
-    { key: 'emailVerified', header: '是否已验证邮箱', width: '150px' },
-    { key: 'createdAt', header: '注册时间', width: '180px', sortable: true },
-    { key: 'updatedAt', header: '更新时间', width: '180px', sortable: true },
-    { key: 'actions', header: '操作', width: '100px', sortable: false },
+    { key: 'username', header: t('admin.username'), width: '150px', sortable: true },
+    { key: 'nickname', header: t('admin.nickname'), width: '180px', sortable: false },
+    { key: 'email', header: t('admin.email'), width: '200px' },
+    { key: 'role', header: t('admin.role'), width: '120px' },
+    { key: 'initialPassword', header: t('admin.initialPassword'), width: '150px' },
+    { key: 'emailVerified', header: t('admin.emailVerified'), width: '150px' },
+    { key: 'createdAt', header: t('admin.registeredAt'), width: '180px', sortable: true },
+    { key: 'updatedAt', header: t('orders.updatedAt'), width: '180px', sortable: true },
+    { key: 'actions', header: t('admin.actions'), width: '100px', sortable: false },
 ]
 
 const sortState = ref<{ sort?: string, order?: string }>({})
@@ -151,11 +153,11 @@ const fetchUsers = async (params = {}) => {
             pagination.value = data.value.data.pagination
             return
         }
-        throw new Error(getErrorMessage(error.value) || '获取用户列表失败')
+        throw new Error(getErrorMessage(error.value) || t('admin.fetchUsersFailed'))
     } catch (error: any) {
         toast.danger({
-            title: '错误',
-            description: error.message || '获取用户列表失败',
+            title: t('common.error'),
+            description: error.message || t('admin.fetchUsersFailed'),
             duration: 5000,
         })
     } finally {

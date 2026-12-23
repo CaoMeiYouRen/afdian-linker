@@ -7,7 +7,7 @@
         >
             <div class="card-header">
                 <h1 class="card-title">
-                    验证码管理
+                    {{ t('admin.codesTitle') }}
                 </h1>
             </div>
             <div class="actions-body card-body">
@@ -24,7 +24,7 @@
                             aria-hidden="true"
                         />
                     </template>
-                    清理无效验证码
+                    {{ t('admin.cleanup') }}
                 </CaomeiButton>
             </div>
         </CaomeiCard>
@@ -36,7 +36,7 @@
         >
             <div class="card-header">
                 <h2 class="card-title">
-                    验证码列表
+                    {{ t('admin.codeList') }}
                 </h2>
             </div>
             <div class="card-body">
@@ -108,7 +108,7 @@
                             variant="soft"
                             size="sm"
                         >
-                            {{ row.used ? '已用' : '未用' }}
+                            {{ row.used ? t('admin.used') : t('admin.unused') }}
                         </CaomeiTag>
                     </template>
                     <template #cell-expiresAt="{row}">
@@ -127,7 +127,6 @@
 import type { DataTableColumn, DataTablePageEvent, DataTableSortEvent } from 'caomei-ui'
 import { useToast as useCaomeiToast } from 'caomei-ui'
 import { BrushCleaning } from '@lucide/vue'
-import { formatDate } from '@/utils/format'
 import { shortText } from '@/utils/short-text'
 
 definePageMeta({
@@ -148,6 +147,9 @@ interface VerificationCodeRow {
 }
 
 const toast = useCaomeiToast()
+const { t } = useI18n()
+const { formatDate } = useAppFormat()
+usePageSeo('adminVerificationCodes')
 const loading = ref(false)
 const cleanupLoading = ref(false)
 const codes = ref<VerificationCodeRow[]>([])
@@ -160,12 +162,12 @@ const pagination = ref({
 
 const columns: DataTableColumn<VerificationCodeRow>[] = [
     { key: 'id', header: 'ID', width: '80px' },
-    { key: 'type', header: '类型', width: '120px' },
-    { key: 'code', header: '验证码', width: '150px' },
-    { key: 'user', header: '用户', width: '160px' },
-    { key: 'used', header: '是否已用', width: '100px' },
-    { key: 'expiresAt', header: '过期时间', width: '180px', sortable: false },
-    { key: 'createdAt', header: '创建时间', width: '180px', sortable: true },
+    { key: 'type', header: t('admin.type'), width: '120px' },
+    { key: 'code', header: t('admin.code'), width: '150px' },
+    { key: 'user', header: t('admin.user'), width: '160px' },
+    { key: 'used', header: t('admin.usedHeader'), width: '100px' },
+    { key: 'expiresAt', header: t('admin.expiresAt'), width: '180px', sortable: false },
+    { key: 'createdAt', header: t('admin.createdAt'), width: '180px', sortable: true },
 ]
 
 const sortState = ref<{ sort?: string, order?: string }>({})
@@ -173,11 +175,11 @@ const sortState = ref<{ sort?: string, order?: string }>({})
 const formatCodeType = (type: string) => {
     switch (type) {
         case 'email_verify':
-            return '邮箱验证'
+            return t('admin.typeEmailVerify')
         case 'reset_password':
-            return '重置密码'
+            return t('admin.typeResetPassword')
         default:
-            return '未知类型'
+            return t('admin.typeUnknown')
     }
 }
 
@@ -198,11 +200,11 @@ const fetchCodes = async (params = {}) => {
             pagination.value = data.value.data.pagination
             return
         }
-        throw new Error(getErrorMessage(error.value) || '获取失败')
+        throw new Error(getErrorMessage(error.value) || t('admin.fetchFailed'))
     } catch (error: any) {
         toast.danger({
-            title: '错误',
-            description: error.message || '获取失败',
+            title: t('common.error'),
+            description: error.message || t('admin.fetchFailed'),
             duration: 5000,
         })
     } finally {
@@ -230,18 +232,18 @@ const handleCleanup = async () => {
         const { data, error } = await useFetch('/api/admin/verification-codes/cleanup', { method: 'POST' })
         if (data.value?.statusCode === 200) {
             toast.success({
-                title: '清理完成',
-                description: `已清理 ${data.value.data?.count || 0} 条无效验证码`,
+                title: t('admin.cleanupDone'),
+                description: t('admin.cleanupDesc', { count: data.value.data?.count || 0 }),
                 duration: 3000,
             })
             await fetchCodes()
             return
         }
-        throw new Error(getErrorMessage(error.value) || '清理失败')
+        throw new Error(getErrorMessage(error.value) || t('admin.cleanupFailed'))
     } catch (error: any) {
         toast.danger({
-            title: '清理失败',
-            description: error.message || '清理失败',
+            title: t('admin.cleanupFailed'),
+            description: error.message || t('admin.cleanupFailed'),
             duration: 5000,
         })
     } finally {

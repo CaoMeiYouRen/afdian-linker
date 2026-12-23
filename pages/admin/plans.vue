@@ -7,12 +7,12 @@
         >
             <div class="card-header">
                 <h1 class="card-title">
-                    方案管理
+                    {{ t('admin.plansTitle') }}
                 </h1>
             </div>
             <div class="actions-body card-body">
                 <p class="welcome-text">
-                    欢迎 <b>{{ userStore.userInfo?.nickname || '用户' }}</b> 使用方案管理后台
+                    {{ t('admin.welcomePrefix') }}<b>{{ userStore.userInfo?.nickname || t('admin.defaultUser') }}</b>{{ t('admin.welcomePlansSuffix') }}
                 </p>
                 <div class="button-group">
                     <CaomeiButton
@@ -25,7 +25,7 @@
                                 aria-hidden="true"
                             />
                         </template>
-                        新增方案
+                        {{ t('admin.newPlan') }}
                     </CaomeiButton>
                     <CaomeiButton
                         variant="secondary"
@@ -39,7 +39,7 @@
                                 aria-hidden="true"
                             />
                         </template>
-                        刷新列表
+                        {{ t('admin.refreshList') }}
                     </CaomeiButton>
                 </div>
             </div>
@@ -52,7 +52,7 @@
         >
             <div class="card-header">
                 <h2 class="card-title">
-                    方案列表
+                    {{ t('admin.planList') }}
                 </h2>
             </div>
             <div class="card-body">
@@ -109,7 +109,7 @@
                             <CaomeiSwitch
                                 v-model="row.enabled"
                                 :disabled="Boolean(row._enabling)"
-                                :label="`启用方案 ${row.title}`"
+                                :label="t('admin.enablePlan', {title: row.title})"
                                 @change="toggleEnabled(row)"
                             />
                             <CaomeiProgressSpinner
@@ -147,7 +147,7 @@
                                         icon-only
                                         variant="ghost"
                                         tone="primary"
-                                        label="编辑"
+                                        :label="t('admin.edit')"
                                         class="table-action-btn"
                                         @click="openEditDialog(row)"
                                     >
@@ -160,7 +160,7 @@
                                     </CaomeiButton>
                                 </CaomeiTooltipTrigger>
                                 <CaomeiTooltipContent side="top">
-                                    编辑
+                                    {{ t('admin.edit') }}
                                 </CaomeiTooltipContent>
                             </CaomeiTooltip>
                             <CaomeiTooltip>
@@ -172,7 +172,7 @@
                                         icon-only
                                         variant="ghost"
                                         tone="danger"
-                                        label="删除"
+                                        :label="t('admin.delete')"
                                         class="table-action-btn"
                                         @click="handleDelete(row)"
                                     >
@@ -185,7 +185,7 @@
                                     </CaomeiButton>
                                 </CaomeiTooltipTrigger>
                                 <CaomeiTooltipContent side="top">
-                                    删除
+                                    {{ t('admin.delete') }}
                                 </CaomeiTooltipContent>
                             </CaomeiTooltip>
                         </div>
@@ -196,7 +196,7 @@
 
         <CaomeiDialog
             v-model:open="planDialog"
-            :title="editingPlan ? '编辑方案' : '新增方案'"
+            :title="editingPlan ? t('admin.editPlan') : t('admin.newPlan')"
             size="md"
         >
             <CaomeiForm
@@ -206,7 +206,7 @@
             >
                 <div class="form-grid">
                     <CaomeiFormItem
-                        label="标题"
+                        :label="t('admin.titleLabel')"
                         name="title"
                         :model-value="planForm.title"
                         required
@@ -216,13 +216,13 @@
                                 :id="field.id"
                                 v-model="planForm.title"
                                 :name="field.name"
-                                placeholder="请输入方案标题"
+                                :placeholder="t('admin.titlePlaceholder')"
                                 :aria-labelledby="field['aria-labelledby']"
                             />
                         </template>
                     </CaomeiFormItem>
                     <CaomeiFormItem
-                        label="支付渠道"
+                        :label="t('admin.channel')"
                         name="paymentChannel"
                         :model-value="planForm.paymentChannel"
                         required
@@ -235,14 +235,14 @@
                                 :options="paymentChannels"
                                 option-label="title"
                                 option-value="value"
-                                placeholder="请选择支付渠道"
+                                :placeholder="t('admin.selectChannel')"
                                 class="form-select"
                                 :aria-labelledby="field['aria-labelledby']"
                             />
                         </template>
                     </CaomeiFormItem>
                     <CaomeiFormItem
-                        label="渠道方案ID"
+                        :label="t('admin.channelPlanId')"
                         name="channelPlanId"
                         :model-value="planForm.channelPlanId"
                         required
@@ -252,13 +252,13 @@
                                 :id="field.id"
                                 v-model="planForm.channelPlanId"
                                 :name="field.name"
-                                placeholder="请输入渠道方案ID"
+                                :placeholder="t('admin.channelPlanIdPlaceholder')"
                                 :aria-labelledby="field['aria-labelledby']"
                             />
                         </template>
                     </CaomeiFormItem>
                     <CaomeiFormItem
-                        label="币种"
+                        :label="t('admin.currency')"
                         name="currency"
                         :model-value="planForm.currency"
                         required
@@ -271,14 +271,14 @@
                                 :options="currencies"
                                 option-label="title"
                                 option-value="value"
-                                placeholder="请选择币种"
+                                :placeholder="t('admin.selectCurrency')"
                                 class="form-select"
                                 :aria-labelledby="field['aria-labelledby']"
                             />
                         </template>
                     </CaomeiFormItem>
                     <CaomeiFormItem
-                        label="金额"
+                        :label="t('admin.amount')"
                         name="amount"
                         :model-value="planForm.amount"
                         required
@@ -289,13 +289,13 @@
                                 v-model="planForm.amount"
                                 :name="field.name"
                                 inputmode="decimal"
-                                placeholder="请输入金额"
+                                :placeholder="t('admin.amountPlaceholder')"
                                 :aria-labelledby="field['aria-labelledby']"
                             />
                         </template>
                     </CaomeiFormItem>
                     <CaomeiFormItem
-                        label="类型"
+                        :label="t('admin.type')"
                         name="productType"
                         :model-value="planForm.productType"
                         required
@@ -308,14 +308,14 @@
                                 :options="productTypeOptions"
                                 option-label="title"
                                 option-value="value"
-                                placeholder="请选择类型"
+                                :placeholder="t('admin.selectType')"
                                 class="form-select"
                                 :aria-labelledby="field['aria-labelledby']"
                             />
                         </template>
                     </CaomeiFormItem>
                     <CaomeiFormItem
-                        label="月数"
+                        :label="t('admin.months')"
                         name="month"
                         :model-value="planForm.month"
                         required
@@ -326,7 +326,7 @@
                                 :model-value="String(planForm.month ?? '')"
                                 :name="field.name"
                                 inputmode="numeric"
-                                placeholder="请输入月数"
+                                :placeholder="t('admin.monthsPlaceholder')"
                                 :disabled="planForm.productType !== 0"
                                 :aria-labelledby="field['aria-labelledby']"
                                 @update:model-value="handleMonthInput"
@@ -334,7 +334,7 @@
                         </template>
                     </CaomeiFormItem>
                     <CaomeiFormItem
-                        label="展示金额"
+                        :label="t('admin.showAmount')"
                         name="showAmount"
                         :model-value="planForm.showAmount"
                     >
@@ -344,13 +344,13 @@
                                 v-model="planForm.showAmount"
                                 :name="field.name"
                                 inputmode="decimal"
-                                placeholder="请输入展示金额"
+                                :placeholder="t('admin.showAmountPlaceholder')"
                                 :aria-labelledby="field['aria-labelledby']"
                             />
                         </template>
                     </CaomeiFormItem>
                     <CaomeiFormItem
-                        label="折扣"
+                        :label="t('admin.discount')"
                         name="discount"
                         :model-value="planForm.discount"
                     >
@@ -360,14 +360,14 @@
                                 v-model="planForm.discount"
                                 :name="field.name"
                                 inputmode="decimal"
-                                placeholder="请输入折扣"
+                                :placeholder="t('admin.discountPlaceholder')"
                                 :aria-labelledby="field['aria-labelledby']"
                             />
                         </template>
                     </CaomeiFormItem>
                 </div>
                 <CaomeiFormItem
-                    label="描述"
+                    :label="t('admin.description')"
                     name="description"
                     :model-value="planForm.description"
                 >
@@ -377,16 +377,16 @@
                             v-model="planForm.description"
                             :name="field.name"
                             :rows="3"
-                            placeholder="请输入方案描述"
+                            :placeholder="t('admin.descriptionPlaceholder')"
                             :aria-labelledby="field['aria-labelledby']"
                         />
                     </template>
                 </CaomeiFormItem>
                 <div class="form-switch-row">
-                    <span>启用</span>
+                    <span>{{ t('admin.enabled') }}</span>
                     <CaomeiSwitch
                         v-model="planForm.enabled"
-                        label="启用"
+                        :label="t('admin.enabled')"
                     />
                 </div>
             </CaomeiForm>
@@ -395,14 +395,14 @@
                     variant="ghost"
                     @click="planDialog = false"
                 >
-                    取消
+                    {{ t('admin.cancel') }}
                 </CaomeiButton>
                 <CaomeiButton
                     variant="primary"
                     :loading="submitLoading"
                     @click="handleSubmit"
                 >
-                    {{ editingPlan ? '保存' : '创建' }}
+                    {{ editingPlan ? t('admin.save') : t('admin.create') }}
                 </CaomeiButton>
             </template>
         </CaomeiDialog>
@@ -417,11 +417,14 @@ import { useUserStore } from '@/stores/user'
 import { shortText } from '@/utils/short-text'
 import type { Pagination } from '@/types/pagination'
 import type { Plan } from '@/types/plan'
-import { formatDate, formatCurrency, formatChannel } from '@/utils/format'
+
 import { getChannelColor } from '@/utils/color'
 
 const toast = useCaomeiToast()
 const userStore = useUserStore()
+const { t } = useI18n()
+const { formatDate, formatCurrency, formatChannel } = useAppFormat()
+usePageSeo('adminPlans')
 const loading = ref(false)
 
 const plans = ref<Plan[]>([])
@@ -453,33 +456,33 @@ const planForm = reactive<Plan>({
 const editingPlan = ref<Plan | null>(null)
 const submitLoading = ref(false)
 
-const paymentChannels = [
-    { title: '爱发电', value: 'afdian' },
-]
+const paymentChannels = computed(() => [
+    { title: t('admin.channelAfdian'), value: 'afdian' },
+])
 
-const currencies = [
-    { title: '人民币', value: 'CNY' },
-]
+const currencies = computed(() => [
+    { title: t('admin.currencyCNY'), value: 'CNY' },
+])
 
-const productTypeOptions = [
-    { title: '常规方案', value: 0 },
-    { title: '售卖方案', value: 1 },
-]
+const productTypeOptions = computed(() => [
+    { title: t('admin.typeRegular'), value: 0 },
+    { title: t('admin.typeSale'), value: 1 },
+])
 
 const columns: DataTableColumn<Plan>[] = [
-    { key: 'title', header: '标题', width: '200px' },
-    { key: 'paymentChannel', header: '支付渠道', width: '120px' },
-    { key: 'channelPlanId', header: '渠道方案ID', width: '160px' },
-    { key: 'currency', header: '币种', width: '80px' },
-    { key: 'amount', header: '金额', width: '100px', sortable: true },
-    { key: 'productType', header: '类型', width: '100px' },
-    { key: 'month', header: '月数', width: '80px' },
-    { key: 'showAmount', header: '展示金额', width: '100px', sortable: true },
-    { key: 'discount', header: '折扣', width: '80px' },
-    { key: 'enabled', header: '启用', width: '80px', sortable: false },
-    { key: 'createdAt', header: '创建时间', width: '160px', sortable: true },
-    { key: 'updatedAt', header: '更新时间', width: '160px', sortable: false },
-    { key: 'actions', header: '操作', width: '100px', sortable: false },
+    { key: 'title', header: t('admin.titleLabel'), width: '200px' },
+    { key: 'paymentChannel', header: t('admin.channel'), width: '120px' },
+    { key: 'channelPlanId', header: t('admin.channelPlanId'), width: '160px' },
+    { key: 'currency', header: t('admin.currency'), width: '80px' },
+    { key: 'amount', header: t('admin.amount'), width: '100px', sortable: true },
+    { key: 'productType', header: t('admin.type'), width: '100px' },
+    { key: 'month', header: t('admin.months'), width: '80px' },
+    { key: 'showAmount', header: t('admin.showAmount'), width: '100px', sortable: true },
+    { key: 'discount', header: t('admin.discount'), width: '80px' },
+    { key: 'enabled', header: t('admin.enabled'), width: '80px', sortable: false },
+    { key: 'createdAt', header: t('orders.createdAt'), width: '160px', sortable: true },
+    { key: 'updatedAt', header: t('orders.updatedAt'), width: '160px', sortable: false },
+    { key: 'actions', header: t('orders.actions'), width: '100px', sortable: false },
 ]
 
 const sortState = ref<{ sort?: string, order?: string }>({})
@@ -503,11 +506,11 @@ const fetchPlans = async (params: Record<string, any> = {}) => {
             pagination.value = data.value.data?.pagination
             return
         }
-        throw new Error(error.value?.data?.message || error.value?.message || '获取方案列表失败')
+        throw new Error(error.value?.data?.message || error.value?.message || t('admin.fetchPlansFailed'))
     } catch (error: any) {
         toast.danger({
-            title: '错误',
-            description: error.message || '获取方案列表失败',
+            title: t('common.error'),
+            description: error.message || t('admin.fetchPlansFailed'),
             duration: 5000,
         })
     } finally {
@@ -603,7 +606,7 @@ const handleSubmit = async () => {
             }) as any
             respData = data.value
             if (respData?.statusCode !== 200) {
-                throw new Error(error.value?.data?.message || error.value?.message || '操作失败')
+                throw new Error(error.value?.data?.message || error.value?.message || t('admin.operationFailed'))
             }
         } else {
             const { data, error } = await useFetch('/api/admin/plans/create', {
@@ -612,20 +615,20 @@ const handleSubmit = async () => {
             }) as any
             respData = data.value
             if (respData?.statusCode !== 200) {
-                throw new Error(error.value?.data?.message || error.value?.message || '操作失败')
+                throw new Error(error.value?.data?.message || error.value?.message || t('admin.operationFailed'))
             }
         }
         toast.success({
-            title: '成功',
-            description: editingPlan.value ? '方案已更新' : '方案已创建',
+            title: t('common.success'),
+            description: editingPlan.value ? t('admin.planUpdated') : t('admin.planCreated'),
             duration: 3000,
         })
         planDialog.value = false
         await fetchPlans()
     } catch (error: any) {
         toast.danger({
-            title: '错误',
-            description: error.message || '操作失败',
+            title: t('common.error'),
+            description: error.message || t('admin.operationFailed'),
             duration: 5000,
         })
     } finally {
@@ -634,7 +637,7 @@ const handleSubmit = async () => {
 }
 
 const handleDelete = async (plan: Plan) => {
-    if (!confirm(`确定要删除方案「${plan.title}」吗？`)) {
+    if (!confirm(t('admin.deleteConfirm', { title: plan.title }))) {
         return
     }
     try {
@@ -642,18 +645,18 @@ const handleDelete = async (plan: Plan) => {
         const respData = data.value
         if (respData?.statusCode === 200) {
             toast.success({
-                title: '删除成功',
-                description: '方案已删除',
+                title: t('admin.deleted'),
+                description: t('admin.planDeleted'),
                 duration: 3000,
             })
             await fetchPlans()
             return
         }
-        throw new Error(error.value?.data?.message || error.value?.message || '删除失败')
+        throw new Error(error.value?.data?.message || error.value?.message || t('admin.deleteFailed'))
     } catch (error: any) {
         toast.danger({
-            title: '错误',
-            description: error.message || '删除失败',
+            title: t('common.error'),
+            description: error.message || t('admin.deleteFailed'),
             duration: 5000,
         })
     }
@@ -668,18 +671,18 @@ const toggleEnabled = async (plan: Plan) => {
         }) as any
         const respData = data.value
         if (respData?.statusCode !== 200) {
-            throw new Error(error.value?.data?.message || error.value?.message || '操作失败')
+            throw new Error(error.value?.data?.message || error.value?.message || t('admin.operationFailed'))
         }
         toast.success({
-            title: '操作成功',
-            description: `方案已${plan.enabled ? '启用' : '禁用'}`,
+            title: t('admin.operationSuccess'),
+            description: plan.enabled ? t('admin.planEnabled') : t('admin.planDisabled'),
             duration: 3000,
         })
     } catch (error: any) {
         plan.enabled = !plan.enabled // revert
         toast.danger({
-            title: '错误',
-            description: error.message || '操作失败',
+            title: t('common.error'),
+            description: error.message || t('admin.operationFailed'),
             duration: 5000,
         })
     } finally {

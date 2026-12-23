@@ -7,7 +7,7 @@
         >
             <div class="card-header">
                 <h1 class="card-title">
-                    Webhook日志
+                    {{ t('admin.webhookLogs') }}
                 </h1>
             </div>
             <div class="card-body">
@@ -35,7 +35,7 @@
                             size="sm"
                             @click="viewPayload(row.payload)"
                         >
-                            查看数据
+                            {{ t('admin.viewData') }}
                         </CaomeiButton>
                     </template>
                 </CaomeiDataTable>
@@ -44,7 +44,7 @@
 
         <CaomeiDialog
             v-model:open="dialog"
-            title="Webhook数据"
+            :title="t('admin.webhookData')"
             size="lg"
         >
             <pre class="payload-preview">{{ JSON.stringify(currentPayload, null, 2) }}</pre>
@@ -53,7 +53,7 @@
                     variant="primary"
                     @click="dialog = false"
                 >
-                    关闭
+                    {{ t('admin.close') }}
                 </CaomeiButton>
             </template>
         </CaomeiDialog>
@@ -63,7 +63,6 @@
 <script setup lang="ts">
 import type { DataTableColumn, DataTablePageEvent, DataTableSortEvent } from 'caomei-ui'
 import { useToast as useCaomeiToast } from 'caomei-ui'
-import { formatDate } from '@/utils/format'
 import type { WebhookLog } from '@/types/webhook-log'
 import type { Pagination } from '@/types/pagination'
 
@@ -72,6 +71,9 @@ definePageMeta({
 })
 
 const toast = useCaomeiToast()
+const { t } = useI18n()
+const { formatDate } = useAppFormat()
+usePageSeo('adminWebhookLogs')
 const loading = ref(false)
 const logs = ref<WebhookLog[]>([])
 const dialog = ref(false)
@@ -86,8 +88,8 @@ const pagination = ref<Pagination>({
 
 const columns: DataTableColumn<WebhookLog>[] = [
     { key: 'id', header: 'ID', width: '200px' },
-    { key: 'createdAt', header: '接收时间', width: '180px', sortable: true },
-    { key: 'payload', header: '数据', width: '120px', sortable: false },
+    { key: 'createdAt', header: t('admin.receivedAt'), width: '180px', sortable: true },
+    { key: 'payload', header: t('admin.data'), width: '120px', sortable: false },
 ]
 
 const sortState = ref<{ sort?: string, order?: string }>({})
@@ -109,12 +111,12 @@ const fetchLogs = async (params = {}) => {
             pagination.value = data.value.data.pagination
             return
         }
-        throw new Error(getErrorMessage(error.value) || '获取Webhook日志失败')
+        throw new Error(getErrorMessage(error.value) || t('admin.fetchWebhookFailed'))
     } catch (error: any) {
         console.error(error)
         toast.danger({
-            title: '错误',
-            description: error.message || '获取日志失败',
+            title: t('common.error'),
+            description: error.message || t('admin.fetchLogsFailed'),
             duration: 5000,
         })
     } finally {

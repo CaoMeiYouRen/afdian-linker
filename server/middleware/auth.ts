@@ -1,6 +1,7 @@
 import { getBetterAuthSession, isUserBanned, toSessionUser, type AuthSessionUser } from '@/server/utils/auth-session'
 import { clearAuthSession } from '@/server/utils/session'
-import { isAdminRequestPath, isPathWithin, normalizeRequestPath } from '@/server/utils/path'
+import { isAdminRequestPath, isPathWithin, normalizeRequestPath, stripLocalePathPrefix } from '@/server/utils/path'
+import { localizePath, stripLocalePrefix } from '@/utils/i18n-path'
 import { UserRole } from '@/types/user'
 import { publicPaths } from '@/utils/public-paths'
 
@@ -23,7 +24,8 @@ export default defineEventHandler(async (event) => {
     if (isPathWithin(path, '/api/public')) { // 公共 API 路由直接放通
         return
     }
-    if (publicPaths.some((publicPath) => isPathWithin(path, publicPath))) { // 公共路由直接放通
+    const localeStrippedPath = stripLocalePathPrefix(path)
+    if (publicPaths.some((publicPath) => isPathWithin(localeStrippedPath, publicPath))) { // 公共路由直接放通（兼容 locale 前缀）
         return
     }
     let session: AuthSessionUser | null = null
@@ -44,7 +46,7 @@ export default defineEventHandler(async (event) => {
                 message: '账号已被封禁',
             })
         }
-        return sendRedirect(event, '/login?error=account_banned', 302)
+        return sendRedirect(event, `${localizePath(stripLocalePrefix(path).locale, '/login')}?error=account_banned`, 302)
     }
     if (!session) {
         // 区分 API 请求和页面请求
@@ -53,8 +55,8 @@ export default defineEventHandler(async (event) => {
                 statusCode: 401,
                 message: '请先登录',
             })
-        } else if (!isPathWithin(path.toLowerCase(), '/login')) { // 页面请求重定向到登录页
-            return sendRedirect(event, '/login', 302)
+        } else if (!isPathWithin(localeStrippedPath.toLowerCase(), '/login')) { // 页面请求重定向到登录页（保留 locale）
+            return sendRedirect(event, localizePath(stripLocalePrefix(path).locale, '/login'), 302)
         } else {
             // 如果是登录页，直接返回
             return

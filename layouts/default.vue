@@ -17,7 +17,7 @@
                 <NuxtLink
                     v-for="item in primaryNavItems"
                     :key="item.to"
-                    :to="item.to"
+                    :to="localePath(item.to)"
                     class="app-nav-link"
                     :class="{'is-active': isActiveNav(item.to)}"
                     @click="handleNavClick"
@@ -35,7 +35,7 @@
                     <NuxtLink
                         v-for="item in userNavItems"
                         :key="item.to"
-                        :to="item.to"
+                        :to="localePath(item.to)"
                         class="app-nav-link"
                         :class="{'is-active': isActiveNav(item.to)}"
                         @click="handleNavClick"
@@ -57,7 +57,7 @@
                     <NuxtLink
                         v-for="item in adminNavItems"
                         :key="item.to"
-                        :to="item.to"
+                        :to="localePath(item.to)"
                         class="app-nav-link"
                         :class="{'is-active': isActiveNav(item.to)}"
                         @click="handleNavClick"
@@ -73,7 +73,7 @@
 
                 <CaomeiDivider class="app-nav-divider" />
                 <NuxtLink
-                    to="/about"
+                    :to="localePath('/about')"
                     class="app-nav-link"
                     :class="{'is-active': isActiveNav('/about')}"
                     @click="handleNavClick"
@@ -175,11 +175,14 @@ import { useUserStore } from '@/stores/user'
 
 const drawer = ref(false)
 const route = useRoute()
+const localePath = useLocalePath()
 const userStore = useUserStore()
 const toast = useCaomeiToast()
 
 // 确保登录状态已校验，避免布局抖动
 await userStore.fetchUserInfo()
+
+const { t } = useI18n()
 
 const primaryNavItems = [
     { to: '/', label: '首页', icon: Home },
@@ -200,10 +203,11 @@ const adminNavItems = [
 ]
 
 function isActiveNav(to: string) {
+    const currentPath = route.path.replace(/^\/en(?=\/|$)/, '') || '/'
     if (to === '/') {
-        return route.path === '/'
+        return currentPath === '/'
     }
-    return route.path === to || route.path.startsWith(`${to}/`)
+    return currentPath === to || currentPath.startsWith(`${to}/`)
 }
 
 function handleNavClick() {
@@ -216,11 +220,11 @@ const handleLogout = async () => {
     await useFetch('/api/auth/logout', { method: 'POST' })
     userStore.clearUserInfo()
     toast.success({
-        title: '成功',
-        description: '登出成功',
+        title: t('common.success'),
+        description: t('errors.AUTH_LOGOUT_SUCCESS'),
         duration: 3000,
     })
-    navigateTo('/login')
+    navigateTo(localePath('/login'))
 }
 </script>
 

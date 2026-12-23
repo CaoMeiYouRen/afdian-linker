@@ -34,21 +34,17 @@ withDefaults(defineProps<{
 })
 
 const { mode, canToggle, cycleMode } = useAppTheme()
+const { t } = useI18n()
 
 const icons = {
     auto: Monitor,
     light: Sun,
     dark: Moon,
 }
-const labels = {
-    auto: '主题：跟随系统',
-    light: '主题：浅色',
-    dark: '主题：深色',
-}
 const icon = computed(() => icons[mode.value])
 const label = computed(() => {
-    const current = labels[mode.value]
-    return canToggle.value ? `${current}（点击切换）` : current
+    const current = t('theme.currentLabel', { mode: t(`theme.${mode.value}`) })
+    return canToggle.value ? `${current}${t('theme.toggleHint')}` : current
 })
 </script>
 

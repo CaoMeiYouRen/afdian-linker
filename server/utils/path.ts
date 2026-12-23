@@ -66,7 +66,18 @@ export function isPathWithin(pathname: string, prefix: string): boolean {
 /**
  * 判断是否为管理员路径（大小写不敏感，兼容页面路由的大小写不敏感匹配）
  */
-export function isAdminRequestPath(pathname: string): boolean {
+export function stripLocalePathPrefix(pathname: string): string {
     const lowerPath = pathname.toLowerCase()
+    if (lowerPath === '/en') {
+        return '/'
+    }
+    if (lowerPath.startsWith('/en/')) {
+        return pathname.slice(3) || '/'
+    }
+    return pathname
+}
+
+export function isAdminRequestPath(pathname: string): boolean {
+    const lowerPath = stripLocalePathPrefix(pathname).toLowerCase()
     return isPathWithin(lowerPath, '/admin') || isPathWithin(lowerPath, '/api/admin')
 }

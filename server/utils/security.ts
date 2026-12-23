@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
-import { getMessage, type AppLocale } from './i18n'
+import { getMessage, normalizeAppLocale, type AppLocale } from './i18n'
 
 export const MIN_PASSWORD_LENGTH = 8
 
@@ -85,7 +85,7 @@ export function assertServerConfig(env: EnvRecord = process.env, locale: AppLoca
         console.warn(`[config] ${warning}`)
     }
     if (errors.length > 0) {
-        const separator = locale === 'en' ? '; ' : '；'
+        const separator = normalizeAppLocale(locale) === 'en' ? '; ' : '；'
         throw new Error(getMessage(locale, 'errors.SECURITY_CONFIG_VALIDATION_FAILED', { errors: errors.join(separator) }))
     }
 }

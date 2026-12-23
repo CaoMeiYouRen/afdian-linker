@@ -78,7 +78,13 @@ export default defineEventHandler(async (event) => {
         }
 
         // 验证 Auth0 的 id_token 或 access_token
-        const payload: JwtPayload = await validateJwt(token)
+        let payload: JwtPayload
+        try {
+            payload = await validateJwt(token)
+        } catch (error) {
+            console.error('校验 Auth0 token 失败:', error)
+            throw createLocalizedError(event, 401, 'AUTH_INVALID_AUTH0_IDENTITY', 'errors.AUTH_INVALID_AUTH0_IDENTITY')
+        }
         if (!payload.sub) {
             throw createLocalizedError(event, 401, 'AUTH_INVALID_AUTH0_IDENTITY', 'errors.AUTH_INVALID_AUTH0_IDENTITY')
         }

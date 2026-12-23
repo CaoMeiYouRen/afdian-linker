@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => {
     return {
         users,
         payload: { value: {} as Record<string, unknown> },
+        verifyError: { value: null as Error | null },
         setAuthSession: vi.fn(),
         repo: {
             findOneBy: vi.fn(async (where: Record<string, unknown>) => users.find((user) => Object.entries(where).every(([key, value]) => user[key] === value)) ?? null),
@@ -29,7 +30,7 @@ vi.mock('h3', () => ({
 vi.mock('jsonwebtoken', () => ({
     default: {
         decode: () => ({ header: { kid: 'test-kid' }, payload: mocks.payload.value }),
-        verify: (_token: string, _key: string, _options: unknown, callback: (error: Error | null, payload: unknown) => void) => callback(null, mocks.payload.value),
+        verify: (_token: string, _key: string, _options: unknown, callback: (error: Error | null, payload: unknown) => void) => callback(mocks.verifyError.value, mocks.payload.value),
     },
 }))
 
@@ -80,6 +81,7 @@ async function loginWith(payload: Record<string, unknown>, headers: Record<strin
 describe('Auth0 login account linking', () => {
     beforeEach(() => {
         mocks.users.length = 0
+        mocks.verifyError.value = null
         vi.clearAllMocks()
     })
 
@@ -270,6 +272,22 @@ describe('Auth0 login account linking', () => {
         }, { 'accept-language': 'en' })
         expect(okEn.statusCode).toBe(200)
         expect(okEn.message).toBe('Signed in successfully')
+    })
+
+    it('本地化无效 Auth0 token 错误且不泄露内部验证细节', async () => {
+        mocks.verifyError.value = new Error('jwt expired secret-detail')
+        vi.spyOn(console, 'error').mockImplementation(() => undefined)
+        await expect(loginWith({
+            sub: 'auth0|new-user',
+            email: 'new@example.com',
+            email_verified: true,
+            name: 'New User',
+        }, { 'accept-language': 'en' })).rejects.toMatchObject({
+            statusCode: 401,
+            message: 'Invalid Auth0 identity',
+            data: { code: 'AUTH_INVALID_AUTH0_IDENTITY' },
+        })
+        mocks.verifyError.value = null
     })
 
 })

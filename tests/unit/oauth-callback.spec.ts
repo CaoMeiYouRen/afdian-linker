@@ -243,4 +243,13 @@ describe('OAuth callback account linking', () => {
         expect(mocks.users[0].nickname).toBe('User')
     })
 
+    it('does not leak upstream oauth error details in redirect message', async () => {
+        mocks.exchangeCodeForToken.mockRejectedValueOnce(new Error('OAuth token exchange failed: 500 secret-upstream-body'))
+        const fail: any = await runWithUser({}, { 'accept-language': 'en' })
+        const decoded = decodeURIComponent(fail.location)
+        expect(decoded).toContain('status=fail')
+        expect(decoded).toContain('OAuth sign-in failed')
+        expect(decoded).not.toContain('secret-upstream-body')
+    })
+
 })

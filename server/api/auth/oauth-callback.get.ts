@@ -134,6 +134,10 @@ export default defineEventHandler(async (event) => {
 
     } catch (error: any) {
         console.error('OAuth 回调处理失败:', error)
-        return sendRedirect(event, localizePath(getRequestLocale(event), `/oauth-callback?status=fail&message=${encodeURIComponent(error.message || translateServer(event, 'errors.AUTH_OAUTH_LOGIN_FAILED'))}`), 302)
+        // 仅透传带本地化 code 的业务错误，避免上游响应体等内部细节出现在重定向消息中
+        const message = error?.data?.code && typeof error?.message === 'string'
+            ? error.message
+            : translateServer(event, 'errors.AUTH_OAUTH_LOGIN_FAILED')
+        return sendRedirect(event, localizePath(getRequestLocale(event), `/oauth-callback?status=fail&message=${encodeURIComponent(message)}`), 302)
     }
 })

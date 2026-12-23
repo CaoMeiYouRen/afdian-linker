@@ -118,7 +118,8 @@
     "planIdInvalid": "Invalid plan ID",
     "usernameTooLong": "Username must be at most 255 characters",
     "nicknameTooLong": "Nickname must be at most 255 characters",
-    "unknownField": "Request contains an invalid field"
+    "unknownField": "Request contains an invalid field",
+    "auth0TokenTooLong": "Sign-in token must be at most 2048 characters"
   },
   "errors": {
     "AUTH_INVALID_CREDENTIALS": "Invalid username or password",

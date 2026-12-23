@@ -118,7 +118,8 @@
     "planIdInvalid": "无效的方案 ID",
     "usernameTooLong": "用户名长度不能超过255个字符",
     "nicknameTooLong": "昵称长度不能超过255个字符",
-    "unknownField": "请求包含无效字段"
+    "unknownField": "请求包含无效字段",
+    "auth0TokenTooLong": "登录令牌长度不能超过2048个字符"
   },
   "errors": {
     "AUTH_INVALID_CREDENTIALS": "用户名或密码错误",

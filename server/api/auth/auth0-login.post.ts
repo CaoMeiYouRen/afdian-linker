@@ -10,6 +10,7 @@ import { createSyntheticEmail, getVerifiedOAuthEmail } from '@/server/utils/oaut
 import { linkExternalAuthAccount, setAuthSession } from '@/server/utils/session'
 import { isUserBanned } from '@/server/utils/auth-session'
 import { assertSameOrigin } from '@/server/utils/request'
+import { createLocalizedError, createLocalizedValidationError, translateServer } from '@/server/utils/i18n'
 import type { JwtPayload } from '@/server/types/auth0'
 
 const AUTH0_DOMAIN = process.env.VITE_AUTH0_DOMAIN || ''
@@ -62,24 +63,24 @@ export async function validateJwt(token: string): Promise<any> {
 }
 
 const schema = z.object({
-    token: z.string().min(1).max(2048),
+    token: z.string({ error: 'errors.AUTH_MISSING_TOKEN' }).min(1, 'errors.AUTH_MISSING_TOKEN').max(2048, 'validation.auth0TokenTooLong'),
 })
 
 export default defineEventHandler(async (event) => {
     try {
         assertSameOrigin(event)
         if (!AUTH0_DOMAIN || !AUTH0_CLIENT_ID) {
-            throw createError({ statusCode: 503, message: 'Auth0 未配置' })
+            throw createLocalizedError(event, 503, 'AUTH_AUTH0_NOT_CONFIGURED', 'errors.AUTH_AUTH0_NOT_CONFIGURED')
         }
         const { token } = schema.parse(await readBody(event))
         if (!token) {
-            throw createError({ statusCode: 400, message: '缺少token' })
+            throw createLocalizedError(event, 400, 'AUTH_MISSING_TOKEN', 'errors.AUTH_MISSING_TOKEN')
         }
 
         // 验证 Auth0 的 id_token 或 access_token
         const payload: JwtPayload = await validateJwt(token)
         if (!payload.sub) {
-            throw createError({ statusCode: 401, message: '无效的 Auth0 身份' })
+            throw createLocalizedError(event, 401, 'AUTH_INVALID_AUTH0_IDENTITY', 'errors.AUTH_INVALID_AUTH0_IDENTITY')
         }
 
         // decoded.sub 作为唯一标识
@@ -106,7 +107,7 @@ export default defineEventHandler(async (event) => {
                 // 未验证邮箱不能写入账号邮箱，使用占位邮箱避免占用/冒用他人邮箱
                 email: verifiedEmail || createSyntheticEmail('auth0', payload.sub, 'auth0.local'),
                 username: payload.name || payload.nickname || payload.email || payload.sub,
-                nickname: payload.nickname || payload.name || verifiedEmail || '用户',
+                nickname: payload.nickname || payload.name || verifiedEmail || translateServer(event, 'common.user'),
                 emailVerified: !!verifiedEmail,
                 initialEmail: !verifiedEmail,
                 initialPassword: true, // 通过第三方注册的用户需要修改初始密码
@@ -119,18 +120,12 @@ export default defineEventHandler(async (event) => {
             // 通过已验证邮箱匹配到已有账号
             if (user.auth0Id) {
                 // 该邮箱已绑定其他 Auth0 身份，拒绝自动登录，避免账号接管
-                throw createError({
-                    statusCode: 409,
-                    message: '该邮箱已绑定其他第三方账号，请使用原登录方式',
-                })
+                throw createLocalizedError(event, 409, 'AUTH_EMAIL_ALREADY_BOUND', 'errors.AUTH_EMAIL_ALREADY_BOUND')
             }
             // 只有本地账号的邮箱已经验证，才允许按邮箱自动绑定
             // 否则攻击者可先注册他人邮箱（无需验证）再等待对方 Auth0 登录，形成账号预劫持
             if (!user.emailVerified) {
-                throw createError({
-                    statusCode: 409,
-                    message: '该邮箱对应的本地账号尚未完成邮箱验证，请先用密码登录并验证邮箱后再绑定第三方账号',
-                })
+                throw createLocalizedError(event, 409, 'AUTH_LOCAL_EMAIL_UNVERIFIED', 'errors.AUTH_LOCAL_EMAIL_UNVERIFIED')
             }
             // 如果未绑定 auth0Id，但邮箱已验证且相同，则绑定 auth0Id
             user.auth0Id = payload.sub
@@ -145,7 +140,7 @@ export default defineEventHandler(async (event) => {
         }
 
         if (isUserBanned(user)) {
-            throw createError({ statusCode: 403, message: '账号已被封禁' })
+            throw createLocalizedError(event, 403, 'AUTH_ACCOUNT_BANNED', 'errors.AUTH_ACCOUNT_BANNED')
         }
         await linkExternalAuthAccount(user.id, 'auth0', payload.sub)
         const jwtToken = await setAuthSession(event, {
@@ -158,14 +153,10 @@ export default defineEventHandler(async (event) => {
             requireEmailChange: user.initialEmail,
             requireEmailVerification: !user.emailVerified,
             token: jwtToken,
-        }, 200, '登录成功')
+        }, 200, translateServer(event, 'errors.AUTH_LOGIN_SUCCESS'))
     } catch (error) {
         if (error instanceof z.ZodError) {
-            throw createError({
-                statusCode: 400,
-                message: error.issues.map((e) => e.message).join(', '),
-                data: error.issues,
-            })
+            throw createLocalizedValidationError(event, error.issues)
         }
         throw error
     }

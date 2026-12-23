@@ -120,6 +120,7 @@ export const zhCNMessages = {
         usernameTooLong: '用户名长度不能超过255个字符',
         nicknameTooLong: '昵称长度不能超过255个字符',
         unknownField: '请求包含无效字段',
+        auth0TokenTooLong: '登录令牌长度不能超过2048个字符',
     },
     errors: {
         AUTH_INVALID_CREDENTIALS: '用户名或密码错误',
@@ -671,6 +672,7 @@ export const enUSMessages = {
         usernameTooLong: 'Username must be at most 255 characters',
         nicknameTooLong: 'Nickname must be at most 255 characters',
         unknownField: 'Request contains an invalid field',
+        auth0TokenTooLong: 'Sign-in token must be at most 2048 characters',
     },
     errors: {
         AUTH_INVALID_CREDENTIALS: 'Invalid username or password',

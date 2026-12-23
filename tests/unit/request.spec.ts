@@ -50,4 +50,25 @@ describe('assertSameOrigin', () => {
             'x-forwarded-proto': 'https',
         }))).toThrow('跨站请求已被拒绝')
     })
+    it('localizes cross-site rejection with stable code', () => {
+        try {
+            assertSameOrigin({
+                node: { req: { headers: { 'sec-fetch-site': 'cross-site', 'accept-language': 'en' }, socket: {} } },
+            } as any)
+            expect.unreachable('should throw')
+        } catch (error: any) {
+            expect(error.statusCode).toBe(403)
+            expect(error.message).toBe('Cross-site request rejected')
+            expect(error.data).toMatchObject({ code: 'REQUEST_CROSS_SITE_REJECTED' })
+        }
+        try {
+            assertSameOrigin(makeEvent({ 'sec-fetch-site': 'cross-site' }))
+            expect.unreachable('should throw')
+        } catch (error: any) {
+            expect(error.statusCode).toBe(403)
+            expect(error.message).toBe('跨站请求已被拒绝')
+            expect(error.data).toMatchObject({ code: 'REQUEST_CROSS_SITE_REJECTED' })
+        }
+    })
+
 })

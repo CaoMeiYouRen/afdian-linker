@@ -158,4 +158,38 @@ describe('auth middleware 与权限状态校验', () => {
         })
     })
 
+    it('认证中间件错误按请求语言本地化并携带稳定 code', async () => {
+        mocks.getSession.mockResolvedValue(null)
+        await expect(authMiddleware(makeEvent('/api/orders', { 'accept-language': 'en' }))).rejects.toMatchObject({
+            statusCode: 401,
+            message: 'Please sign in first',
+            data: { code: 'AUTH_NEED_LOGIN' },
+        })
+        await expect(authMiddleware(makeEvent('/api/orders'))).rejects.toMatchObject({
+            statusCode: 401,
+            message: '请先登录',
+            data: { code: 'AUTH_NEED_LOGIN' },
+        })
+
+        mocks.getSession.mockResolvedValue({
+            session: { id: 's4' },
+            user: { id: 'b2', role: 'USER', banned: true },
+        })
+        await expect(authMiddleware(makeEvent('/api/orders', { 'accept-language': 'en' }))).rejects.toMatchObject({
+            statusCode: 403,
+            message: 'This account has been banned',
+            data: { code: 'AUTH_ACCOUNT_BANNED' },
+        })
+
+        mocks.getSession.mockResolvedValue({
+            session: { id: 's5' },
+            user: { id: 'u5', role: 'USER', banned: false },
+        })
+        await expect(authMiddleware(makeEvent('/api/admin/orders', { 'accept-language': 'en' }))).rejects.toMatchObject({
+            statusCode: 403,
+            message: 'Administrator permission required',
+            data: { code: 'AUTH_FORBIDDEN_ADMIN' },
+        })
+    })
+
 })

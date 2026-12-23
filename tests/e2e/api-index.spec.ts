@@ -28,7 +28,7 @@ describe('GET /api', () => {
         expect(res.data).toHaveProperty('version', '1.0.0')
         expect(res.data).toHaveProperty('environment')
         expect(res.data).toHaveProperty('timestamp')
-        expect(res.message).toBe('API Service Running')
+        expect(res.message).toBe('API 服务运行中')
         expect(res.statusMessage).toBe('OK')
         expect(Number.isNaN(Date.parse(res.data.timestamp))).toBe(false)
     })

@@ -41,4 +41,32 @@ describe('dot segment middleware', () => {
         expect(() => middleware({ path: '/api/admin/orders?page=1' })).not.toThrow()
         expect(() => middleware({ path: '/files/report.final.pdf' })).not.toThrow()
     })
+    it('returns localized PAGE_NOT_FOUND with stable code', async () => {
+        const middleware = await loadMiddleware()
+        try {
+            middleware({
+                path: '/../admin',
+                node: { req: { headers: { 'accept-language': 'en' } } },
+                headers: new Headers({ 'accept-language': 'en' }),
+            } as never)
+            expect.unreachable('should throw')
+        } catch (error: any) {
+            expect(error.statusCode).toBe(404)
+            expect(error.message).toBe('Page not found')
+            expect(error.data).toMatchObject({ code: 'PAGE_NOT_FOUND' })
+        }
+        try {
+            middleware({
+                path: '/../admin',
+                node: { req: { headers: {} } },
+                headers: new Headers(),
+            } as never)
+            expect.unreachable('should throw')
+        } catch (error: any) {
+            expect(error.statusCode).toBe(404)
+            expect(error.message).toBe('页面不存在')
+            expect(error.data).toMatchObject({ code: 'PAGE_NOT_FOUND' })
+        }
+    })
+
 })

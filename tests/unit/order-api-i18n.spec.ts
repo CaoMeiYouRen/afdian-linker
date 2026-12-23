@@ -64,6 +64,8 @@ vi.stubGlobal('requireAdmin', vi.fn(async () => ({ id: 'admin-1', role: 'ADMIN' 
 const { default: orderDetailHandler } = await import('@/server/api/orders/[id].get')
 const { default: ordersListHandler } = await import('@/server/api/orders/index.get')
 const { default: plansListHandler } = await import('@/server/api/plans/index.get')
+const { default: adminOrdersHandler } = await import('@/server/api/admin/orders.get')
+const { default: adminPlansHandler } = await import('@/server/api/admin/plans/index.get')
 const { default: publicOrderDetailHandler } = await import('@/server/api/public/orders/[id].get')
 const { default: publicOrdersListHandler } = await import('@/server/api/public/orders/index.get')
 const { default: syncHandler } = await import('@/server/api/afdian/sync.post')
@@ -279,4 +281,44 @@ describe('订单/方案/公共/同步 API 本地化', () => {
         const resZh = await adminExpireHandler(makeEvent())
         expect(resZh.message).toBe('已过期订单数: 0')
     })
+    it('后台订单/方案列表校验错误本地化且不泄露内部 key', async () => {
+        mocks.getQuery.mockReturnValueOnce({ page: '0', sort: 'bad' })
+        await expect(adminOrdersHandler(makeEvent({ headers: { 'accept-language': 'en' } }))).rejects.toMatchObject({
+            statusCode: 400,
+            message: 'Page must be a number of at least 1, Invalid sort field',
+            data: expect.objectContaining({
+                code: 'VALIDATION_ERROR',
+                issues: [
+                    expect.objectContaining({ path: ['page'], message: 'Page must be a number of at least 1' }),
+                    expect.objectContaining({ path: ['sort'], message: 'Invalid sort field' }),
+                ],
+            }),
+        })
+        mocks.getQuery.mockReturnValueOnce({ page: '0' })
+        await expect(adminOrdersHandler(makeEvent())).rejects.toMatchObject({
+            statusCode: 400,
+            message: '页码必须是大于等于 1 的数字',
+            data: expect.objectContaining({ code: 'VALIDATION_ERROR' }),
+        })
+
+        mocks.getQuery.mockReturnValueOnce({ productType: 'bad', order: 'UP' })
+        await expect(adminPlansHandler(makeEvent({ headers: { 'accept-language': 'en' } }))).rejects.toMatchObject({
+            statusCode: 400,
+            message: 'Invalid product type, Invalid sort direction',
+            data: expect.objectContaining({
+                code: 'VALIDATION_ERROR',
+                issues: [
+                    expect.objectContaining({ path: ['productType'], message: 'Invalid product type' }),
+                    expect.objectContaining({ path: ['order'], message: 'Invalid sort direction' }),
+                ],
+            }),
+        })
+        mocks.getQuery.mockReturnValueOnce({ page: '0' })
+        await expect(adminPlansHandler(makeEvent())).rejects.toMatchObject({
+            statusCode: 400,
+            message: '页码必须是大于等于 1 的数字',
+            data: expect.objectContaining({ code: 'VALIDATION_ERROR' }),
+        })
+    })
+
 })

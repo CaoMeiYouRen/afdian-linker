@@ -159,7 +159,6 @@
 - 已执行 `node scripts/testing/visual-baseline.mjs --update` 与 `--theme=dark --update` 重采 36 张 zh 基线（分 4 个提交，每提交 9 个 PNG，阈值未放宽）；更新后浅色/暗色各连续两次 18/18 PASS、diffPixels=0。
 - 语言切换器组件 `components/language-switcher.vue` 已创建，待页面文案抽取（I3–I5）与基线归因时再挂载到布局；英文基线（I8b）尚未生成。
 
-
 ## T3 Phase I3 认证/公共页与语言切换基线更新（2026-12-24）
 
 - I3 挂载 `LanguageSwitcher`（默认布局顶栏 + blank 布局右上角），认证/公共页中英文文案已抽取；页面会展示语言切换器，且移动端默认布局隐藏标题防溢出。

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T16:18:46.471Z",
+  "generatedAt": "2026-12-23T16:30:50.902Z",
   "checks": [
     "light/zh/desktop auth pages + switcher visible, no errors/overflow",
     "light/zh/mobile auth pages + switcher visible, no errors/overflow",
@@ -15,11 +15,11 @@
     "path": "/en/login",
     "cookie": "afdian_locale=en",
     "lang": "en-US",
-    "text": "American English\nSign in\nUsername\n*\nPassword\n*\nSign in\nNo account yet?Sign up\nFo"
+    "text": "American English\nSign in\nUsername\n*\nPassword\n*\nSign in\nNo account yet? Sign up\nF"
   },
   "afterReload": {
     "path": "/en/login",
     "lang": "en-US",
-    "text": "American English\nSign in\nUsername\n*\nPassword\n*\nSign in\nNo account yet?Sign up\nFo"
+    "text": "American English\nSign in\nUsername\n*\nPassword\n*\nSign in\nNo account yet? Sign up\nF"
   }
 }

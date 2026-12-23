@@ -256,7 +256,8 @@
       "goRegister": "去注册",
       "forgot": "忘记密码？",
       "usernameRequired": "用户名不能为空",
-      "passwordRequired": "密码不能为空"
+      "passwordRequired": "密码不能为空",
+      "noAccountLink": "没有账号？去注册"
     },
     "register": {
       "title": "注册",
@@ -274,7 +275,8 @@
       "confirmPasswordPlaceholder": "请再次输入密码",
       "submit": "注册",
       "hasAccount": "已有账号？",
-      "goLogin": "去登录"
+      "goLogin": "去登录",
+      "hasAccountLink": "已有账号？去登录"
     },
     "forgot": {
       "title": "找回密码",

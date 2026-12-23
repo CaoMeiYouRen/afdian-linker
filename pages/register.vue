@@ -197,7 +197,7 @@
                     class="auth-link"
                     @click="goToLogin"
                 >
-                    {{ t('auth.register.hasAccount') }}{{ t('auth.register.goLogin') }}
+                    {{ t('auth.register.hasAccountLink') }}
                 </CaomeiButton>
             </div>
         </CaomeiForm>

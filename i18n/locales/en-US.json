@@ -256,7 +256,8 @@
       "goRegister": "Sign up",
       "forgot": "Forgot password?",
       "usernameRequired": "Username is required",
-      "passwordRequired": "Password is required"
+      "passwordRequired": "Password is required",
+      "noAccountLink": "No account yet? Sign up"
     },
     "register": {
       "title": "Sign up",
@@ -274,7 +275,8 @@
       "confirmPasswordPlaceholder": "Re-enter password",
       "submit": "Sign up",
       "hasAccount": "Already have an account?",
-      "goLogin": "Sign in"
+      "goLogin": "Sign in",
+      "hasAccountLink": "Already have an account? Sign in"
     },
     "forgot": {
       "title": "Forgot password",

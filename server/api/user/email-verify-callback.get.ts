@@ -6,12 +6,13 @@ import { User } from '@/server/entities/user'
 import { VerificationCode } from '@/server/entities/verification-code'
 import { verifyEmailVerifyToken } from '@/server/utils/email-token'
 import { getAuth } from '@/server/utils/auth-instance'
-import { translateServer } from '@/server/utils/i18n'
+import { getRequestLocale, translateServer } from '@/server/utils/i18n'
+import { localizePath } from '@/utils/i18n-path'
 
 export default defineEventHandler(async (event) => {
     const { token } = getQuery(event)
     if (!token) {
-        return sendRedirect(event, `/email-verify?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_VERIFY_LINK_INVALID'))}`, 302)
+        return sendRedirect(event, localizePath(getRequestLocale(event), `/email-verify?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_VERIFY_LINK_INVALID'))}`), 302)
     }
     const config = useRuntimeConfig()
     try {
@@ -21,7 +22,7 @@ export default defineEventHandler(async (event) => {
                 query: { token: token as string },
             })
             if (result && (result as any).status) {
-                return sendRedirect(event, '/email-verify?status=success', 302)
+                return sendRedirect(event, localizePath(getRequestLocale(event), '/email-verify?status=success'), 302)
             }
         } catch (error: any) {
             const code = error?.body?.code || error?.code || ''
@@ -47,12 +48,12 @@ export default defineEventHandler(async (event) => {
 
         if (code && code.user) {
             if (!verifyEmailVerifyToken(config.jwtSecret, token as string, code.user.id, code.user.email)) {
-                return sendRedirect(event, `/email-verify?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_VERIFY_LINK_EMAIL_CHANGED'))}`, 302)
+                return sendRedirect(event, localizePath(getRequestLocale(event), `/email-verify?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_VERIFY_LINK_EMAIL_CHANGED'))}`), 302)
             }
             await userRepo.update({ id: code.user.id }, { emailVerified: true })
             code.used = true
             await codeRepo.save(code)
-            return sendRedirect(event, '/email-verify?status=success', 302)
+            return sendRedirect(event, localizePath(getRequestLocale(event), '/email-verify?status=success'), 302)
         }
 
         // 兼容更早的 JWT 验证链接
@@ -60,20 +61,20 @@ export default defineEventHandler(async (event) => {
         try {
             payload = jwt.verify(token as string, config.jwtSecret) as { id: string, email: string }
         } catch {
-            return sendRedirect(event, `/email-verify?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_VERIFY_LINK_EXPIRED'))}`, 302)
+            return sendRedirect(event, localizePath(getRequestLocale(event), `/email-verify?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_VERIFY_LINK_EXPIRED'))}`), 302)
         }
         const user = await userRepo.findOneBy({ id: payload.id })
         if (!user) {
-            return sendRedirect(event, `/email-verify?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_USER_NOT_FOUND'))}`, 302)
+            return sendRedirect(event, localizePath(getRequestLocale(event), `/email-verify?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_USER_NOT_FOUND'))}`), 302)
         }
         if (user.email !== payload.email) {
-            return sendRedirect(event, `/email-verify?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_EMAIL_CHANGED_REVERIFY'))}`, 302)
+            return sendRedirect(event, localizePath(getRequestLocale(event), `/email-verify?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_EMAIL_CHANGED_REVERIFY'))}`), 302)
         }
         await userRepo.update({ id: user.id }, { emailVerified: true })
-        return sendRedirect(event, '/email-verify?status=success', 302)
+        return sendRedirect(event, localizePath(getRequestLocale(event), '/email-verify?status=success'), 302)
     } catch (e: any) {
         console.error(e)
         const msg = encodeURIComponent(e?.message || translateServer(event, 'errors.AUTH_VERIFY_LINK_EXPIRED'))
-        return sendRedirect(event, `/email-verify?status=fail&message=${msg}`, 302)
+        return sendRedirect(event, localizePath(getRequestLocale(event), `/email-verify?status=fail&message=${msg}`), 302)
     }
 })

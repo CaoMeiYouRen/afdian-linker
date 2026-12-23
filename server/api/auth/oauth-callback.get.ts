@@ -7,7 +7,8 @@ import { linkExternalAuthAccount, setAuthSession } from '@/server/utils/session'
 import { isUserBanned } from '@/server/utils/auth-session'
 import { getCacheStore } from '@/server/utils/cache'
 import { OAUTH_STATE_COOKIE } from '@/server/types/oauth'
-import { translateServer } from '@/server/utils/i18n'
+import { getRequestLocale, translateServer } from '@/server/utils/i18n'
+import { localizePath } from '@/utils/i18n-path'
 
 export default defineEventHandler(async (event) => {
     const config = useRuntimeConfig()
@@ -19,19 +20,19 @@ export default defineEventHandler(async (event) => {
         // 检查是否有错误
         if (error) {
             console.error('OAuth 授权错误:', error)
-            return sendRedirect(event, `/oauth-callback?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_OAUTH_CANCELLED'))}`, 302)
+            return sendRedirect(event, localizePath(getRequestLocale(event), `/oauth-callback?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_OAUTH_CANCELLED'))}`), 302)
         }
 
         // 检查必需参数
         if (!code || !state) {
-            return sendRedirect(event, `/oauth-callback?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_OAUTH_MISSING_PARAMS'))}`, 302)
+            return sendRedirect(event, localizePath(getRequestLocale(event), `/oauth-callback?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_OAUTH_MISSING_PARAMS'))}`), 302)
         }
 
         // 校验 state 是否绑定当前浏览器，防止攻击者把自己的授权回调发给受害者
         // 仅服务端缓存中的 state 不足以防止登录 CSRF
         const stateCookie = getCookie(event, OAUTH_STATE_COOKIE)
         if (!stateCookie || stateCookie !== state) {
-            return sendRedirect(event, `/oauth-callback?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_OAUTH_STATE_INVALID'))}`, 302)
+            return sendRedirect(event, localizePath(getRequestLocale(event), `/oauth-callback?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_OAUTH_STATE_INVALID'))}`), 302)
         }
         deleteCookie(event, OAUTH_STATE_COOKIE)
 
@@ -39,7 +40,7 @@ export default defineEventHandler(async (event) => {
         const cache = getCacheStore()
         const storedState = await cache.get(`oauth_state_${state}`)
         if (!storedState) {
-            return sendRedirect(event, `/oauth-callback?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_OAUTH_STATE_INVALID'))}`, 302)
+            return sendRedirect(event, localizePath(getRequestLocale(event), `/oauth-callback?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_OAUTH_STATE_INVALID'))}`), 302)
         }
 
         // 删除已使用的状态值
@@ -138,10 +139,10 @@ export default defineEventHandler(async (event) => {
         })
 
         // 重定向到成功页面
-        return sendRedirect(event, '/oauth-callback?status=success', 302)
+        return sendRedirect(event, localizePath(getRequestLocale(event), '/oauth-callback?status=success'), 302)
 
     } catch (error: any) {
         console.error('OAuth 回调处理失败:', error)
-        return sendRedirect(event, `/oauth-callback?status=fail&message=${encodeURIComponent(error.message || translateServer(event, 'errors.AUTH_OAUTH_LOGIN_FAILED'))}`, 302)
+        return sendRedirect(event, localizePath(getRequestLocale(event), `/oauth-callback?status=fail&message=${encodeURIComponent(error.message || translateServer(event, 'errors.AUTH_OAUTH_LOGIN_FAILED'))}`), 302)
     }
 })

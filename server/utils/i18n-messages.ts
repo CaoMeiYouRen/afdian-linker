@@ -258,6 +258,7 @@ export const zhCNMessages = {
             forgot: '忘记密码？',
             usernameRequired: '用户名不能为空',
             passwordRequired: '密码不能为空',
+            noAccountLink: '没有账号？去注册',
         },
         register: {
             title: '注册',
@@ -276,6 +277,7 @@ export const zhCNMessages = {
             submit: '注册',
             hasAccount: '已有账号？',
             goLogin: '去登录',
+            hasAccountLink: '已有账号？去登录',
         },
         forgot: {
             title: '找回密码',
@@ -593,6 +595,7 @@ export const enUSMessages = {
             forgot: 'Forgot password?',
             usernameRequired: 'Username is required',
             passwordRequired: 'Password is required',
+            noAccountLink: 'No account yet? Sign up',
         },
         register: {
             title: 'Sign up',
@@ -611,6 +614,7 @@ export const enUSMessages = {
             submit: 'Sign up',
             hasAccount: 'Already have an account?',
             goLogin: 'Sign in',
+            hasAccountLink: 'Already have an account? Sign in',
         },
         forgot: {
             title: 'Forgot password',

@@ -129,7 +129,7 @@
                         class="login-link"
                         @click="goToRegister"
                     >
-                        {{ t('auth.login.noAccount') }}{{ t('auth.login.goRegister') }}
+                        {{ t('auth.login.noAccountLink') }}
                     </CaomeiButton>
                     <CaomeiButton
                         variant="ghost"

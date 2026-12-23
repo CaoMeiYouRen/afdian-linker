@@ -1,0 +1,111 @@
+{
+  "generatedAt": "2026-12-23T08:58:25.515Z",
+  "passes": [
+    {
+      "name": "SSR theme attributes + inline script",
+      "detail": "dark cookie -> class=\"dark\"; default -> data-scheme=\"auto\""
+    },
+    {
+      "name": "no-JS/no-hydration dark first paint",
+      "detail": "{\"cls\":\"dark\",\"bodyBg\":\"rgb(11, 11, 13)\",\"cardBg\":\"color(srgb 0.0431373 0.0431373 0.0509804 / 0.95)\"}"
+    },
+    {
+      "name": "system preference auto light<->dark",
+      "detail": "primary #1976d2 <-> #60a5fa; no page errors"
+    },
+    {
+      "name": "blank layout toggle + keyboard + cookie persistence",
+      "detail": "aria-label=主题：跟随系统（点击切换）"
+    },
+    {
+      "name": "320x640 /login no overflow/no toggle overlap",
+      "detail": ""
+    },
+    {
+      "name": "320x640 /register no overflow/no toggle overlap",
+      "detail": ""
+    },
+    {
+      "name": "320x640 /reset-password?token=visual-token no overflow/no toggle overlap",
+      "detail": ""
+    },
+    {
+      "name": "home/header dark tokens",
+      "detail": "{\"bodyBg\":\"rgb(11, 11, 13)\",\"headerBg\":\"rgb(96, 165, 250)\",\"headerColor\":\"rgb(11, 11, 13)\"}"
+    },
+    {
+      "name": "checkout selected dark tokens",
+      "detail": "{\"color\":\"rgb(11, 11, 13)\",\"bg\":\"rgb(96, 165, 250)\"}"
+    },
+    {
+      "name": "orders dialog dark",
+      "detail": "{\"bg\":\"rgb(23, 23, 26)\",\"color\":\"rgb(245, 245, 245)\"}"
+    },
+    {
+      "name": "admin orders dark table/channel tag",
+      "detail": "{\"color\":\"rgb(255, 255, 255)\",\"bg\":\"rgb(124, 77, 255)\"}"
+    },
+    {
+      "name": "admin users/verification/webhook dark",
+      "detail": "{\"bg\":\"rgb(23, 23, 26)\",\"color\":\"rgb(245, 245, 245)\"}"
+    },
+    {
+      "name": "change-password dark card + header toggle",
+      "detail": "{\"cardBg\":\"color-mix(in srgb, #0b0b0d 95%, transparent)\",\"bodyBg\":\"rgb(11, 11, 13)\",\"toggleVisible\":true}"
+    },
+    {
+      "name": "contrast token audit",
+      "detail": "{\"light\":{\"text/bg\":17.40432753274219,\"muted/bg\":5.080317144430248,\"primary/bg\":4.601895875436464,\"primaryFg/primary\":4.601895875436464,\"primaryText/bg\":5.74632080646379,\"dangerText/bg\":6.4700447145121895,\"successText/bg\":7.130310076434003,\"warningText/bg\":7.090048300172369,\"danger/bg\":7.325040949140119,\"success/bg\":2.7795697203442264,\"warning/bg\":2.372056006053307,\"channels\":{\"alipay\":4.1,\"wechat\":2.59,\"stripe\":4.7,\"paypal\":8.4,\"applepay\":21,\"afdian\":3.79,\"patreon\":3.42}},\"dark\":{\"text/bg\":18.03707510310903,\"muted/bg\":7.67275980159485,\"primary/bg\":7.734582632410429,\"primaryFg/primary\":7.734582632410429,\"primaryText/bg\":10.904925913966997,\"dangerText/bg\":7.109019910259874,\"successText/bg\":11.285016588403098,\"warningText/bg\":11.779683195506259,\"danger/bg\":7.109019910259874,\"success/bg\":11.285016588403098,\"warning/bg\":11.779683195506259,\"channels\":{\"alipay\":6.16,\"wechat\":5.54,\"stripe\":6.29,\"paypal\":8.4,\"applepay\":11.35,\"afdian\":4.81,\"patreon\":5.71}}}"
+    },
+    {
+      "name": "console/page/server error checks",
+      "detail": "no errors"
+    }
+  ],
+  "contrast": {
+    "light": {
+      "text/bg": 17.40432753274219,
+      "muted/bg": 5.080317144430248,
+      "primary/bg": 4.601895875436464,
+      "primaryFg/primary": 4.601895875436464,
+      "primaryText/bg": 5.74632080646379,
+      "dangerText/bg": 6.4700447145121895,
+      "successText/bg": 7.130310076434003,
+      "warningText/bg": 7.090048300172369,
+      "danger/bg": 7.325040949140119,
+      "success/bg": 2.7795697203442264,
+      "warning/bg": 2.372056006053307,
+      "channels": {
+        "alipay": 4.1,
+        "wechat": 2.59,
+        "stripe": 4.7,
+        "paypal": 8.4,
+        "applepay": 21,
+        "afdian": 3.79,
+        "patreon": 3.42
+      }
+    },
+    "dark": {
+      "text/bg": 18.03707510310903,
+      "muted/bg": 7.67275980159485,
+      "primary/bg": 7.734582632410429,
+      "primaryFg/primary": 7.734582632410429,
+      "primaryText/bg": 10.904925913966997,
+      "dangerText/bg": 7.109019910259874,
+      "successText/bg": 11.285016588403098,
+      "warningText/bg": 11.779683195506259,
+      "danger/bg": 7.109019910259874,
+      "success/bg": 11.285016588403098,
+      "warning/bg": 11.779683195506259,
+      "channels": {
+        "alipay": 6.16,
+        "wechat": 5.54,
+        "stripe": 6.29,
+        "paypal": 8.4,
+        "applepay": 11.35,
+        "afdian": 4.81,
+        "patreon": 5.71
+      }
+    }
+  }
+}

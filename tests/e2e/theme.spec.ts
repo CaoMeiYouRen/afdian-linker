@@ -74,6 +74,15 @@ describe('主题首屏引导与 token E2E', () => {
         runBootstrapScript()
         expect(document.documentElement.classList.contains('dark')).toBe(true)
         expect(document.documentElement.classList.contains('light')).toBe(false)
+        expect(document.documentElement.getAttribute('data-scheme')).toBeNull()
+
+        resetRoot()
+        document.documentElement.setAttribute('data-scheme', 'auto')
+        setThemeCookie('dark')
+        document.documentElement.setAttribute('data-theme-forced', 'dark')
+        runBootstrapScript()
+        expect(document.documentElement.classList.contains('dark')).toBe(true)
+        expect(document.documentElement.getAttribute('data-scheme')).toBeNull()
     })
 
     it('主题 stylesheet 保留浅色/暗色/auto 语义 token 作用域', () => {

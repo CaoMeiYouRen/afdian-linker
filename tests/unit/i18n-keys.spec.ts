@@ -59,7 +59,7 @@ function findHardcodedCjk(relativePath: string): string[] {
         if (trimmed.includes('console.')) {
             return
         }
-        const withoutTrailingComment = line.replace(/\/\/.*$/, '')
+        const withoutTrailingComment = line.replace(/\s\/\/.*$/, '').replace(/\)\/\/.*$/, '')
         if (/[\u4e00-\u9fff]/.test(withoutTrailingComment)) {
             hits.push(`${relativePath}:${index + 1}: ${trimmed.slice(0, 100)}`)
         }
@@ -91,9 +91,13 @@ describe('i18n 消息资源门禁', () => {
             'server/utils/database.ts', // 初始化日志与管理员种子昵称
             'server/utils/i18n-messages.ts', // 生成的服务端消息副本
         ])
-        const dirs = ['pages', 'components', 'layouts', 'composables', 'utils', 'server/api', 'server/middleware', 'server/utils']
-        const hits = dirs
-            .flatMap((dir) => collectSourceFiles(dir))
+        const rootFiles = ['app.vue', 'error.vue']
+        const dirs = ['pages', 'components', 'layouts', 'composables', 'utils', 'middleware', 'stores', 'plugins', 'server/api', 'server/middleware', 'server/plugins', 'server/utils']
+        const files = [
+            ...rootFiles,
+            ...dirs.flatMap((dir) => collectSourceFiles(dir)),
+        ]
+        const hits = files
             .filter((file) => !allowlist.has(file))
             .flatMap((file) => findHardcodedCjk(file))
 

@@ -135,7 +135,7 @@
 
 ### Phase I i18n 实施记录（2026-12-23 至 2026-12-24）
 
-状态：**I1–I8a 已完成并推送**，I6a–I6f、I7 及页面/后台批次 Reviewer Gate 均 Pass；**I8b（en 浅色 6 张视觉基线）与 i18n 收尾待后续**。最终已推送提交：I1/I2 基础 `c4b4030`、I2b/I3/I3b `9cca72a`、I4/I4b `4b1d611`、I5 `04cec83`、I6a `f00d549`、I6b `934a8ed`、I6c `1165fdb`、I6d `9fa2028`、I6e `9b046d5`、I6f `d4a9068`、I7 `ada0613`、I8a（本批）。
+状态：**I1–I8a 已完成**（前序批次已推送并经 CI success；I8a 测试提交 `458f0c7` 与本批文档随本批推送并监控 CI），I6a–I6f、I7 及页面/后台批次 Reviewer Gate 均 Pass；**I8b（en 浅色 6 张视觉基线）与 i18n 收尾待后续**。已完成提交：I1/I2 基础 `c4b4030`、I2b/I3/I3b `9cca72a`、I4/I4b `4b1d611`、I5 `04cec83`、I6a `f00d549`、I6b `934a8ed`、I6c `1165fdb`、I6d `9fa2028`、I6e `9b046d5`、I6f `d4a9068`、I7 `ada0613`、I8a `458f0c7`。
 
 - [x] I1/I2 基础设施与前端门禁：`@nuxtjs/i18n@10.8.0`（zh-CN 默认无前缀 + `/en`，cookie `afdian_locale`，`NUXT_PUBLIC_I18N_ENABLED=false` 回退）、localeDetector、服务端 `translateServer`/`getRequestLocale`/`getWebRequestLocale`、SEO/hreflang、`error.vue`、门禁 locale 前缀、基线/视觉脚本更新
 - [x] I2b/I3/I3b 回调与服务端门禁本地化、认证/公共页 8 页文案抽取、语言切换器挂载与持久化、认证页 zh 浅/暗基线重采、真实浏览器审计

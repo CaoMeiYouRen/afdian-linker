@@ -17,6 +17,10 @@ const baseURL = `http://127.0.0.1:${port}`
 const update = process.argv.includes('--update')
 const grepArg = process.argv.find((arg) => arg.startsWith('--grep='))
 const grep = grepArg ? grepArg.slice('--grep='.length) : ''
+const casesArg = process.argv.find((arg) => arg.startsWith('--cases='))
+const cases = casesArg
+    ? casesArg.slice('--cases='.length).split(',').map((name) => name.trim()).filter(Boolean)
+    : []
 const themeArg = process.argv.find((arg) => arg.startsWith('--theme='))
 const theme = (themeArg ? themeArg.slice('--theme='.length) : (process.env.VISUAL_THEME || 'light')).trim().toLowerCase()
 if (theme !== 'light' && theme !== 'dark') {
@@ -27,6 +31,59 @@ const locale = (localeArg ? localeArg.slice('--locale='.length) : (process.env.V
 const localeSuffix = locale === 'zh-CN' ? '' : `-${locale.split('-')[0].toLowerCase()}`
 const baselineSuffix = `${localeSuffix}${theme === 'dark' ? '-dark' : ''}`
 const colorScheme = theme === 'dark' ? 'dark' : 'light'
+const isEnglish = locale.toLowerCase() === 'en' || locale.toLowerCase().startsWith('en-')
+const localePrefix = isEnglish ? '/en' : ''
+
+function localizedRoute(route) {
+    if (!localePrefix) {
+        return route
+    }
+    return route === '/' ? localePrefix : `${localePrefix}${route}`
+}
+
+const uiText = isEnglish
+    ? {
+        login: 'Sign in',
+        register: 'Sign up',
+        forgotPassword: 'Forgot password',
+        resetPassword: 'Reset password',
+        about: 'About afdian-linker',
+        homeWelcome: 'Welcome to Afdian Linker',
+        checkout: 'Support Our Work',
+        profile: 'Profile',
+        orders: 'My Orders',
+        ordersDialog: 'Order Details',
+        orderNo: 'Order No.',
+        viewDetails: 'View order details',
+        viewOrder: 'View Order',
+        adminOrders: 'Recent Orders',
+        adminPlans: 'Plans',
+        adminUsers: 'User Management',
+        adminCodes: 'Verification Codes',
+        adminWebhookLogs: 'Webhook Logs',
+        loginButton: 'Sign in',
+    }
+    : {
+        login: '登录',
+        register: '注册',
+        forgotPassword: '找回密码',
+        resetPassword: '重置密码',
+        about: '关于 afdian-linker',
+        homeWelcome: '欢迎使用爱发电助手',
+        checkout: '支持我们的工作',
+        profile: '个人资料',
+        orders: '我的订单',
+        ordersDialog: '订单详情',
+        orderNo: '订单号',
+        viewDetails: '查看订单详情',
+        viewOrder: '查看订单',
+        adminOrders: '最近订单',
+        adminPlans: '方案列表',
+        adminUsers: '用户管理',
+        adminCodes: '验证码列表',
+        adminWebhookLogs: 'Webhook日志',
+        loginButton: '登录',
+    }
 const maxDiffPixels = 100
 const channelThreshold = 16
 
@@ -351,6 +408,9 @@ async function stableScreenshot(page, options = {}, label = '') {
 }
 
 function matches(name) {
+    if (cases.length) {
+        return cases.includes(name)
+    }
     if (!grep) {
         return true
     }
@@ -466,8 +526,9 @@ async function openDrawer(page) {
 
 async function navigateSidebar(page, route, waitText) {
     await openDrawer(page)
-    await page.locator(`a[href="${route}"]`).click()
-    await page.waitForURL(`**${route}`, { timeout: 15000 })
+    const localized = localizedRoute(route)
+    await page.locator(`a[href="${localized}"]`).click()
+    await page.waitForURL(`**${localized}`, { timeout: 15000 })
     if (waitText) {
         await page.getByText(waitText, { exact: false }).first().waitFor({ state: 'visible', timeout: 15000 })
     }
@@ -476,11 +537,11 @@ async function navigateSidebar(page, route, waitText) {
 }
 
 async function loginAsAdmin(page) {
-    await page.goto(`${baseURL}/login`, { waitUntil: 'networkidle' })
+    await page.goto(`${baseURL}${localizedRoute('/login')}`, { waitUntil: 'networkidle' })
     await page.locator('input[name="username"]').fill('visual_admin')
     await page.locator('input[name="password"]').fill('visual-password')
-    await page.getByRole('button', { name: '登录', exact: true }).click()
-    await page.waitForURL(`${baseURL}/`, { timeout: 15000 })
+    await page.getByRole('button', { name: uiText.loginButton, exact: true }).click()
+    await page.waitForURL(`${baseURL}${localizedRoute('/')}`, { timeout: 15000 })
     await page.waitForLoadState('networkidle')
     // 等待登录成功的 caomei-ui Toast（duration=3000）消失，避免 Toast 进入基线。
     await page.locator('.caomei-toast').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {})
@@ -507,33 +568,33 @@ async function captureAuthenticatedPages(page) {
     await loginAsAdmin(page)
     await openDrawer(page)
     if (matches('home')) {
-        await page.getByText('欢迎使用爱发电助手', { exact: false }).first().waitFor({ state: 'visible', timeout: 15000 })
+        await page.getByText(uiText.homeWelcome, { exact: false }).first().waitFor({ state: 'visible', timeout: 15000 })
         await capturePage(page, 'home')
     }
     if (matches('checkout')) {
-        await navigateSidebar(page, '/checkout', '支持我们的工作')
+        await navigateSidebar(page, '/checkout', uiText.checkout)
         await capturePage(page, 'checkout')
     }
     if (matches('profile')) {
-        await navigateSidebar(page, '/profile', '个人资料')
+        await navigateSidebar(page, '/profile', uiText.profile)
         await capturePage(page, 'profile')
     }
     if (anyMatches(['orders', 'orders-dialog', 'order-detail'])) {
-        await navigateSidebar(page, '/orders', '我的订单')
+        await navigateSidebar(page, '/orders', uiText.orders)
         if (matches('orders')) {
             await capturePage(page, 'orders')
         }
         if (anyMatches(['orders-dialog', 'order-detail'])) {
-            await page.getByRole('button', { name: '查看订单详情' }).first().click()
-            await page.getByText('订单详情', { exact: true }).first().waitFor({ state: 'visible', timeout: 10000 })
+            await page.getByRole('button', { name: uiText.viewDetails }).first().click()
+            await page.getByText(uiText.ordersDialog, { exact: true }).first().waitFor({ state: 'visible', timeout: 10000 })
             await page.waitForTimeout(400)
             if (matches('orders-dialog')) {
                 await capturePage(page, 'orders-dialog', { fullPage: false })
             }
             if (matches('order-detail')) {
-                await page.getByRole('button', { name: '查看订单', exact: true }).click()
-                await page.waitForURL('**/orders/order-1', { timeout: 10000 })
-                await page.getByText('订单号', { exact: true }).first().waitFor({ state: 'visible', timeout: 10000 })
+                await page.getByRole('button', { name: uiText.viewOrder, exact: true }).click()
+                await page.waitForURL(`**${localizedRoute('/orders/order-1')}`, { timeout: 10000 })
+                await page.getByText(uiText.orderNo, { exact: true }).first().waitFor({ state: 'visible', timeout: 10000 })
                 await page.waitForLoadState('networkidle')
                 await page.waitForTimeout(400)
                 await capturePage(page, 'order-detail')
@@ -545,15 +606,15 @@ async function captureAuthenticatedPages(page) {
         }
     }
     if (matches('about')) {
-        await navigateSidebar(page, '/about', '关于 afdian-linker')
+        await navigateSidebar(page, '/about', uiText.about)
         await capturePage(page, 'about')
     }
     const adminPages = [
-        ['admin-orders', '/admin/orders', '最近订单'],
-        ['admin-plans', '/admin/plans', '方案列表'],
-        ['admin-users', '/admin/users', '用户管理'],
-        ['admin-verification-codes', '/admin/verification-codes', '验证码列表'],
-        ['admin-webhook-logs', '/admin/webhook-logs', 'Webhook日志'],
+        ['admin-orders', '/admin/orders', uiText.adminOrders],
+        ['admin-plans', '/admin/plans', uiText.adminPlans],
+        ['admin-users', '/admin/users', uiText.adminUsers],
+        ['admin-verification-codes', '/admin/verification-codes', uiText.adminCodes],
+        ['admin-webhook-logs', '/admin/webhook-logs', uiText.adminWebhookLogs],
     ]
     for (const [name, route, waitText] of adminPages) {
         if (!matches(name)) {
@@ -608,6 +669,9 @@ async function run() {
         if (theme === 'dark') {
             await context.addCookies([{ name: 'afdian_theme', value: 'dark', url: baseURL }])
         }
+        if (isEnglish) {
+            await context.addCookies([{ name: 'afdian_locale', value: 'en', url: baseURL }])
+        }
         const page = await context.newPage()
         const pageErrors = []
         page.on('pageerror', (error) => {
@@ -615,11 +679,11 @@ async function run() {
             writeErr(`[pageerror] ${error.message}`)
         })
         await attachApiMocks(page)
-        await capturePublicPage(page, 'login', '/login', '登录')
-        await capturePublicPage(page, 'register', '/register', '注册')
-        await capturePublicPage(page, 'forgot-password', '/forgot-password', '找回密码')
-        await capturePublicPage(page, 'reset-password', '/reset-password?token=visual-token', '重置密码')
-        await capturePublicPage(page, 'about-public', '/about', '关于 afdian-linker')
+        await capturePublicPage(page, 'login', localizedRoute('/login'), uiText.login)
+        await capturePublicPage(page, 'register', localizedRoute('/register'), uiText.register)
+        await capturePublicPage(page, 'forgot-password', localizedRoute('/forgot-password'), uiText.forgotPassword)
+        await capturePublicPage(page, 'reset-password', `${localizedRoute('/reset-password')}?token=visual-token`, uiText.resetPassword)
+        await capturePublicPage(page, 'about-public', localizedRoute('/about'), uiText.about)
         if (matches('login-mobile')) {
             const mobileContext = await browser.newContext({
                 viewport: { width: 390, height: 844 },
@@ -632,9 +696,12 @@ async function run() {
             if (theme === 'dark') {
                 await mobileContext.addCookies([{ name: 'afdian_theme', value: 'dark', url: baseURL }])
             }
+            if (isEnglish) {
+                await mobileContext.addCookies([{ name: 'afdian_locale', value: 'en', url: baseURL }])
+            }
             const mobilePage = await mobileContext.newPage()
             await attachApiMocks(mobilePage)
-            await capturePublicPage(mobilePage, 'login-mobile', '/login', '登录')
+            await capturePublicPage(mobilePage, 'login-mobile', localizedRoute('/login'), uiText.login)
             await mobileContext.close()
         }
         await captureAuthenticatedPages(page)

@@ -27,7 +27,7 @@
     node scripts/testing/visual-baseline.mjs --theme=dark --update
     ```
 
-- 基线文件：`tests/visual/__screenshots__/*.png`（浅色）与 `tests/visual/__screenshots__/*-dark.png`（暗色；`--theme=dark` 时自动追加以 `-dark`）；`--locale=<locale>` 参数已支持（非 `zh-CN` 时追加以语言简称，如 `-en`；英文基线在后续 i18n 阶段启用）；失败时的实际截图写入 `test-results/visual/*.actual.png`。
+- 基线文件：`tests/visual/__screenshots__/*.png`（浅色）与 `tests/visual/__screenshots__/*-dark.png`（暗色；`--theme=dark` 时自动追加以 `-dark`）；`--locale=<locale>` 支持 `zh-CN`/`en`（非 `zh-CN` 时文件名加语言简称，如 `-en`，并使用 `/en` 路由、`afdian_locale` cookie 与英文等待文本）；`--cases=<a,b>` 可按精确用例名选择捕获；失败时的实际截图写入 `test-results/visual/*.actual.png`。
 - 主题验收：脚本启动时会以 `auto` 模式分别在系统浅色/深色上下文断言 `--caomei-color-primary`（#1976d2 / #60a5fa）、`--caomei-color-primary-foreground`、`--caomei-radius-md`=4px、`--caomei-font-sans` 含 Roboto，确保品牌 token 在 auto 浅/暗场景都生效。
 - 脚本通过 `playwright-core` 启动真实 Chromium；不会安装依赖。若默认 Chromium 不可用，可设置 `VISUAL_CHROMIUM_EXECUTABLE` 指向 Chromium/Chrome 可执行文件；`VISUAL_PORT` 可覆盖默认端口 `3103`。
 
@@ -65,7 +65,7 @@
 
 ## 未覆盖边界（阶段 0 明确接受）
 
-- 暗色主题已按 T3 Phase D 补齐 18 张基线（自动/手动切换、对比度与 320×640 等更窄视口见 T4 扩展）；i18n/多语言文案仍后置；
+- 暗色主题已按 T3 Phase D 补齐 18 张 zh-CN 基线；i18n zh/en 文案与 I8b 6 张 en 浅色基线已完成；`en` × 暗色与完整 18 页 en 矩阵、自动/手动切换/对比度与 320×640 等更窄视口留 T4；
 - 除 `login-mobile` 外的移动端/平板视口；
 - 除 `orders-dialog` 外的弹窗/下拉/Toast 展开态；
 - 表单校验错误态、加载态、空数据态、分页/排序交互、hover/focus 态；
@@ -175,3 +175,11 @@
 
 - I5 抽取后台 5 页（admin/orders、admin/plans、admin/users、admin/verification-codes、admin/webhook-logs）文案/表头/弹窗/Toast，并改为 `useAppFormat` 的本地化日期/货币/状态/渠道与 `usePageSeo`。
 - 后台中文文案与格式与改造前一致：34 张既有 zh 浅/暗基线经复跑保持 18/18 PASS、diffPixels=0，未更新基线；英文后台页面由浏览器审计覆盖（见 `artifacts/ui-audit/i5-admin-i18n-audit.*`）。
+
+
+## T3 Phase I8b en 浅色基线（2026-12-24）
+
+- 脚本 `--locale=en` 使用 `/en` 路由前缀、`afdian_locale=en` cookie 与英文等待文本（登录/首页/赞助/订单/个人中心/后台订单），新增 `--cases=login,home,checkout,orders,profile,admin-orders --update` 精确生成 6 张 en 浅色基线（`login-en.png`、`home-en.png`、`checkout-en.png`、`orders-en.png`、`profile-en.png`、`admin-orders-en.png`），未改动既有 36 张 zh 浅/暗基线。
+- 归因：英文文案、locale-aware 日期/货币/订单状态显示与语言切换器在英文路由下的预期渲染；基线首次建立（无旧 en 基线可 diff）。更新后连续两次 `--locale=en --cases=...` 比对 6/6 PASS、`diffPixels=0`（日志 `/tmp/opencode/i8b-en-compare1.log`、`i8b-en-compare2.log`）；zh 浅/暗 36 张复跑保持 18/18 PASS、0 diff。
+- 真实浏览器审计（生产 `.output`、桌面 1440×900 + 移动 390×844，`/tmp/opencode/i8b-audit.log`）：6 个英文页面文案、无横向溢出、无 pageerror/console error；证据 `artifacts/ui-audit/i8b-en-light-visual-audit.md/.json` 与 `screenshots/i8b-*-en.png`。
+- en 暗色与完整 en 18 页矩阵按 T3 边界留 T4；英文翻译人工审校清单见 [docs/i18n-translation-review.md](../../docs/i18n-translation-review.md)。

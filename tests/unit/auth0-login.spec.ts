@@ -64,13 +64,17 @@ process.env.VITE_AUTH0_CLIENT_ID = 'test-client-id'
 
 const { default: handler } = await import('@/server/api/auth/auth0-login.post')
 
-function makeEvent() {
-    return { body: { token: 'fake-token' } } as any
+function makeEvent(headers: Record<string, string> = {}) {
+    return {
+        body: { token: 'fake-token' },
+        node: { req: { headers } },
+        headers: new Headers(headers),
+    } as any
 }
 
-async function loginWith(payload: Record<string, unknown>) {
+async function loginWith(payload: Record<string, unknown>, headers: Record<string, string> = {}) {
     mocks.payload.value = payload
-    return handler(makeEvent())
+    return handler(makeEvent(headers))
 }
 
 describe('Auth0 login account linking', () => {
@@ -179,4 +183,93 @@ describe('Auth0 login account linking', () => {
 
         expect(mocks.setAuthSession).not.toHaveBeenCalled()
     })
+    it('本地化第三方登录错误并携带稳定 code', async () => {
+        mocks.users.push({
+            id: 'other',
+            email: 'user@example.com',
+            auth0Id: 'auth0|other',
+            emailVerified: true,
+            role: 'USER',
+        })
+        await expect(loginWith({
+            sub: 'auth0|provider-user',
+            email: 'user@example.com',
+            email_verified: true,
+            name: 'User',
+        }, { 'accept-language': 'en' })).rejects.toMatchObject({
+            statusCode: 409,
+            message: 'This email is already linked to another third-party account; please use the original sign-in method',
+            data: { code: 'AUTH_EMAIL_ALREADY_BOUND' },
+        })
+        await expect(loginWith({
+            sub: 'auth0|provider-user',
+            email: 'user@example.com',
+            email_verified: true,
+            name: 'User',
+        })).rejects.toMatchObject({
+            statusCode: 409,
+            message: '该邮箱已绑定其他第三方账号，请使用原登录方式',
+            data: { code: 'AUTH_EMAIL_ALREADY_BOUND' },
+        })
+
+        mocks.users.length = 0
+        mocks.users.push({ id: 'local', email: 'local@example.com', emailVerified: false, role: 'USER' })
+        await expect(loginWith({
+            sub: 'auth0|provider-user',
+            email: 'local@example.com',
+            email_verified: true,
+            name: 'User',
+        }, { cookie: 'afdian_locale=en' })).rejects.toMatchObject({
+            statusCode: 409,
+            message: expect.stringContaining('has not verified its email'),
+            data: { code: 'AUTH_LOCAL_EMAIL_UNVERIFIED' },
+        })
+
+        mocks.users.length = 0
+        await expect(loginWith({
+            email: 'new@example.com',
+            email_verified: true,
+            name: 'New User',
+        }, { 'accept-language': 'en' })).rejects.toMatchObject({
+            statusCode: 401,
+            message: 'Invalid Auth0 identity',
+            data: { code: 'AUTH_INVALID_AUTH0_IDENTITY' },
+        })
+    })
+
+    it('本地化封禁、校验缺失 token 与成功消息', async () => {
+        mocks.users.push({ id: 'banned', auth0Id: 'auth0|banned', email: 'b@example.com', emailVerified: true, banned: true, role: 'USER' })
+        await expect(loginWith({
+            sub: 'auth0|banned',
+            email: 'b@example.com',
+            email_verified: true,
+            name: 'Banned',
+        }, { 'accept-language': 'en' })).rejects.toMatchObject({
+            statusCode: 403,
+            message: 'This account has been banned',
+            data: { code: 'AUTH_ACCOUNT_BANNED' },
+        })
+
+        mocks.users.length = 0
+        await expect(handler({
+            body: { token: '' },
+            node: { req: { headers: { 'accept-language': 'en' } } },
+            headers: new Headers({ 'accept-language': 'en' }),
+        } as any)).rejects.toMatchObject({
+            statusCode: 400,
+            message: 'Missing token',
+            data: expect.objectContaining({ code: 'VALIDATION_ERROR', issues: [expect.objectContaining({ message: 'Missing token' })] }),
+        })
+
+        mocks.users.length = 0
+        const okEn = await loginWith({
+            sub: 'auth0|new-user',
+            email: 'new@example.com',
+            email_verified: true,
+            name: 'New User',
+        }, { 'accept-language': 'en' })
+        expect(okEn.statusCode).toBe(200)
+        expect(okEn.message).toBe('Signed in successfully')
+    })
+
 })

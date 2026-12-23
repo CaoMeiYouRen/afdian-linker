@@ -130,3 +130,12 @@
 - 全量 `--update` 重采 18 张，但仅 13 张默认布局基线内容变化（5 张认证 PNG 字节未变、0 diff）；连续两次全量 `node scripts/testing/visual-baseline.mjs`：18/18 PASS、全部 `diffPixels=0`（`/tmp/opencode/s6-final-visual1.log`、`s6-final-visual2.log`），阈值未放宽。
 - 真实浏览器回归（生产 `.output`、Chromium 1259）：S3 认证探针（`/tmp/opencode/s6-final-s3-auth-interaction.mjs.log`）、S4 应用壳/用户页探针（`s6-final-s4-app-interaction.mjs.log`，`pageErrors=[]`/`consoleErrors=[]`）、S5 后台探针（`s6-final-s5-admin-interaction.mjs.log`，`pageErrors=[]`/`consoleErrors=[]`）全部 PASS。
 - 质量门：`pnpm install --frozen-lockfile`、lint、typecheck、test（10 文件/54 例）、build（`/tmp/opencode/s6-build2.log`）、stylelint、lint-md/链接、`git diff --check` 通过。
+
+## T3 Phase D2b 浅色基线归因更新（2026-12-23）
+
+- 变更来源：D1 主题基础设施（`caomeiUI.darkMode: 'class'`、首屏主题脚本、`ThemeToggle` 组件）、D2a 布局与认证页暗色适配（`layouts/default.vue` 顶栏加入 `ThemeToggle`、`layouts/blank.vue` 右上角 fixed `ThemeToggle`、`components/auth-page-card.vue` 卡片背景/阴影改用语义 token/`--caomei-shadow-md`、`pages/login.vue` 卡片/OAuth 按钮/次要链接改用 `--caomei-color-primary`/`primary-foreground`/`primary-text`、`pages/change-password.vue` 卡片/链接同口径、默认布局背景 `#f5f7fb`→`--caomei-color-bg-elevated`、侧栏 `#fff`→`--caomei-color-bg`、header 文字/hover 改用 `primary-foreground`）。
+- 更新前差异（未更新比对，`/tmp/opencode/d2a-visual-before.log`）：
+  - 默认布局 13 页：各约 132–135px，均集中在顶栏新增 36px 主题切换图标按钮区域（另有布局背景 token 对齐的极小像素变化）。
+  - 认证页：`login` 2,486px、`register` 2,661px、`forgot-password` 1,950px、`reset-password` 2,126px、`login-mobile` 1,135px，覆盖右上角主题切换按钮、卡片背景/阴影 token 及登录页 OAuth 按钮/次要链接颜色由固定值改为语义 token 后的预期变化。
+- 归因更新：18 张浅色 PNG 分 3 个子提交更新（默认布局 7 张 + 6 张、认证页 5 张）；未修改阈值（`maxDiffPixels=100`、`channelThreshold=16`）。`change-password.vue` 不在现有 18 张基线页面列表内，其浅/暗验证在 D4 真实浏览器证据中补充。
+- 验证：更新后连续两次 `node scripts/testing/visual-baseline.mjs`：18/18 PASS（第一次 `admin-verification-codes` 3px ≤100 阈值，其余 0px；第二次全部 0px；日志 `d2b-visual-compare1.log`、`d2b-visual-compare2.log`）。

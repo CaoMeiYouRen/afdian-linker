@@ -1,31 +1,23 @@
 import type { H3Event } from 'h3'
 import { getBetterAuthSession, isUserBanned, toSessionUser, type AuthSessionUser } from './auth-session'
 import { safeCompare } from './security'
+import { createLocalizedError } from './i18n'
 import { UserRole } from '@/types/user'
 
 export async function requireAuth(event: H3Event): Promise<AuthSessionUser> {
     const cached = event.context.auth as AuthSessionUser | undefined
     if (cached?.id) {
         if (isUserBanned(cached)) {
-            throw createError({
-                statusCode: 403,
-                message: '账号已被封禁',
-            })
+            throw createLocalizedError(event, 403, 'AUTH_ACCOUNT_BANNED', 'errors.AUTH_ACCOUNT_BANNED')
         }
         return cached
     }
     const result = await getBetterAuthSession(event)
     if (!result?.user) {
-        throw createError({
-            statusCode: 401,
-            message: '请先登录',
-        })
+        throw createLocalizedError(event, 401, 'AUTH_NEED_LOGIN', 'errors.AUTH_NEED_LOGIN')
     }
     if (isUserBanned(result.user)) {
-        throw createError({
-            statusCode: 403,
-            message: '账号已被封禁',
-        })
+        throw createLocalizedError(event, 403, 'AUTH_ACCOUNT_BANNED', 'errors.AUTH_ACCOUNT_BANNED')
     }
     const auth = toSessionUser(result.user)
     event.context.auth = auth
@@ -35,10 +27,7 @@ export async function requireAuth(event: H3Event): Promise<AuthSessionUser> {
 export async function requireAdmin(event: H3Event): Promise<AuthSessionUser> {
     const auth = await requireAuth(event)
     if (auth.role !== UserRole.ADMIN) {
-        throw createError({
-            statusCode: 403,
-            message: '需要管理员权限',
-        })
+        throw createLocalizedError(event, 403, 'AUTH_FORBIDDEN_ADMIN', 'errors.AUTH_FORBIDDEN_ADMIN')
     }
     return auth
 }

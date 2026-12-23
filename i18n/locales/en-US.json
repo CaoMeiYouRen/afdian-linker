@@ -115,7 +115,10 @@
     "confirmNewPasswordRequired": "Please confirm your new password",
     "tokenInvalid": "Invalid reset link",
     "tokenTooLong": "Reset link is too long",
-    "planIdInvalid": "Invalid plan ID"
+    "planIdInvalid": "Invalid plan ID",
+    "usernameTooLong": "Username must be at most 255 characters",
+    "nicknameTooLong": "Nickname must be at most 255 characters",
+    "unknownField": "Request contains an invalid field"
   },
   "errors": {
     "AUTH_INVALID_CREDENTIALS": "Invalid username or password",

@@ -115,7 +115,10 @@
     "confirmNewPasswordRequired": "请确认新密码",
     "tokenInvalid": "无效的重置链接",
     "tokenTooLong": "重置链接过长",
-    "planIdInvalid": "无效的方案 ID"
+    "planIdInvalid": "无效的方案 ID",
+    "usernameTooLong": "用户名长度不能超过255个字符",
+    "nicknameTooLong": "昵称长度不能超过255个字符",
+    "unknownField": "请求包含无效字段"
   },
   "errors": {
     "AUTH_INVALID_CREDENTIALS": "用户名或密码错误",

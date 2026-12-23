@@ -241,7 +241,13 @@ describe('认证路由安全语义', () => {
         await expect(loginHandler(makeEvent({ username: '', password: '' }, { 'accept-language': 'en-US' }))).rejects.toMatchObject({
             statusCode: 400,
             message: 'Username is required, Password is required',
-            data: expect.objectContaining({ code: 'VALIDATION_ERROR', issues: expect.any(Array) }),
+            data: expect.objectContaining({
+                code: 'VALIDATION_ERROR',
+                issues: [
+                    expect.objectContaining({ path: ['username'], message: 'Username is required' }),
+                    expect.objectContaining({ path: ['password'], message: 'Password is required' }),
+                ],
+            }),
         })
         await expect(loginHandler(makeEvent({ username: '', password: '' }))).rejects.toMatchObject({
             statusCode: 400,

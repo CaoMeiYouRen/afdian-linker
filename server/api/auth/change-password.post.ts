@@ -10,7 +10,7 @@ import { MIN_PASSWORD_LENGTH } from '@/server/utils/security'
 import { createLocalizedError, createLocalizedValidationError, translateServer } from '@/server/utils/i18n'
 
 const schema = z.object({
-    oldPassword: z.string({ error: 'validation.currentPasswordRequired' }).max(255).optional().default(''),
+    oldPassword: z.string({ error: 'validation.currentPasswordRequired' }).max(255, 'validation.passwordTooLong').optional().default(''),
     newPassword: z.string({ error: 'validation.newPasswordRequired' }).min(MIN_PASSWORD_LENGTH, 'validation.passwordTooShort').max(255, 'validation.passwordTooLong'),
 })
 

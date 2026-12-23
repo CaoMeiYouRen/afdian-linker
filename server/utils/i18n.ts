@@ -106,14 +106,16 @@ export function createLocalizedError(
     })
 }
 
+function translateValidationIssue(event: H3Event, issue: { message?: string }, params: MessageParams = {}): string {
+    const message = issue.message || ''
+    if (!message) {
+        return translateServer(event, 'validation.emailInvalid', params)
+    }
+    return message.includes('.') ? translateServer(event, message, params) : message
+}
+
 export function formatValidationError(event: H3Event, issues: Array<{ message?: string }>, params: MessageParams = {}): string {
-    return issues.map((issue) => {
-        const message = issue.message || ''
-        if (!message) {
-            return translateServer(event, 'validation.emailInvalid', params)
-        }
-        return message.includes('.') ? translateServer(event, message, params) : message
-    }).join(', ')
+    return issues.map((issue) => translateValidationIssue(event, issue, params)).join(', ')
 }
 
 export function createLocalizedValidationError(
@@ -121,12 +123,16 @@ export function createLocalizedValidationError(
     issues: Array<{ message?: string }>,
     params: MessageParams = {},
 ) {
+    const localizedIssues = issues.map((issue) => ({
+        ...issue,
+        message: translateValidationIssue(event, issue, params),
+    }))
     return createError({
         statusCode: 400,
-        message: formatValidationError(event, issues, params),
+        message: formatValidationError(event, localizedIssues, params),
         data: {
             code: 'VALIDATION_ERROR',
-            issues,
+            issues: localizedIssues,
         },
     })
 }

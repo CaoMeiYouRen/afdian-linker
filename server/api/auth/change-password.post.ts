@@ -7,10 +7,11 @@ import { getAuth } from '@/server/utils/auth-instance'
 import { applyBetterAuthHeaders, toWebHeaders } from '@/server/utils/auth-session'
 import { requireAuth } from '@/server/utils/auth'
 import { MIN_PASSWORD_LENGTH } from '@/server/utils/security'
+import { createLocalizedError, createLocalizedValidationError, translateServer } from '@/server/utils/i18n'
 
 const schema = z.object({
-    oldPassword: z.string().max(255).optional().default(''),
-    newPassword: z.string().min(MIN_PASSWORD_LENGTH, `密码长度至少为${MIN_PASSWORD_LENGTH}位`).max(255),
+    oldPassword: z.string({ error: 'validation.currentPasswordRequired' }).max(255).optional().default(''),
+    newPassword: z.string({ error: 'validation.newPasswordRequired' }).min(MIN_PASSWORD_LENGTH, 'validation.passwordTooShort').max(255, 'validation.passwordTooLong'),
 })
 
 export default defineEventHandler(async (event) => {
@@ -22,7 +23,7 @@ export default defineEventHandler(async (event) => {
         const authInstance = getAuth()
 
         if (!body.oldPassword) {
-            throw createError({ statusCode: 400, message: '请输入当前密码' })
+            throw createLocalizedError(event, 400, 'AUTH_CURRENT_PASSWORD_REQUIRED', 'errors.AUTH_CURRENT_PASSWORD_REQUIRED')
         }
         try {
             const { headers } = await authInstance.api.changePassword({
@@ -39,7 +40,7 @@ export default defineEventHandler(async (event) => {
             const code = error?.body?.code || error?.code || ''
             const statusCode = error?.statusCode || 400
             if (code === 'INVALID_PASSWORD') {
-                throw createError({ statusCode: 401, message: '当前密码不正确' })
+                throw createLocalizedError(event, 401, 'AUTH_CURRENT_PASSWORD_INCORRECT', 'errors.AUTH_CURRENT_PASSWORD_INCORRECT')
             }
             if (code === 'CREDENTIAL_ACCOUNT_NOT_FOUND') {
                 // 第三方登录创建的账号尚无 credential account，允许当前会话直接设置密码
@@ -53,23 +54,19 @@ export default defineEventHandler(async (event) => {
                     })
                     applyBetterAuthHeaders(event, headers)
                 } else {
-                    throw createError({ statusCode: 400, message: '当前账号未设置密码' })
+                    throw createLocalizedError(event, 400, 'AUTH_NO_PASSWORD_SET', 'errors.AUTH_NO_PASSWORD_SET')
                 }
             } else {
-                throw createError({ statusCode, message: error?.body?.message || '密码修改失败' })
+                throw createLocalizedError(event, statusCode, 'AUTH_PASSWORD_CHANGE_FAILED', 'errors.AUTH_PASSWORD_CHANGE_FAILED')
             }
         }
 
         const dataSource = await getDataSource()
         await dataSource.getRepository(User).update(userId, { initialPassword: false })
-        return createApiResponse({ success: true }, 200, '密码修改成功')
+        return createApiResponse({ success: true }, 200, translateServer(event, 'errors.AUTH_PASSWORD_CHANGE_SUCCESS'))
     } catch (error: any) {
         if (error instanceof z.ZodError) {
-            throw createError({
-                statusCode: 400,
-                message: error.issues.map((e) => e.message).join(', '),
-                data: error.issues,
-            })
+            throw createLocalizedValidationError(event, error.issues, { count: MIN_PASSWORD_LENGTH })
         }
         throw error
     }

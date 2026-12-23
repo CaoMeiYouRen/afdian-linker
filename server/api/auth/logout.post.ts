@@ -4,6 +4,7 @@ import { assertSameOrigin } from '@/server/utils/request'
 import { getAuth } from '@/server/utils/auth-instance'
 import { applyBetterAuthHeaders, toWebHeaders } from '@/server/utils/auth-session'
 import { SESSION_KEY } from '@/server/utils/session'
+import { translateServer } from '@/server/utils/i18n'
 
 export default defineEventHandler(async (event) => {
     assertSameOrigin(event)
@@ -25,5 +26,5 @@ export default defineEventHandler(async (event) => {
     })
     return createApiResponse({
         success: true,
-    }, 200, '登出成功')
+    }, 200, translateServer(event, 'errors.AUTH_LOGOUT_SUCCESS'))
 })

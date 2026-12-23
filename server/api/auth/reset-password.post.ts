@@ -6,11 +6,12 @@ import { assertSameOrigin } from '@/server/utils/request'
 import { createApiResponse } from '@/server/types/api'
 import { getAuth } from '@/server/utils/auth-instance'
 import { MIN_PASSWORD_LENGTH } from '@/server/utils/security'
+import { createLocalizedError, createLocalizedValidationError, translateServer } from '@/server/utils/i18n'
 
 const schema = z.object({
-    token: z.string().min(1, '无效的重置链接').max(4096, '重置链接过长'),
-    password: z.string().min(MIN_PASSWORD_LENGTH, `密码长度至少为${MIN_PASSWORD_LENGTH}位`).max(255, '密码长度不能超过255个字符'),
-}).strict()
+    token: z.string({ error: 'validation.tokenInvalid' }).min(1, 'validation.tokenInvalid').max(4096, 'validation.tokenTooLong'),
+    password: z.string({ error: 'validation.passwordRequired' }).min(MIN_PASSWORD_LENGTH, 'validation.passwordTooShort').max(255, 'validation.passwordTooLong'),
+}, { error: 'validation.unknownField' }).strict()
 
 export default defineEventHandler(async (event) => {
     try {
@@ -30,23 +31,16 @@ export default defineEventHandler(async (event) => {
             })
         } catch (error: any) {
             const statusCode = error?.statusCode || 400
-            throw createError({
-                statusCode,
-                message: error?.body?.message || '重置链接已失效或无效',
-            })
+            throw createLocalizedError(event, statusCode, 'AUTH_RESET_LINK_INVALID', 'errors.AUTH_RESET_LINK_INVALID')
         }
         if (userId) {
             const dataSource = await getDataSource()
             await dataSource.getRepository(User).update(userId, { initialPassword: false })
         }
-        return createApiResponse(null, 200, '密码重置成功')
+        return createApiResponse(null, 200, translateServer(event, 'errors.AUTH_RESET_SUCCESS'))
     } catch (error: any) {
         if (error instanceof z.ZodError) {
-            throw createError({
-                statusCode: 400,
-                message: error.issues.map((e) => e.message).join(', '),
-                data: error.issues,
-            })
+            throw createLocalizedValidationError(event, error.issues, { count: MIN_PASSWORD_LENGTH })
         }
         throw error
     }

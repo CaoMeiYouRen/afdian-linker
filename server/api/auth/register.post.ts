@@ -9,15 +9,14 @@ import { getAuth } from '@/server/utils/auth-instance'
 import { applyBetterAuthHeaders, toWebHeaders } from '@/server/utils/auth-session'
 import { MIN_PASSWORD_LENGTH } from '@/server/utils/security'
 import { rateLimit } from '@/server/utils/rate-limit'
+import { createLocalizedError, createLocalizedValidationError, translateServer } from '@/server/utils/i18n'
 
 const schema = z.object({
-    username: z.string().min(1, '用户名不能为空').max(255),
-    nickname: z.string().min(1, '昵称不能为空').max(255),
-    email: z.string().email('邮箱格式不正确').min(1, '邮箱不能为空').max(255),
-    password: z.string().min(MIN_PASSWORD_LENGTH, `密码长度至少为${MIN_PASSWORD_LENGTH}位`).max(255),
+    username: z.string({ error: 'validation.usernameRequired' }).min(1, 'validation.usernameRequired').max(255, 'validation.usernameTooLong'),
+    nickname: z.string({ error: 'validation.nicknameRequired' }).min(1, 'validation.nicknameRequired').max(255, 'validation.nicknameTooLong'),
+    email: z.string({ error: 'validation.emailRequired' }).email('validation.emailInvalid').min(1, 'validation.emailRequired').max(255, 'validation.emailTooLong'),
+    password: z.string({ error: 'validation.passwordRequired' }).min(MIN_PASSWORD_LENGTH, 'validation.passwordTooShort').max(255, 'validation.passwordTooLong'),
 })
-
-const SUCCESS_MESSAGE = '注册成功，请查收验证邮件'
 
 export default defineEventHandler(async (event) => {
     try {
@@ -56,7 +55,7 @@ export default defineEventHandler(async (event) => {
                     role: UserRole.USER,
                 })
             }
-            return createApiResponse(null, 200, SUCCESS_MESSAGE)
+            return createApiResponse(null, 200, translateServer(event, 'errors.AUTH_REGISTER_SUCCESS'))
         } catch (error: any) {
             const code = error?.body?.code || error?.code || ''
             const isDuplicate = typeof code === 'string' && (
@@ -67,21 +66,17 @@ export default defineEventHandler(async (event) => {
             if (isDuplicate) {
                 // 与成功注册保持同样的耗时与响应，避免用户名/邮箱枚举
                 await bcrypt.hash(password, 10).catch(() => undefined)
-                return createApiResponse(null, 200, SUCCESS_MESSAGE)
+                return createApiResponse(null, 200, translateServer(event, 'errors.AUTH_REGISTER_SUCCESS'))
             }
             throw error
         }
     } catch (error: any) {
         if (error instanceof ZodError || error instanceof z.ZodError) {
-            throw createError({
-                statusCode: 400,
-                message: error.issues.map((e) => e.message).join(', '),
-                data: error.issues,
-            })
+            throw createLocalizedValidationError(event, error.issues, { count: MIN_PASSWORD_LENGTH })
         }
         if (error?.statusCode && error?.statusCode < 500) {
             throw error
         }
-        throw createError({ statusCode: 500, message: '注册失败，请稍后重试' })
+        throw createLocalizedError(event, 500, 'AUTH_REGISTER_FAILED', 'errors.AUTH_REGISTER_FAILED')
     }
 })

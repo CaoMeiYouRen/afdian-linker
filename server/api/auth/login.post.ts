@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { createLocalizedError, createLocalizedValidationError, translateServer } from '@/server/utils/i18n'
 import { getDataSource } from '@/server/utils/database'
 import { User } from '@/server/entities/user'
 import { assertSameOrigin } from '@/server/utils/request'
@@ -9,8 +10,8 @@ import { revokeUserSessions } from '@/server/utils/session'
 import { rateLimit } from '@/server/utils/rate-limit'
 
 const loginSchema = z.object({
-    username: z.string().min(1).max(255),
-    password: z.string().min(1).max(255),
+    username: z.string({ error: 'validation.usernameRequired' }).min(1, 'validation.usernameRequired').max(255, 'validation.usernameTooLong'),
+    password: z.string({ error: 'validation.passwordRequired' }).min(1, 'validation.passwordRequired').max(255, 'validation.passwordTooLong'),
 })
 
 export default defineEventHandler(async (event) => {
@@ -37,11 +38,11 @@ export default defineEventHandler(async (event) => {
         const userRepo = dataSource.getRepository(User)
         const user = await userRepo.findOneBy({ id: response.user.id })
         if (!user) {
-            throw createError({ statusCode: 401, message: '用户名或密码错误' })
+            throw createLocalizedError(event, 401, 'AUTH_INVALID_CREDENTIALS', 'errors.AUTH_INVALID_CREDENTIALS')
         }
         if (isUserBanned(user)) {
             await revokeUserSessions(user.id)
-            throw createError({ statusCode: 403, message: '账号已被封禁' })
+            throw createLocalizedError(event, 403, 'AUTH_ACCOUNT_BANNED', 'errors.AUTH_ACCOUNT_BANNED')
         }
         applyBetterAuthHeaders(event, headers)
 
@@ -50,14 +51,10 @@ export default defineEventHandler(async (event) => {
             requireEmailChange: user.initialEmail,
             requireEmailVerification: !user.emailVerified,
             token: response.token || '',
-        }, 200, '登录成功')
+        }, 200, translateServer(event, 'errors.AUTH_LOGIN_SUCCESS'))
     } catch (error: any) {
         if (error instanceof z.ZodError) {
-            throw createError({
-                statusCode: 400,
-                message: error.issues.map((e) => e.message).join(', '),
-                data: error.issues,
-            })
+            throw createLocalizedValidationError(event, error.issues)
         }
         if (error?.statusCode && error?.statusCode < 500 && typeof error?.message === 'string' && !error?.body) {
             throw error
@@ -65,20 +62,11 @@ export default defineEventHandler(async (event) => {
         const statusCode = error?.statusCode || error?.status || 401
         const code = error?.body?.code || error?.code || ''
         if (code === 'EMAIL_NOT_VERIFIED') {
-            throw createError({
-                statusCode: 403,
-                message: '邮箱尚未验证，验证邮件已重新发送，请查收后再登录',
-            })
+            throw createLocalizedError(event, 403, 'AUTH_EMAIL_NOT_VERIFIED', 'errors.AUTH_EMAIL_NOT_VERIFIED')
         }
         if (statusCode === 401 || statusCode === 400 || statusCode === 422) {
-            throw createError({
-                statusCode: 401,
-                message: '用户名或密码错误',
-            })
+            throw createLocalizedError(event, 401, 'AUTH_INVALID_CREDENTIALS', 'errors.AUTH_INVALID_CREDENTIALS')
         }
-        throw createError({
-            statusCode: 500,
-            message: '登录失败，请稍后重试',
-        })
+        throw createLocalizedError(event, 500, 'AUTH_LOGIN_FAILED', 'errors.AUTH_LOGIN_FAILED')
     }
 })

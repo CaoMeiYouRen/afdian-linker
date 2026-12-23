@@ -1,7 +1,7 @@
 # afdian-linker 规划待办（当前阶段与切片）
 
 > 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2、S3、S4、S5 与 S6 均已完成，**caomei-ui 迁移已收口**；Docker 原生多架构与工具链首批升级已推送。
-> **T1 安全加固与账号治理（2026-12-22 用户裁定）与 T2 工程与发布治理（2026-12-23 用户裁定）已完成**；用户裁定顺序为 T1→T2→T3→T4，**T3 暗色/i18n 规划草案已落档待用户裁定（未立项），T4 数据/测试/可访问性基线待后续推进**。
+> **T1 安全加固与账号治理（2026-12-22 用户裁定）与 T2 工程与发布治理（2026-12-23 用户裁定）已完成**；用户裁定顺序为 T1→T2→T3→T4，**T3 暗色/i18n 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行）；当前实施 T3 Phase D 暗色模式（D1–D4），i18n 由后续任务执行，T4 待后续推进**。
 > 详情见 [T1 方案](./2026-12-22-t1-security-better-auth-plan.md)、[T2 方案](./2026-12-23-t2-engineering-release-plan.md)、[技术栈文档](../tech-stack.md)。
 > 当前用户裁定：按方案 B 渐进迁移到 caomei-ui，最终移除 Vuetify 与 PrimeVue（已完成收口）；暗色/i18n 后置。
 > 下一阶段规划草案见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已实施，T3 规划草案 [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md) 已落档待裁定，T4 待后续裁定。
@@ -115,13 +115,30 @@
 - [x] 本地验证：actionlint、release tag 逻辑模拟、lint-md/链接、质量门与本地容器冒烟；V 跳过：无 UI 影响
 - [x] Review Gate 复审通过后推送，并监控本次 push 触发的 Test / Publish Docker Image / Run TODO to Issue 至终态：Test run `51144436419` success、Publish Docker Image run `51144422553` success（Test job 运行 `pnpm test` 16 文件/83 例通过）、Run TODO to Issue run `51144422565` success
 
-## 下一阶段规划（T1/T2 已完成，T3/T4 待用户后续确认）
+## 当前阶段 — T3 暗色模式与 i18n（Phase D 暗色模式，2026-12-23 用户确认方案）
 
-- 现状/遗留/安全与体验盘点、T1–T4 候选、推荐组合与待裁定事项见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已按用户裁定完成，T3（暗色/i18n）规划草案已落档 [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md)（待用户裁定，未立项），T4（数据迁移/测试/可访问性基线）待后续裁定/排期。
+状态：**进行中（仅 Phase D 暗色模式 D1–D4；i18n I1–I8 由后续任务执行）**；方案见 [T3 暗色/i18n 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)。范围/验收（仅暗色）：
+- 默认暗色 `auto` 跟随系统；手动三态 `auto/light/dark` 全局切换（顶栏/认证页）；cookie `afdian_theme`（SameSite=Lax、Path=/、Max-Age 1 年）；`caomeiUI.darkMode: 'class'`；`runtimeConfig.public.themeMode` 默认 `auto`，`NUXT_PUBLIC_THEME_MODE=light` 可强制浅色回退；SSR 无闪烁。
+- 修正 `assets/caomei-theme.css` 浅色/auto/暗色 token 作用域与暗色品牌 token；`assets/base.css` 使用语义 token 与按模式 `color-scheme`；清理 §2.4 硬编码颜色（含 `utils/color.ts` 对比校验）。
+- 视觉基线：18 张浅色基线归因更新（D2b，分 ≤10 文件子提交）+ 18 张 zh-CN 暗色基线（D4b/D4c，9+9）；连续两次全量 PASS；真实浏览器验证首屏无闪烁/无 hydration mismatch、系统偏好/手动切换/持久化/刷新、认证与后台/弹窗/Toast/DataTable/表单、移动/桌面、亮暗；ui-validator 证据留存 `artifacts/ui-audit/`。
+- 不改 `AGENTS.md`、不实现 i18n（I1–I8 后续）、不改 API/认证/数据模型、不自动发布；逐批 ≤10 文件/新增 <800 行、独立 Review Gate、中文 Conventional Commits。
+
+- [ ] D1 主题基础设施（nuxt.config/app.vue/`composables/use-app-theme.ts`/`components/theme-toggle.vue`/主题与基础 CSS/`tests/unit/theme.spec.ts`；含 auto+系统浅色/深色 computed token 断言）
+- [ ] D2a 布局与认证页暗色（layouts/default、layouts/blank、auth-page-card、login、change-password）
+- [ ] D2b 18 张浅色基线归因更新（默认布局 7+6、认证页 5，每子提交 ≤10 文件；连续两次全量 PASS）
+- [ ] D3 用户/后台页暗色（admin/orders、admin/plans、admin/webhook-logs、checkout、index、orders/index、utils/color.ts；浅色基线 0 diff 或归因）
+- [ ] D4a 视觉脚本与 README（`--theme=dark`/通用 `--locale` 参数解析）
+- [ ] D4b/D4c 18 张 zh-CN 暗色基线（9+9，连续两次 PASS）
+- [ ] 对比度抽查、真实浏览器验证（亮/暗/移动/桌面/键盘/持久化/无闪烁）、ui-validator 证据 `artifacts/ui-audit/`
+- [ ] 质量门、独立 Review Gate、中文提交、推送并监控 CI 至终态
+
+## 下一阶段规划（T1/T2 已完成，T3 Phase D 进行中，T4 待后续）
+
+- 现状/遗留/安全与体验盘点、T1–T4 候选、推荐组合与待裁定事项见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已完成；T3 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行），当前仅实施 Phase D 暗色模式（见 [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)），i18n I1–I8 后续执行；T4（数据迁移/测试/可访问性基线）待后续。
 
 ## 跳过/待用户确认
 
-- 暗色主题 / i18n（T3）：用户已裁定后置；2026-12-23 已产出规划草案 [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md)，待用户裁定语言集/路由/默认行为/顺序/覆盖范围等后再立项实施。
+- 暗色主题 / i18n（T3）：用户 2026-12-23 已确认方案（先暗色后 i18n，其余 10 项按草案推荐）；当前仅实施 Phase D 暗色模式，i18n I1–I8 由后续任务执行；详见 [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)。
 - Docker 基础镜像固定 tag/digest、非 root USER、HEALTHCHECK、test/todo workflow Actions 完整 SHA 钉定：T2 评估为低优先可选加固，本轮未实施（Docker Hub Registry 本环境不可达，无法验证 tag/多架构 digest）；保留风险记录，后续需要时再评估。
 - Release/npm 发布：不手动触发 Release/npm 发布（Release 由工作流定时/手动触发其自身流程）；不合并/关闭 PR/issue。
 

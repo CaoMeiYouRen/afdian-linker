@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { createError } from 'h3'
 import { getDataSource } from '@/server/utils/database'
 import { Order, OrderStatus } from '@/server/entities/order'
 import { Plan } from '@/server/entities/plan'
@@ -8,11 +7,12 @@ import { paymentChannels } from '@/server/utils/channels'
 import { createApiResponse } from '@/server/types/api'
 import { assertSameOrigin } from '@/server/utils/request'
 import { requireAuth } from '@/server/utils/auth'
+import { createLocalizedError, createLocalizedValidationError } from '@/server/utils/i18n'
 
 // 仅接收服务端校验所需的最小输入；金额/方案/渠道/月数/商品类型全部由服务端 Plan 派生
 const orderSchema = z.object({
-    planId: z.string().uuid('无效的方案 ID'),
-    remark: z.string().max(255).optional(),
+    planId: z.string({ error: 'validation.planIdInvalid' }).uuid('validation.planIdInvalid'),
+    remark: z.string({ error: 'validation.remarkTooLong' }).max(255, 'validation.remarkTooLong').optional(),
 })
 
 export default defineEventHandler(async (event) => {
@@ -28,17 +28,11 @@ export default defineEventHandler(async (event) => {
 
         const plan = await planRepository.findOneBy({ id: data.planId })
         if (!plan || !plan.enabled) {
-            throw createError({
-                statusCode: 400,
-                message: '方案不存在或已停用',
-            })
+            throw createLocalizedError(event, 400, 'ORDER_PLAN_INVALID', 'errors.ORDER_PLAN_INVALID')
         }
         const channel = paymentChannels[plan.paymentChannel]
         if (!channel) {
-            throw createError({
-                statusCode: 400,
-                message: '不支持的支付渠道',
-            })
+            throw createLocalizedError(event, 400, 'ORDER_CHANNEL_UNSUPPORTED', 'errors.ORDER_CHANNEL_UNSUPPORTED')
         }
 
         const order = orderRepository.create({
@@ -65,11 +59,7 @@ export default defineEventHandler(async (event) => {
         })
     } catch (error: any) {
         if (error instanceof z.ZodError) {
-            throw createError({
-                statusCode: 400,
-                message: error.issues.map((e) => e.message).join(', '),
-                data: error.issues,
-            })
+            throw createLocalizedValidationError(event, error.issues)
         }
         if (error?.statusCode) {
             throw error

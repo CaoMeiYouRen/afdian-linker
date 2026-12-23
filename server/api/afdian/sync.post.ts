@@ -1,10 +1,11 @@
 import { z } from 'zod'
 import { syncAfdianOrders } from '@/server/utils/orders/sync-afdian'
 import { assertSameOrigin } from '@/server/utils/request'
+import { createLocalizedError, createLocalizedValidationError } from '@/server/utils/i18n'
 
 const querySchema = z.object({
-    page: z.coerce.number().min(1).default(1),
-    per_page: z.coerce.number().min(1).max(100).default(50),
+    page: z.coerce.number({ error: 'validation.pageInvalid' }).min(1, 'validation.pageInvalid').default(1),
+    per_page: z.coerce.number({ error: 'validation.perPageInvalid' }).min(1, 'validation.perPageInvalid').max(100, 'validation.perPageInvalid').default(50),
 })
 
 export default defineEventHandler(async (event) => {
@@ -18,16 +19,9 @@ export default defineEventHandler(async (event) => {
     } catch (error: any) {
         console.error('同步失败:', error)
         if (error instanceof z.ZodError) {
-            throw createError({
-                statusCode: 400,
-                message: error.issues.map((e) => e.message).join(', '),
-                data: error.issues,
-            })
+            throw createLocalizedValidationError(event, error.issues)
         }
 
-        throw createError({
-            statusCode: 500,
-            message: error?.message || '订单同步失败',
-        })
+        throw createLocalizedError(event, 500, 'ORDER_SYNC_FAILED', 'errors.ORDER_SYNC_FAILED')
     }
 })

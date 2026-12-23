@@ -1,25 +1,19 @@
-import { createError } from 'h3'
 import { getDataSource } from '@/server/utils/database'
 import { Order } from '@/server/entities/order'
 import { verifyApiKey } from '@/server/utils/auth'
 import { createApiResponse } from '@/server/types/api'
 import { toPublicOrder } from '@/server/utils/order'
+import { createLocalizedError } from '@/server/utils/i18n'
 
 export default defineEventHandler(async (event) => {
     const apiKey = getHeader(event, 'X-Api-Key') || ''
     if (!await verifyApiKey(apiKey)) {
-        throw createError({
-            statusCode: 401,
-            message: '无效的API Key',
-        })
+        throw createLocalizedError(event, 401, 'PUBLIC_INVALID_API_KEY', 'errors.PUBLIC_INVALID_API_KEY')
     }
 
     const orderId = getRouterParam(event, 'id')
     if (!orderId) {
-        throw createError({
-            statusCode: 400,
-            message: '订单ID不能为空',
-        })
+        throw createLocalizedError(event, 400, 'ORDER_ID_REQUIRED', 'errors.ORDER_ID_REQUIRED')
     }
 
     const dataSource = await getDataSource()
@@ -33,10 +27,7 @@ export default defineEventHandler(async (event) => {
     })
 
     if (!order) {
-        throw createError({
-            statusCode: 404,
-            message: '订单不存在',
-        })
+        throw createLocalizedError(event, 404, 'ORDER_NOT_FOUND', 'errors.ORDER_NOT_FOUND')
     }
 
     // 返回过滤后的订单信息

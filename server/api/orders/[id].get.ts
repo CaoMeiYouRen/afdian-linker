@@ -1,19 +1,16 @@
-import { createError } from 'h3'
 import { getDataSource } from '@/server/utils/database'
 import { Order } from '@/server/entities/order'
 import { createApiResponse } from '@/server/types/api'
 import type { Session } from '@/server/utils/session'
 import { UserRole } from '@/types/user'
+import { createLocalizedError } from '@/server/utils/i18n'
 
 export default defineEventHandler(async (event) => {
     const auth = event.context.auth as Session
 
     const orderId = getRouterParam(event, 'id')
     if (!orderId) {
-        throw createError({
-            statusCode: 400,
-            message: '订单ID不能为空',
-        })
+        throw createLocalizedError(event, 400, 'ORDER_ID_REQUIRED', 'errors.ORDER_ID_REQUIRED')
     }
 
     const dataSource = await getDataSource()
@@ -31,10 +28,7 @@ export default defineEventHandler(async (event) => {
     })
 
     if (!order) {
-        throw createError({
-            statusCode: 404,
-            message: '订单不存在',
-        })
+        throw createLocalizedError(event, 404, 'ORDER_NOT_FOUND', 'errors.ORDER_NOT_FOUND')
     }
 
     return createApiResponse({

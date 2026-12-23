@@ -1,4 +1,3 @@
-import { createError } from 'h3'
 import { z } from 'zod'
 import { omit } from 'lodash-es'
 import { getDataSource } from '@/server/utils/database'
@@ -6,6 +5,7 @@ import { Order } from '@/server/entities/order'
 import { orderQuerySchema, queryOrders } from '@/server/utils/query/order'
 import type { Session } from '@/server/utils/session'
 import { createPaginatedResponse } from '@/server/types/pagination'
+import { createLocalizedValidationError } from '@/server/utils/i18n'
 
 export default defineEventHandler(async (event) => {
     try {
@@ -29,11 +29,7 @@ export default defineEventHandler(async (event) => {
         return createPaginatedResponse(itemsWithUser, result.pagination)
     } catch (error) {
         if (error instanceof z.ZodError) {
-            throw createError({
-                statusCode: 400,
-                message: error.issues.map((e) => e.message).join(', '),
-                data: error.issues,
-            })
+            throw createLocalizedValidationError(event, error.issues)
         }
         throw error
     }

@@ -1,9 +1,8 @@
 import { createError, type H3Event } from 'h3'
-import zhCNRaw from '../../i18n/locales/zh-CN.json?raw'
-import enUSRaw from '../../i18n/locales/en-US.json?raw'
+import { enUSMessages, zhCNMessages } from './i18n-messages'
 
-const zhCN = JSON.parse(zhCNRaw) as MessageTree
-const enUS = JSON.parse(enUSRaw) as MessageTree
+const zhCN = zhCNMessages as unknown as MessageTree
+const enUS = enUSMessages as unknown as MessageTree
 
 export type AppLocale = 'zh-CN' | 'en'
 type MessageTree = Record<string, unknown>

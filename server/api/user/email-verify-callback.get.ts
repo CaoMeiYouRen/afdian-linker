@@ -6,11 +6,12 @@ import { User } from '@/server/entities/user'
 import { VerificationCode } from '@/server/entities/verification-code'
 import { verifyEmailVerifyToken } from '@/server/utils/email-token'
 import { getAuth } from '@/server/utils/auth-instance'
+import { translateServer } from '@/server/utils/i18n'
 
 export default defineEventHandler(async (event) => {
     const { token } = getQuery(event)
     if (!token) {
-        return sendRedirect(event, '/email-verify?status=fail&message=无效的验证链接', 302)
+        return sendRedirect(event, `/email-verify?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_VERIFY_LINK_INVALID'))}`, 302)
     }
     const config = useRuntimeConfig()
     try {
@@ -46,7 +47,7 @@ export default defineEventHandler(async (event) => {
 
         if (code && code.user) {
             if (!verifyEmailVerifyToken(config.jwtSecret, token as string, code.user.id, code.user.email)) {
-                return sendRedirect(event, '/email-verify?status=fail&message=验证链接已失效或邮箱已变更，请重新获取', 302)
+                return sendRedirect(event, `/email-verify?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_VERIFY_LINK_EMAIL_CHANGED'))}`, 302)
             }
             await userRepo.update({ id: code.user.id }, { emailVerified: true })
             code.used = true
@@ -59,20 +60,20 @@ export default defineEventHandler(async (event) => {
         try {
             payload = jwt.verify(token as string, config.jwtSecret) as { id: string, email: string }
         } catch {
-            return sendRedirect(event, '/email-verify?status=fail&message=验证链接已失效或无效', 302)
+            return sendRedirect(event, `/email-verify?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_VERIFY_LINK_EXPIRED'))}`, 302)
         }
         const user = await userRepo.findOneBy({ id: payload.id })
         if (!user) {
-            return sendRedirect(event, '/email-verify?status=fail&message=用户不存在', 302)
+            return sendRedirect(event, `/email-verify?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_USER_NOT_FOUND'))}`, 302)
         }
         if (user.email !== payload.email) {
-            return sendRedirect(event, '/email-verify?status=fail&message=邮箱已变更，请重新验证', 302)
+            return sendRedirect(event, `/email-verify?status=fail&message=${encodeURIComponent(translateServer(event, 'errors.AUTH_EMAIL_CHANGED_REVERIFY'))}`, 302)
         }
         await userRepo.update({ id: user.id }, { emailVerified: true })
         return sendRedirect(event, '/email-verify?status=success', 302)
     } catch (e: any) {
         console.error(e)
-        const msg = encodeURIComponent(e?.message || '验证链接已失效或无效')
+        const msg = encodeURIComponent(e?.message || translateServer(event, 'errors.AUTH_VERIFY_LINK_EXPIRED'))
         return sendRedirect(event, `/email-verify?status=fail&message=${msg}`, 302)
     }
 })

@@ -2,16 +2,14 @@ import { defineEventHandler, sendRedirect, setCookie } from 'h3'
 import { generateOAuthUrl, generateState } from '@/server/utils/oauth'
 import { getCacheStore } from '@/server/utils/cache'
 import { OAUTH_STATE_COOKIE, OAUTH_STATE_TTL } from '@/server/types/oauth'
+import { createLocalizedError, translateServer } from '@/server/utils/i18n'
 
 export default defineEventHandler(async (event) => {
     const config = useRuntimeConfig()
 
     // 检查 OAuth 配置是否完整
     if (!config.oauthClientId || !config.oauthClientSecret || !config.oauthAuthorizationUrl) {
-        throw createError({
-            statusCode: 400,
-            message: 'OAuth 配置不完整，请检查环境变量',
-        })
+        throw createLocalizedError(event, 400, 'AUTH_OAUTH_CONFIG_INCOMPLETE', 'errors.AUTH_OAUTH_CONFIG_INCOMPLETE')
     }
 
     try {
@@ -51,7 +49,8 @@ export default defineEventHandler(async (event) => {
         console.error('OAuth 授权失败:', error)
         throw createError({
             statusCode: 500,
-            message: error.message || 'OAuth 授权失败',
+            message: error.message || translateServer(event, 'errors.AUTH_OAUTH_AUTHORIZE_FAILED'),
+            data: { code: 'AUTH_OAUTH_AUTHORIZE_FAILED' },
         })
     }
 })

@@ -32,7 +32,7 @@ export default defineEventHandler(async (event) => {
     if (path.startsWith('/__nuxt')) { // nuxt 内部页面直接放通
         return
     }
-    if (path.startsWith('/_nuxt')) { // 静态资源路由直接放通
+    if (path.startsWith('/_nuxt') || path.startsWith('/_i18n')) { // 静态资源与 i18n 消息路由直接放通
         return
     }
     if (isPathWithin(path, '/api/public')) { // 公共 API 路由直接放通

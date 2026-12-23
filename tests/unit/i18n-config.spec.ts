@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import zhCNRaw from '../../i18n/locales/zh-CN.json?raw'
 import enUSRaw from '../../i18n/locales/en-US.json?raw'
+import { zhCNMessages, enUSMessages } from '@/server/utils/i18n-messages'
 
 const zhCN = JSON.parse(zhCNRaw)
 const enUS = JSON.parse(enUSRaw)
@@ -29,8 +30,10 @@ function fakeEvent(headers: Record<string, string> = {}, query: Record<string, s
 }
 
 describe('i18n utilities', () => {
-    it('keeps zh-CN and en-US message keys in sync', () => {
+    it('keeps zh-CN and en-US message keys in sync and server copy aligned', () => {
         expect(collectKeys(zhCN).sort()).toEqual(collectKeys(enUS).sort())
+        expect(collectKeys(zhCNMessages).sort()).toEqual(collectKeys(zhCN).sort())
+        expect(collectKeys(enUSMessages).sort()).toEqual(collectKeys(enUS).sort())
     })
 
     it('normalizes locales and maps app locale to caomei locale', () => {

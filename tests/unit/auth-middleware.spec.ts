@@ -88,6 +88,19 @@ describe('auth middleware 与权限状态校验', () => {
         await expect(requireAdmin(adminEvent)).resolves.toMatchObject({ role: 'ADMIN' })
     })
 
+    it('locale 前缀路由正确放行公共页并保护管理员页', async () => {
+        mocks.getSession.mockResolvedValue(null)
+        await authMiddleware(makeEvent('/en/login'))
+        await authMiddleware(makeEvent('/en/about'))
+        const redirect = await authMiddleware(makeEvent('/en/orders'))
+        expect(redirect).toMatchObject({ redirect: '/en/login' })
+        mocks.getSession.mockResolvedValue({
+            session: { id: 's-en' },
+            user: { id: 'u-en', role: 'USER', banned: false },
+        })
+        await expect(authMiddleware(makeEvent('/en/admin/orders'))).rejects.toMatchObject({ statusCode: 403 })
+    })
+
     it('封禁用户被清理会话并拒绝访问', async () => {
         mocks.getSession.mockResolvedValue({
             session: { id: 's3' },

@@ -250,7 +250,7 @@ describe('订单/方案/公共/同步 API 本地化', () => {
         mocks.syncAfdianOrders.mockResolvedValueOnce({ statusCode: 200, message: 'ok', data: { orders: [], count: 0 } })
         const ok = await syncHandler(makeEvent({ body: { page: 1 }, headers: { 'accept-language': 'en' } }))
         expect(ok.statusCode).toBe(200)
-        expect(mocks.syncAfdianOrders).toHaveBeenCalledWith({ page: 1, per_page: 50 })
+        expect(mocks.syncAfdianOrders).toHaveBeenCalledWith({ page: 1, per_page: 50 }, 'en')
 
         mocks.syncAfdianOrders.mockRejectedValueOnce(new Error('upstream failed'))
         await expect(syncHandler(makeEvent({ body: {}, headers: { 'accept-language': 'en' } }))).rejects.toMatchObject({

@@ -67,14 +67,15 @@ vi.mock('@/server/utils/oauth', async (importOriginal) => {
 
 const { default: handler } = await import('@/server/api/auth/oauth-callback.get')
 
-function makeEvent() {
+function makeEvent(headers: Record<string, string> = {}) {
     return {
         query: { code: 'code', state: 'state' },
-        node: { req: { url: '/' } },
+        node: { req: { url: '/', headers } },
+        headers: new Headers(headers),
     } as any
 }
 
-async function runWithUser(userInfo: Record<string, unknown>) {
+async function runWithUser(userInfo: Record<string, unknown>, headers: Record<string, string> = {}) {
     mocks.fetchUserInfo.mockResolvedValue(userInfo)
     // useRuntimeConfig 依赖 Nuxt 上下文，测试中提供最小可用的伪上下文
     const fakeNuxt = {
@@ -82,7 +83,7 @@ async function runWithUser(userInfo: Record<string, unknown>) {
         $config: mocks.runtimeConfig.value,
         vueApp: { runWithContext: (fn: () => unknown) => fn() },
     } as any
-    return callWithNuxt(fakeNuxt, () => handler(makeEvent()))
+    return callWithNuxt(fakeNuxt, () => handler(makeEvent(headers)))
 }
 
 describe('OAuth callback account linking', () => {
@@ -214,4 +215,32 @@ describe('OAuth callback account linking', () => {
         expect(mocks.setAuthSession).not.toHaveBeenCalled()
         expect(result.location).toContain('status=fail')
     })
+    it('localizes account linking errors in redirects and default nickname', async () => {
+        const existing: any = { id: 'existing', email: 'user@example.com', emailVerified: false, role: 'USER' }
+        mocks.users.push(existing)
+        const failEn: any = await runWithUser({
+            id: 'provider-user',
+            email: 'user@example.com',
+            email_verified: true,
+        }, { 'accept-language': 'en' })
+        expect(failEn.location).toContain('status=fail')
+        expect(decodeURIComponent(failEn.location)).toContain('The local account for this email has not verified its email')
+
+        mocks.users.length = 0
+        const missingId: any = await runWithUser({
+            email: 'new@example.com',
+            email_verified: true,
+        }, { 'accept-language': 'en' })
+        expect(decodeURIComponent(missingId.location)).toContain('OAuth user info is missing a unique identifier')
+
+        mocks.users.length = 0
+        const ok: any = await runWithUser({
+            id: 'new-user',
+            email: 'new@example.com',
+            email_verified: false,
+        }, { 'accept-language': 'en' })
+        expect(ok.location).toContain('status=success')
+        expect(mocks.users[0].nickname).toBe('User')
+    })
+
 })

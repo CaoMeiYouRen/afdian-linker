@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { getRollbackSql, runMigration } from '../../scripts/migrations/migrate-t1-better-auth.mjs'
 import { isCronAuthorized } from '@/server/utils/auth'
-import { isEmailVerificationRequired, getAuthSecret, safeCompare, validateServerConfig } from '@/server/utils/security'
+import { assertServerConfig, isEmailVerificationRequired, getAuthSecret, safeCompare, validateServerConfig } from '@/server/utils/security'
 import { isUserBanned, toSessionUser } from '@/server/utils/auth-session'
 
 describe('security utilities', () => {
@@ -70,4 +70,28 @@ describe('security utilities', () => {
         expect(result.sql).toContain('provider_id = \'credential\'')
         expect(getRollbackSql()).toContain('DROP TABLE IF EXISTS afdian_account')
     })
+    it('localizes server config validation messages for en locale', () => {
+        expect(() => getAuthSecret({}, 'en')).toThrow('Missing auth secret: configure BETTER_AUTH_SECRET or JWT_SECRET')
+        expect(() => getAuthSecret({ JWT_SECRET: 'short' }, 'en')).toThrow(/at least 32 characters/)
+        expect(() => isEmailVerificationRequired({ AUTH_REQUIRE_EMAIL_VERIFICATION: 'maybe' }, 'en')).toThrow('AUTH_REQUIRE_EMAIL_VERIFICATION must be true or false')
+
+        const en = validateServerConfig({ NODE_ENV: 'production' }, 'en')
+        expect(en.errors).toContain('Missing auth secret: configure BETTER_AUTH_SECRET or JWT_SECRET')
+        expect(en.warnings).toContain('In production, BASE_URL should use https so auth cookies carry the Secure attribute')
+        expect(en.warnings.some((message) => message.includes('Webhook token is not configured'))).toBe(true)
+        expect(en.warnings.some((message) => message.includes('REDIS_URL is not configured'))).toBe(true)
+        expect(() => assertServerConfig({ NODE_ENV: 'production' }, 'en')).toThrow(/Server configuration validation failed:/)
+
+        const placeholder = validateServerConfig({ BETTER_AUTH_SECRET: 'changeme', BASE_URL: 'ftp://example.com', AUTH_REQUIRE_EMAIL_VERIFICATION: 'maybe' }, 'en')
+        expect(placeholder.errors).toContain('Auth secret is too short: BETTER_AUTH_SECRET/JWT_SECRET must be at least 32 characters')
+        const strongPlaceholder = validateServerConfig({ BETTER_AUTH_SECRET: 'a'.repeat(32), BASE_URL: 'ftp://example.com', AUTH_REQUIRE_EMAIL_VERIFICATION: 'maybe' }, 'en')
+        expect(strongPlaceholder.errors).toContain('BASE_URL must use the http or https protocol')
+        expect(strongPlaceholder.errors).toContain('AUTH_REQUIRE_EMAIL_VERIFICATION must be true or false')
+        const invalidUrl = validateServerConfig({ BETTER_AUTH_SECRET: 'a'.repeat(32), BASE_URL: 'not a url' }, 'en')
+        expect(invalidUrl.errors).toContain('BASE_URL is not a valid URL')
+
+        const zh = validateServerConfig({ NODE_ENV: 'production' })
+        expect(zh.errors).toContain('缺少认证密钥：请配置 BETTER_AUTH_SECRET 或 JWT_SECRET')
+    })
+
 })

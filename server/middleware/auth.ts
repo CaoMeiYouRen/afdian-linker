@@ -4,6 +4,7 @@ import { isAdminRequestPath, isPathWithin, normalizeRequestPath, stripLocalePath
 import { localizePath, stripLocalePrefix } from '@/utils/i18n-path'
 import { UserRole } from '@/types/user'
 import { publicPaths } from '@/utils/public-paths'
+import { createLocalizedError } from '@/server/utils/i18n'
 
 export default defineEventHandler(async (event) => {
     const url = new URL(`http://${process.env.NUXT_HOST || process.env.NITRO_HOST || process.env.HOST || 'localhost'}${event.node.req.url}`)
@@ -57,20 +58,14 @@ export default defineEventHandler(async (event) => {
         await clearAuthSession(event)
         session = null
         if (path.startsWith('/api')) {
-            throw createError({
-                statusCode: 403,
-                message: '账号已被封禁',
-            })
+            throw createLocalizedError(event, 403, 'AUTH_ACCOUNT_BANNED', 'errors.AUTH_ACCOUNT_BANNED')
         }
         return sendRedirect(event, `${localizePath(stripLocalePrefix(path).locale, '/login')}?error=account_banned`, 302)
     }
     if (!session) {
         // 区分 API 请求和页面请求
         if (path.startsWith('/api')) {
-            throw createError({
-                statusCode: 401,
-                message: '请先登录',
-            })
+            throw createLocalizedError(event, 401, 'AUTH_NEED_LOGIN', 'errors.AUTH_NEED_LOGIN')
         } else if (!isPathWithin(localeStrippedPath.toLowerCase(), '/login')) { // 页面请求重定向到登录页（保留 locale）
             return sendRedirect(event, localizePath(stripLocalePrefix(path).locale, '/login'), 302)
         } else {
@@ -81,9 +76,6 @@ export default defineEventHandler(async (event) => {
     event.context.auth = session
     // 管理员路由权限验证（大小写不敏感，避免页面路由大小写不敏感匹配导致绕过）
     if (isAdminRequestPath(path) && session.role !== UserRole.ADMIN) {
-        throw createError({
-            statusCode: 403,
-            message: '需要管理员权限',
-        })
+        throw createLocalizedError(event, 403, 'AUTH_FORBIDDEN_ADMIN', 'errors.AUTH_FORBIDDEN_ADMIN')
     }
 })

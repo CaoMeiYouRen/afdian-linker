@@ -3,18 +3,17 @@ import { syncAfdianOrders } from '@/server/utils/orders/sync-afdian'
 import { expirePendingOrders } from '@/server/utils/orders/expire'
 import { cleanupVerificationCodes } from '@/server/utils/verification-codes/cleanup'
 import { isCronAuthorized } from '@/server/utils/auth'
+import { createLocalizedError, createLocalizedValidationError, getRequestLocale } from '@/server/utils/i18n'
 
 export default defineEventHandler(async (event) => {
     if (!isCronAuthorized(event)) {
-        throw createError({
-            statusCode: 401,
-            message: 'Unauthorized',
-        })
+        throw createLocalizedError(event, 401, 'CRON_UNAUTHORIZED', 'errors.CRON_UNAUTHORIZED')
     }
     try {
+        const locale = getRequestLocale(event)
         const promises = await Promise.allSettled([
-            cleanupVerificationCodes(),
-            expirePendingOrders(),
+            cleanupVerificationCodes(locale),
+            expirePendingOrders(locale),
             syncAfdianOrders({ page: 1, per_page: 100 }),
         ])
         const [cleanupResult, expireResult, syncResult] = promises
@@ -26,11 +25,7 @@ export default defineEventHandler(async (event) => {
         return result
     } catch (error: any) {
         if (error instanceof z.ZodError) {
-            throw createError({
-                statusCode: 400,
-                message: error.issues.map((e) => e.message).join(', '),
-                data: error.issues,
-            })
+            throw createLocalizedValidationError(event, error.issues)
         }
         throw error
     }

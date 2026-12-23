@@ -1,4 +1,5 @@
 import type { H3Event } from 'h3'
+import { createLocalizedError } from './i18n'
 
 function firstHeader(value: string | string[] | undefined): string | undefined {
     return Array.isArray(value) ? value[0] : value
@@ -18,10 +19,7 @@ export function assertSameOrigin(event: H3Event) {
         return
     }
     if (site) {
-        throw createError({
-            statusCode: 403,
-            message: '跨站请求已被拒绝',
-        })
+        throw createLocalizedError(event, 403, 'REQUEST_CROSS_SITE_REJECTED', 'errors.REQUEST_CROSS_SITE_REJECTED')
     }
 
     // 老浏览器可能没有 Sec-Fetch-Site，退化为 Origin 校验
@@ -41,9 +39,6 @@ export function assertSameOrigin(event: H3Event) {
     const protocol = forwardedProto?.split(',')[0]?.trim() || (encrypted ? 'https' : 'http')
 
     if (origin !== `${protocol}://${host}`) {
-        throw createError({
-            statusCode: 403,
-            message: '跨站请求已被拒绝',
-        })
+        throw createLocalizedError(event, 403, 'REQUEST_CROSS_SITE_REJECTED', 'errors.REQUEST_CROSS_SITE_REJECTED')
     }
 }

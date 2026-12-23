@@ -142,6 +142,7 @@ export const zhCNMessages = {
         invalidInput: '输入格式无效',
         roleInvalid: '无效的用户角色',
         reasonTooLong: '封禁原因长度不能超过255个字符',
+        deepInvalid: 'deep 参数必须为 true 或 false',
     },
     errors: {
         AUTH_INVALID_CREDENTIALS: '用户名或密码错误',
@@ -253,6 +254,8 @@ export const zhCNMessages = {
         PAGE_NOT_FOUND: '页面不存在',
         HEALTH_OK: '健康检查成功',
         SMTP_CONFIG_ERROR: 'SMTP配置错误',
+        CRON_UNAUTHORIZED: '未授权',
+        API_SERVICE_RUNNING: 'API 服务运行中',
     },
     email: {
         verifySubject: '邮箱验证',
@@ -715,6 +718,7 @@ export const enUSMessages = {
         invalidInput: 'Invalid input',
         roleInvalid: 'Invalid user role',
         reasonTooLong: 'Ban reason must be at most 255 characters',
+        deepInvalid: 'The deep parameter must be true or false',
     },
     errors: {
         AUTH_INVALID_CREDENTIALS: 'Invalid username or password',
@@ -826,6 +830,8 @@ export const enUSMessages = {
         PAGE_NOT_FOUND: 'Page not found',
         HEALTH_OK: 'Health check succeeded',
         SMTP_CONFIG_ERROR: 'SMTP configuration error',
+        CRON_UNAUTHORIZED: 'Unauthorized',
+        API_SERVICE_RUNNING: 'API Service Running',
     },
     email: {
         verifySubject: 'Verify your email',

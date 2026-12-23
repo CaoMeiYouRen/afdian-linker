@@ -140,7 +140,8 @@
     "skuInvalid": "SKU 信息无效",
     "invalidInput": "输入格式无效",
     "roleInvalid": "无效的用户角色",
-    "reasonTooLong": "封禁原因长度不能超过255个字符"
+    "reasonTooLong": "封禁原因长度不能超过255个字符",
+    "deepInvalid": "deep 参数必须为 true 或 false"
   },
   "errors": {
     "AUTH_INVALID_CREDENTIALS": "用户名或密码错误",
@@ -251,7 +252,9 @@
     "RATE_LIMITED": "请求过于频繁，请稍后再试",
     "PAGE_NOT_FOUND": "页面不存在",
     "HEALTH_OK": "健康检查成功",
-    "SMTP_CONFIG_ERROR": "SMTP配置错误"
+    "SMTP_CONFIG_ERROR": "SMTP配置错误",
+    "CRON_UNAUTHORIZED": "未授权",
+    "API_SERVICE_RUNNING": "API 服务运行中"
   },
   "email": {
     "verifySubject": "邮箱验证",

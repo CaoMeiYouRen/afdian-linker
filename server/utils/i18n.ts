@@ -45,6 +45,9 @@ export function getMessage(locale: AppLocale, key: string, params: MessageParams
 }
 
 function getEventHeader(event: H3Event, name: string): string | undefined {
+    if (!event) {
+        return undefined
+    }
     const nodeHeaders = (event as unknown as { node?: { req?: { headers?: Record<string, string | string[] | undefined> } } }).node?.req?.headers
     const value = nodeHeaders?.[name] ?? nodeHeaders?.[name.toLowerCase()]
     if (Array.isArray(value)) {
@@ -58,6 +61,9 @@ function getEventHeader(event: H3Event, name: string): string | undefined {
 }
 
 function getEventQuery(event: H3Event): Record<string, unknown> {
+    if (!event) {
+        return {}
+    }
     const rawUrl = (event as unknown as { node?: { req?: { url?: string } } }).node?.req?.url || (event as unknown as { path?: string }).path || '/'
     try {
         return Object.fromEntries(new URL(rawUrl, 'http://localhost').searchParams.entries())

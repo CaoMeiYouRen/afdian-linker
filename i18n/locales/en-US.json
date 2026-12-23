@@ -140,7 +140,8 @@
     "skuInvalid": "Invalid SKU information",
     "invalidInput": "Invalid input",
     "roleInvalid": "Invalid user role",
-    "reasonTooLong": "Ban reason must be at most 255 characters"
+    "reasonTooLong": "Ban reason must be at most 255 characters",
+    "deepInvalid": "The deep parameter must be true or false"
   },
   "errors": {
     "AUTH_INVALID_CREDENTIALS": "Invalid username or password",
@@ -251,7 +252,9 @@
     "RATE_LIMITED": "Too many requests, please try again later",
     "PAGE_NOT_FOUND": "Page not found",
     "HEALTH_OK": "Health check succeeded",
-    "SMTP_CONFIG_ERROR": "SMTP configuration error"
+    "SMTP_CONFIG_ERROR": "SMTP configuration error",
+    "CRON_UNAUTHORIZED": "Unauthorized",
+    "API_SERVICE_RUNNING": "API Service Running"
   },
   "email": {
     "verifySubject": "Verify your email",

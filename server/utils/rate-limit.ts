@@ -1,6 +1,7 @@
 import { H3Event } from 'h3'
 import { normalizeRequestPath } from './path'
 import { BaseRedisStore, BaseLRUStore } from './cache'
+import { createLocalizedError } from './i18n'
 
 interface RateLimitOptions {
     // 窗口时间，毫秒
@@ -69,9 +70,6 @@ export async function rateLimit(event: H3Event, options: RateLimitOptions) {
     const count = await $store.increment(key, options.window)
 
     if (count > options.max) {
-        throw createError({
-            statusCode: 429,
-            message: '请求过于频繁，请稍后再试',
-        })
+        throw createLocalizedError(event, 429, 'RATE_LIMITED', 'errors.RATE_LIMITED')
     }
 }

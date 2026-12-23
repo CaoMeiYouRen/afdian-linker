@@ -242,5 +242,93 @@
     "resetExpiry": "This link is valid for 30 minutes and can be used only once. Do not forward this email or link to anyone.",
     "resetIgnore": "If you did not request this, please ignore this email and consider changing your password to keep your account secure.",
     "resetThanks": "Thank you for your cooperation and support!"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "username": "Username",
+      "usernamePlaceholder": "Enter username",
+      "password": "Password",
+      "passwordPlaceholder": "Enter password",
+      "submit": "Sign in",
+      "oauthWith": "Sign in / sign up with {provider}",
+      "noAccount": "No account yet?",
+      "goRegister": "Sign up",
+      "forgot": "Forgot password?",
+      "usernameRequired": "Username is required",
+      "passwordRequired": "Password is required"
+    },
+    "register": {
+      "title": "Sign up",
+      "usernameHint": "Username cannot be changed after registration",
+      "nicknameHint": "Nickname can be changed at any time",
+      "username": "Username",
+      "usernamePlaceholder": "Enter username",
+      "nickname": "Nickname",
+      "nicknamePlaceholder": "Enter nickname",
+      "email": "Email",
+      "emailPlaceholder": "Enter email",
+      "password": "Password",
+      "passwordPlaceholder": "Enter password",
+      "confirmPassword": "Confirm password",
+      "confirmPasswordPlaceholder": "Re-enter password",
+      "submit": "Sign up",
+      "hasAccount": "Already have an account?",
+      "goLogin": "Sign in"
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "email": "Email",
+      "emailPlaceholder": "Enter email",
+      "submit": "Send reset email",
+      "backLogin": "Back to sign in",
+      "emailRequired": "Please enter your email"
+    },
+    "reset": {
+      "title": "Reset password",
+      "newPassword": "New password",
+      "newPasswordPlaceholder": "Enter new password",
+      "confirmPassword": "Confirm new password",
+      "confirmPasswordPlaceholder": "Re-enter new password",
+      "submit": "Reset password",
+      "backLogin": "Back to sign in"
+    },
+    "change": {
+      "title": "Change password",
+      "hint": "Enter your current and new password. Password must be at least {count} characters.",
+      "hint2": "Use a mix of uppercase letters, lowercase letters and numbers.",
+      "hintThirdParty": "Note: For third-party accounts, reset the initial password via the Forgot Password page.",
+      "currentPassword": "Current password",
+      "currentPasswordPlaceholder": "Enter current password",
+      "newPassword": "New password",
+      "newPasswordPlaceholder": "Enter new password",
+      "confirmPassword": "Confirm new password",
+      "confirmPasswordPlaceholder": "Re-enter new password",
+      "submit": "Change password",
+      "forgot": "Forgot password?",
+      "forgotTooltip": "Go to Forgot Password page to reset the initial password"
+    },
+    "emailVerify": {
+      "successTitle": "Email verified",
+      "failTitle": "Email verification failed",
+      "successDescription": "Redirecting to your profile...",
+      "failDescription": "The verification link is invalid or expired. Redirecting to your profile..."
+    },
+    "oauthCallback": {
+      "loadingTitle": "Processing OAuth sign-in...",
+      "loadingDescription": "Please wait...",
+      "successTitle": "Signed in",
+      "failTitle": "Sign-in failed",
+      "successMessage": "OAuth sign-in succeeded; redirecting...",
+      "failMessage": "OAuth sign-in failed; redirecting to the sign-in page...",
+      "initialPasswordTitle": "Warning",
+      "initialPasswordDescription": "For your account security, please set a sign-in password",
+      "errorTitle": "Error"
+    },
+    "auth0Callback": {
+      "loadingTitle": "Processing third-party sign-in...",
+      "loadingDescription": "Please wait...",
+      "successMessage": "Third-party sign-in succeeded; redirecting..."
+    }
   }
 }

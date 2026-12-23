@@ -1,6 +1,9 @@
 <template>
     <div v-if="userStore.isReady" class="blank-layout">
-        <ThemeToggle class="blank-theme-toggle" />
+        <div class="blank-controls">
+            <LanguageSwitcher />
+            <ThemeToggle class="blank-theme-toggle" />
+        </div>
         <slot />
     </div>
     <div v-else class="blank-loading">
@@ -44,15 +47,22 @@ await userStore.fetchUserInfo()
     --caomei-progress-spinner-size: 128px;
 }
 
-.blank-theme-toggle {
+.blank-controls {
     position: fixed;
     top: 16px;
     right: 16px;
     z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.blank-theme-toggle {
+    position: static;
 }
 
 @media (width <= 600px) {
-    .blank-theme-toggle {
+    .blank-controls {
         top: 12px;
         right: 12px;
     }

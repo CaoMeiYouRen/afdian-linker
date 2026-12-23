@@ -103,6 +103,7 @@
                 </button>
                 <span class="app-title">爱发电助手</span>
                 <div class="app-header-actions">
+                    <LanguageSwitcher class="app-header-lang" />
                     <ThemeToggle
                         variant="ghost"
                         class="app-header-btn"
@@ -344,6 +345,10 @@ const handleLogout = async () => {
     margin-left: auto;
 }
 
+.app-header-lang {
+    --caomei-button-height: 36px;
+}
+
 .app-header-btn {
     --caomei-button-height: 36px;
     --caomei-button-padding-x: 10px;
@@ -367,6 +372,12 @@ const handleLogout = async () => {
 
 .app-loading__spinner {
     --caomei-progress-spinner-size: 128px;
+}
+
+@media (width <= 600px) {
+    .app-title {
+        display: none;
+    }
 }
 
 @media (width <= 900px) {

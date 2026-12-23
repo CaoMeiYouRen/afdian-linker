@@ -242,5 +242,93 @@
     "resetExpiry": "该链接30分钟内有效，且仅可使用一次。请勿将此邮件或链接转发给他人。",
     "resetIgnore": "如果您未发起此请求，请立即忽略本邮件，并建议及时修改账户密码以保障账户安全。",
     "resetThanks": "感谢您的配合与支持！"
+  },
+  "auth": {
+    "login": {
+      "title": "登录",
+      "username": "用户名",
+      "usernamePlaceholder": "请输入用户名",
+      "password": "密码",
+      "passwordPlaceholder": "请输入密码",
+      "submit": "登录",
+      "oauthWith": "使用 {provider} 登录/注册",
+      "noAccount": "没有账号？",
+      "goRegister": "去注册",
+      "forgot": "忘记密码？",
+      "usernameRequired": "用户名不能为空",
+      "passwordRequired": "密码不能为空"
+    },
+    "register": {
+      "title": "注册",
+      "usernameHint": "用户名注册后不可修改",
+      "nicknameHint": "昵称可随时修改",
+      "username": "用户名",
+      "usernamePlaceholder": "请输入用户名",
+      "nickname": "昵称",
+      "nicknamePlaceholder": "请输入昵称",
+      "email": "邮箱",
+      "emailPlaceholder": "请输入邮箱",
+      "password": "密码",
+      "passwordPlaceholder": "请输入密码",
+      "confirmPassword": "确认密码",
+      "confirmPasswordPlaceholder": "请再次输入密码",
+      "submit": "注册",
+      "hasAccount": "已有账号？",
+      "goLogin": "去登录"
+    },
+    "forgot": {
+      "title": "找回密码",
+      "email": "邮箱",
+      "emailPlaceholder": "请输入邮箱",
+      "submit": "发送重置邮件",
+      "backLogin": "返回登录",
+      "emailRequired": "请输入邮箱"
+    },
+    "reset": {
+      "title": "重置密码",
+      "newPassword": "新密码",
+      "newPasswordPlaceholder": "请输入新密码",
+      "confirmPassword": "确认新密码",
+      "confirmPasswordPlaceholder": "请再次输入新密码",
+      "submit": "确认重置",
+      "backLogin": "返回登录"
+    },
+    "change": {
+      "title": "修改密码",
+      "hint": "请填写当前密码和新密码，密码长度至少为{count}位。",
+      "hint2": "密码建议包含大写字母、小写字母和数字。",
+      "hintThirdParty": "注意：通过第三方注册的用户，请通过「忘记密码」页面重置初始密码。",
+      "currentPassword": "当前密码",
+      "currentPasswordPlaceholder": "请输入当前密码",
+      "newPassword": "新密码",
+      "newPasswordPlaceholder": "请输入新密码",
+      "confirmPassword": "确认新密码",
+      "confirmPasswordPlaceholder": "请再次输入新密码",
+      "submit": "确认修改",
+      "forgot": "忘记密码？",
+      "forgotTooltip": "点击前往「忘记密码」页面重置初始密码"
+    },
+    "emailVerify": {
+      "successTitle": "邮箱验证成功",
+      "failTitle": "邮箱验证失败",
+      "successDescription": "正在跳转到个人资料页...",
+      "failDescription": "验证链接已失效或无效，正在跳转到个人资料页..."
+    },
+    "oauthCallback": {
+      "loadingTitle": "正在处理 OAuth 登录...",
+      "loadingDescription": "请稍等片刻...",
+      "successTitle": "登录成功",
+      "failTitle": "登录失败",
+      "successMessage": "OAuth 登录成功，正在跳转...",
+      "failMessage": "OAuth 登录失败，正在跳转到登录页...",
+      "initialPasswordTitle": "警告",
+      "initialPasswordDescription": "为了您的账户安全，请设置登录密码",
+      "errorTitle": "错误"
+    },
+    "auth0Callback": {
+      "loadingTitle": "正在处理第三方登录...",
+      "loadingDescription": "请稍等片刻...",
+      "successMessage": "第三方登录成功，正在跳转..."
+    }
   }
 }

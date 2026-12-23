@@ -17,7 +17,7 @@ import type { CaomeiLocale } from 'caomei-ui'
 import { toCaomeiLocale, toI18nLocale } from '@/utils/i18n-locale'
 import { useAppLocale } from '@/composables/use-app-locale'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const { caomeiLocale, i18nEnabled } = useAppLocale()
 const switchLocalePath = useSwitchLocalePath()
 const localeCookie = useCookie<string | null>('afdian_locale', {
@@ -41,7 +41,6 @@ async function handleLocaleChange(value: CaomeiLocale) {
     try {
         const targetPath = switchLocalePath(nextLocale)
         localeCookie.value = nextLocale
-        locale.value = nextLocale
         if (targetPath && targetPath !== useRoute().fullPath) {
             await navigateTo(targetPath)
         }

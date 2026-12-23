@@ -57,4 +57,12 @@ await userStore.fetchUserInfo()
         right: 12px;
     }
 }
+
+/* 窄屏/矮视口为固定主题按钮预留顶部安全区，避免覆盖较高的认证卡片 */
+@media (width <= 360px), (height <= 700px) {
+    .blank-layout {
+        padding-top: 52px;
+        box-sizing: border-box;
+    }
+}
 </style>

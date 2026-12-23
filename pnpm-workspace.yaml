@@ -34,6 +34,9 @@ overrides:
   # eslint-plugin-vue@10.14.0 要求 vue-eslint-parser ^10.5.1，@nuxt/eslint-config 声明 ^10.4.1；
   # 统一到 10.5.1 满足 peer，避免双版本 parser。
   vue-eslint-parser: ^10.5.1
+  # 安全修复：axios GHSA-6746-99mh-37fc（>=1.7.6 <1.21.0）与 domutils GHSA-42h4-gpjh-8xhf/67qx 等（<=4.0.2，dev 链 htmlparser2->postcss-html）
+  axios: ^1.21.0
+  domutils: ^4.1.2
   # 对齐 @typescript-eslint 到 8.76.x，消除 8.69/8.76 双实例（与 @nuxt/eslint-config、eslint-config-cmyr 声明范围兼容）
   "@typescript-eslint/eslint-plugin": ^8.76.0
   "@typescript-eslint/parser": ^8.76.0

@@ -169,3 +169,9 @@
 
 - I4 抽取默认布局导航/顶栏与首页/关于/赞助/订单/订单详情/个人中心文案，新增 `useAppFormat`（日期/货币按 locale 与 `Asia/Shanghai` 时区、渠道/状态本地化）。
 - 视觉影响仅 `pages/checkout.vue` 的金额从固定 `¥10` 改为 `formatCurrency` 的 `¥10.00`（zh/en 正确本地化）；已归因更新 `checkout.png` 与 `checkout-dark.png`，其余 17 张未变；更新后浅/暗各连续两次 18/18 PASS、0 diff。
+
+
+## T3 Phase I5 后台页本地化（2026-12-24）
+
+- I5 抽取后台 5 页（admin/orders、admin/plans、admin/users、admin/verification-codes、admin/webhook-logs）文案/表头/弹窗/Toast，并改为 `useAppFormat` 的本地化日期/货币/状态/渠道与 `usePageSeo`。
+- 后台中文文案与格式与改造前一致：34 张既有 zh 浅/暗基线经复跑保持 18/18 PASS、diffPixels=0，未更新基线；英文后台页面由浏览器审计覆盖（见 `artifacts/ui-audit/i5-admin-i18n-audit.*`）。

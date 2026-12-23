@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-12-23T17:39:12.846Z",
+  "checks": [
+    "light/zh/desktop admin pages localized/overflow/errors OK",
+    "light/zh/mobile admin pages localized/overflow/errors OK",
+    "light/en/desktop admin pages localized/overflow/errors OK",
+    "light/en/mobile admin pages localized/overflow/errors OK",
+    "dark/zh/desktop admin pages localized/overflow/errors OK",
+    "dark/zh/mobile admin pages localized/overflow/errors OK",
+    "dark/en/desktop admin pages localized/overflow/errors OK",
+    "dark/en/mobile admin pages localized/overflow/errors OK"
+  ]
+}

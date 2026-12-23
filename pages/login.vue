@@ -12,7 +12,7 @@
                     aria-hidden="true"
                 />
                 <h1 class="login-header__title">
-                    登录
+                    {{ t('auth.login.title') }}
                 </h1>
             </div>
 
@@ -23,7 +23,7 @@
             >
                 <div class="login-body">
                     <CaomeiFormItem
-                        label="用户名"
+                        :label="t('auth.login.username')"
                         name="username"
                         :model-value="form.username"
                         :validate="validateUsername"
@@ -35,7 +35,7 @@
                                 v-model="form.username"
                                 :name="field.name"
                                 autocomplete="username"
-                                placeholder="请输入用户名"
+                                :placeholder="t('auth.login.usernamePlaceholder')"
                                 :invalid="field.invalid"
                                 :required="field.required"
                                 :aria-required="field['aria-required']"
@@ -53,7 +53,7 @@
                     </CaomeiFormItem>
 
                     <CaomeiFormItem
-                        label="密码"
+                        :label="t('auth.login.password')"
                         name="password"
                         :model-value="form.password"
                         :validate="validatePassword"
@@ -65,7 +65,7 @@
                                 v-model="form.password"
                                 :name="field.name"
                                 autocomplete="current-password"
-                                placeholder="请输入密码"
+                                :placeholder="t('auth.login.passwordPlaceholder')"
                                 :invalid="field.invalid"
                                 :required="field.required"
                                 :aria-required="field['aria-required']"
@@ -85,7 +85,7 @@
                         :loading="loading"
                         class="login-btn"
                     >
-                        登录
+                        {{ t('auth.login.submit') }}
                     </CaomeiButton>
 
                     <CaomeiButton
@@ -99,7 +99,7 @@
                         class="login-btn"
                         @click="handleAuth0Login"
                     >
-                        使用 {{ auth0ButtonText }} 登录/注册
+                        {{ t('auth.login.oauthWith', {provider: auth0ButtonText}) }}
                     </CaomeiButton>
 
                     <CaomeiButton
@@ -118,7 +118,7 @@
                                 aria-hidden="true"
                             />
                         </template>
-                        使用 {{ oauthProviderName }} 登录/注册
+                        {{ t('auth.login.oauthWith', {provider: oauthProviderName}) }}
                     </CaomeiButton>
                 </div>
 
@@ -129,7 +129,7 @@
                         class="login-link"
                         @click="goToRegister"
                     >
-                        没有账号？去注册
+                        {{ t('auth.login.noAccount') }}{{ t('auth.login.goRegister') }}
                     </CaomeiButton>
                     <CaomeiButton
                         variant="ghost"
@@ -137,7 +137,7 @@
                         class="login-link login-link--secondary"
                         @click="goToForgot"
                     >
-                        忘记密码？
+                        {{ t('auth.login.forgot') }}
                     </CaomeiButton>
                 </div>
             </CaomeiForm>
@@ -159,6 +159,8 @@ import { enableAuth0 } from '@/plugins/auth0.client'
 
 const userStore = useUserStore()
 const toast = useCaomeiToast()
+const { t } = useI18n()
+const localePath = useLocalePath()
 
 const form = reactive({
     username: '',
@@ -188,24 +190,24 @@ const enableOAuth = computed(() => oauthConfigData.value?.data?.enabled || false
 const oauthProviderName = computed(() => oauthConfigData.value?.data?.providerName || 'OAuth')
 
 function validateUsername(value: unknown) {
-    return value ? '' : '用户名不能为空'
+    return value ? '' : t('auth.login.usernameRequired')
 }
 
 function validatePassword(value: unknown) {
-    return value ? '' : '密码不能为空'
+    return value ? '' : t('auth.login.passwordRequired')
 }
 
 async function handleAuth0Login() {
     auth0Loading.value = true
     try {
         if (!auth0.value) {
-            throw new Error('Auth0 未初始化，请刷新页面重试')
+            throw new Error(t('errors.AUTH_AUTH0_NOT_INITIALIZED'))
         }
         const { loginWithRedirect, isAuthenticated } = auth0.value
 
         if (isAuthenticated.value) {
             // 已登录，直接跳转到回调页面
-            navigateTo('/auth0-callback')
+            navigateTo(localePath('/auth0-callback'))
             return
         }
         // 跳转到 Auth0 登录，回调到 /auth0-callback
@@ -218,8 +220,8 @@ async function handleAuth0Login() {
     } catch (error: any) {
         console.error(error)
         toast.danger({
-            title: '错误',
-            description: error?.message || '第三方登录失败',
+            title: t('common.error'),
+            description: error?.message || t('errors.AUTH_THIRD_PARTY_LOGIN_FAILED'),
             duration: 5000,
         })
     } finally {
@@ -235,8 +237,8 @@ async function handleOAuthLogin() {
     } catch (error: any) {
         console.error(error)
         toast.danger({
-            title: '错误',
-            description: error?.message || 'OAuth 登录失败',
+            title: t('common.error'),
+            description: error?.message || t('errors.AUTH_OAUTH_LOGIN_FAILED'),
             duration: 5000,
         })
     } finally {
@@ -254,36 +256,36 @@ async function handleSubmit() {
 
         if (data.value?.statusCode === 200) {
             toast.success({
-                title: '成功',
-                description: '登录成功',
+                title: t('common.success'),
+                description: t('errors.AUTH_LOGIN_SUCCESS'),
                 duration: 3000,
             })
             if (data.value.data?.requireEmailVerification) {
                 toast.warning({
-                    title: '提示',
-                    description: '邮箱尚未验证，请尽快前往个人中心完成邮箱验证',
+                    title: t('common.tip'),
+                    description: t('errors.AUTH_EMAIL_UNVERIFIED_WARNING'),
                     duration: 5000,
                 })
             }
             await userStore.fetchUserInfo()
             if (userStore.userInfo?.initialPassword) {
                 toast.warning({
-                    title: '警告',
-                    description: '为了您的账户安全，请修改初始密码',
+                    title: t('common.warning'),
+                    description: t('errors.AUTH_INITIAL_PASSWORD_WARNING'),
                     duration: 5000,
                 })
-                navigateTo('/change-password')
+                navigateTo(localePath('/change-password'))
                 return
             }
-            navigateTo('/')
+            navigateTo(localePath('/'))
             return
         }
-        throw new Error(getErrorMessage(error.value) || '登录失败')
+        throw new Error(getErrorMessage(error.value) || t('errors.AUTH_LOGIN_FAILED'))
     } catch (error: any) {
         console.error(error)
         toast.danger({
-            title: '错误',
-            description: error.message || '登录失败',
+            title: t('common.error'),
+            description: error.message || t('errors.AUTH_LOGIN_FAILED'),
             duration: 5000,
         })
     } finally {
@@ -293,17 +295,17 @@ async function handleSubmit() {
 
 const auth0ButtonText = computed(() => {
     if (auth0Connections.value.length === 0) {
-        return '第三方账号'
+        return t('errors.AUTH_THIRD_PARTY_ACCOUNT')
     }
     return auth0Connections.value.join('/')
 })
 
 function goToRegister() {
-    navigateTo('/register')
+    navigateTo(localePath('/register'))
 }
 
 function goToForgot() {
-    navigateTo('/forgot-password')
+    navigateTo(localePath('/forgot-password'))
 }
 
 </script>

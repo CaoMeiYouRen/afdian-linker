@@ -1,5 +1,5 @@
 <template>
-    <AuthPageCard title="重置密码">
+    <AuthPageCard :title="t('auth.reset.title')">
         <template #icon>
             <KeyRound
                 :size="32"
@@ -14,7 +14,7 @@
         >
             <div class="reset-body">
                 <CaomeiFormItem
-                    label="新密码"
+                    :label="t('auth.reset.newPassword')"
                     name="password"
                     :model-value="form.password"
                     :validate="validatePassword"
@@ -26,7 +26,7 @@
                             v-model="form.password"
                             :name="field.name"
                             autocomplete="new-password"
-                            placeholder="请输入新密码"
+                            :placeholder="t('auth.reset.newPasswordPlaceholder')"
                             :invalid="field.invalid"
                             :required="field.required"
                             :aria-required="field['aria-required']"
@@ -37,7 +37,7 @@
                 </CaomeiFormItem>
 
                 <CaomeiFormItem
-                    label="确认新密码"
+                    :label="t('auth.reset.confirmPassword')"
                     name="confirm"
                     :model-value="form.confirm"
                     :validate="validateConfirm"
@@ -49,7 +49,7 @@
                             v-model="form.confirm"
                             :name="field.name"
                             autocomplete="new-password"
-                            placeholder="请再次输入新密码"
+                            :placeholder="t('auth.reset.confirmPasswordPlaceholder')"
                             :invalid="field.invalid"
                             :required="field.required"
                             :aria-required="field['aria-required']"
@@ -69,7 +69,7 @@
                     :loading="loading"
                     class="reset-btn"
                 >
-                    确认重置
+                    {{ t('auth.reset.submit') }}
                 </CaomeiButton>
             </div>
 
@@ -80,7 +80,7 @@
                     class="reset-link"
                     @click="goToLogin"
                 >
-                    返回登录
+                    {{ t('auth.reset.backLogin') }}
                 </CaomeiButton>
             </div>
         </CaomeiForm>
@@ -97,34 +97,36 @@ import { KeyRound } from '@lucide/vue'
 
 const route = useRoute()
 const toast = useCaomeiToast()
+const { t } = useI18n()
+const localePath = useLocalePath()
 const loading = ref(false)
 const form = reactive({ password: '', confirm: '' })
 
 function validatePassword(value: unknown) {
     const password = typeof value === 'string' ? value : ''
     if (!password) {
-        return '新密码不能为空'
+        return t('validation.newPasswordRequired')
     }
-    return password.length >= 8 ? '' : '密码长度至少为8位'
+    return password.length >= 8 ? '' : t('validation.passwordTooShort', { count: 8 })
 }
 
 function validateConfirm(value: unknown) {
     const confirm = typeof value === 'string' ? value : ''
     if (!confirm) {
-        return '请确认新密码'
+        return t('validation.confirmNewPasswordRequired')
     }
-    return confirm === form.password ? '' : '两次输入的密码不一致'
+    return confirm === form.password ? '' : t('validation.passwordMismatch')
 }
 
 function goToLogin() {
-    navigateTo('/login')
+    navigateTo(localePath('/login'))
 }
 
 async function handleSubmit() {
     if (form.password !== form.confirm) {
         toast.warning({
-            title: '警告',
-            description: '两次输入的密码不一致',
+            title: t('common.warning'),
+            description: t('validation.passwordMismatch'),
             duration: 5000,
         })
         return
@@ -137,18 +139,18 @@ async function handleSubmit() {
         })
         if (data.value?.statusCode === 200) {
             toast.success({
-                title: '成功',
-                description: '密码重置成功',
+                title: t('common.success'),
+                description: t('errors.AUTH_RESET_SUCCESS'),
                 duration: 3000,
             })
-            navigateTo('/login')
+            navigateTo(localePath('/login'))
             return
         }
-        throw new Error(getErrorMessage(error.value) || '重置失败')
+        throw new Error(getErrorMessage(error.value) || t('errors.AUTH_RESET_LINK_INVALID'))
     } catch (e: any) {
         toast.danger({
-            title: '错误',
-            description: e.message || '重置失败',
+            title: t('common.error'),
+            description: e.message || t('errors.AUTH_RESET_LINK_INVALID'),
             duration: 5000,
         })
     } finally {

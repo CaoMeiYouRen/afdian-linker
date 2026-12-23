@@ -13,19 +13,19 @@
                     />
                 </span>
                 <h1 class="change-password-title">
-                    修改密码
+                    {{ t('auth.change.title') }}
                 </h1>
             </div>
 
             <CaomeiDivider />
 
             <p class="change-password-hint">
-                请填写当前密码和新密码，密码长度至少为8位。
+                {{ t('auth.change.hint', {count: 8}) }}
                 <br>
-                密码建议包含大写字母、小写字母和数字。
+                {{ t('auth.change.hint2') }}
                 <br>
                 <span class="change-password-warning">
-                    注意：通过第三方注册的用户，请通过「忘记密码」页面重置初始密码。
+                    {{ t('auth.change.hintThirdParty') }}
                 </span>
             </p>
 
@@ -38,7 +38,7 @@
             >
                 <div class="change-password-body">
                     <CaomeiFormItem
-                        label="当前密码"
+                        :label="t('auth.change.currentPassword')"
                         name="oldPassword"
                         :model-value="form.oldPassword"
                         :validate="validateOldPassword"
@@ -50,7 +50,7 @@
                                 v-model="form.oldPassword"
                                 :name="field.name"
                                 autocomplete="current-password"
-                                placeholder="请输入当前密码"
+                                :placeholder="t('auth.change.currentPasswordPlaceholder')"
                                 :invalid="field.invalid"
                                 :required="field.required"
                                 :aria-required="field['aria-required']"
@@ -61,7 +61,7 @@
                     </CaomeiFormItem>
 
                     <CaomeiFormItem
-                        label="新密码"
+                        :label="t('auth.change.newPassword')"
                         name="newPassword"
                         :model-value="form.newPassword"
                         :validate="validateNewPassword"
@@ -73,7 +73,7 @@
                                 v-model="form.newPassword"
                                 :name="field.name"
                                 autocomplete="new-password"
-                                placeholder="请输入新密码"
+                                :placeholder="t('auth.change.newPasswordPlaceholder')"
                                 :invalid="field.invalid"
                                 :required="field.required"
                                 :aria-required="field['aria-required']"
@@ -84,7 +84,7 @@
                     </CaomeiFormItem>
 
                     <CaomeiFormItem
-                        label="确认新密码"
+                        :label="t('auth.change.confirmPassword')"
                         name="confirmPassword"
                         :model-value="form.confirmPassword"
                         :validate="validateConfirmPassword"
@@ -96,7 +96,7 @@
                                 v-model="form.confirmPassword"
                                 :name="field.name"
                                 autocomplete="new-password"
-                                placeholder="请再次输入新密码"
+                                :placeholder="t('auth.change.confirmPasswordPlaceholder')"
                                 :invalid="field.invalid"
                                 :required="field.required"
                                 :aria-required="field['aria-required']"
@@ -116,13 +116,13 @@
                         :loading="loading"
                         class="change-password-btn"
                     >
-                        确认修改
+                        {{ t('auth.change.submit') }}
                     </CaomeiButton>
                 </div>
 
                 <div class="change-password-footer">
                     <CaomeiTooltip
-                        content="点击前往「忘记密码」页面重置初始密码"
+                        :content="t('auth.change.forgotTooltip')"
                         :delay-duration="300"
                     >
                         <CaomeiTooltipTrigger
@@ -135,11 +135,11 @@
                                 class="change-password-link"
                                 @click="goToForgot"
                             >
-                                忘记密码？
+                                {{ t('auth.change.forgot') }}
                             </CaomeiButton>
                         </CaomeiTooltipTrigger>
                         <CaomeiTooltipContent side="top">
-                            点击前往「忘记密码」页面重置初始密码
+                            {{ t('auth.change.forgotTooltip') }}
                         </CaomeiTooltipContent>
                     </CaomeiTooltip>
                 </div>
@@ -160,32 +160,34 @@ const form = reactive({
 
 const loading = ref(false)
 const toast = useCaomeiToast()
+const { t } = useI18n()
+const localePath = useLocalePath()
 
 function validateOldPassword(value: unknown) {
-    return value ? '' : '当前密码不能为空'
+    return value ? '' : t('validation.currentPasswordRequired')
 }
 
 function validateNewPassword(value: unknown) {
     const password = typeof value === 'string' ? value : ''
     if (!password) {
-        return '新密码不能为空'
+        return value ? '' : t('validation.newPasswordRequired')
     }
-    return password.length >= 8 ? '' : '密码长度至少为8位'
+    return password.length >= 8 ? '' : t('validation.passwordTooShort', { count: 8 })
 }
 
 function validateConfirmPassword(value: unknown) {
     const confirmPassword = typeof value === 'string' ? value : ''
     if (!confirmPassword) {
-        return '请确认新密码'
+        return confirmPassword ? '' : t('validation.confirmNewPasswordRequired')
     }
-    return confirmPassword === form.newPassword ? '' : '两次输入的密码不一致'
+    return confirmPassword === form.newPassword ? '' : t('validation.passwordMismatch')
 }
 
 async function handleSubmit() {
     if (form.newPassword !== form.confirmPassword) {
         toast.warning({
-            title: '警告',
-            description: '两次输入的密码不一致',
+            title: t('common.warning'),
+            description: t('validation.passwordMismatch'),
             duration: 5000,
         })
         return
@@ -202,18 +204,18 @@ async function handleSubmit() {
         })
         if (data.value?.statusCode === 200) {
             toast.success({
-                title: '成功',
-                description: '密码修改成功',
+                title: t('common.success'),
+                description: t('errors.AUTH_PASSWORD_CHANGE_SUCCESS'),
                 duration: 3000,
             })
             navigateTo('/')
             return
         }
-        throw new Error(getErrorMessage(error.value) || '修改密码失败')
+        throw new Error(getErrorMessage(error.value) || t('errors.AUTH_PASSWORD_CHANGE_FAILED'))
     } catch (error: any) {
         toast.danger({
-            title: '错误',
-            description: error.message || '修改密码失败',
+            title: t('common.error'),
+            description: error.message || t('errors.AUTH_PASSWORD_CHANGE_FAILED'),
             duration: 5000,
         })
     } finally {
@@ -222,7 +224,7 @@ async function handleSubmit() {
 }
 
 function goToForgot() {
-    navigateTo('/forgot-password')
+    navigateTo(localePath('/forgot-password'))
 }
 </script>
 

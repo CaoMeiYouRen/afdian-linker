@@ -10,17 +10,17 @@
                 class="callback-spinner"
             />
             <h2 class="callback-title">
-                正在处理第三方登录...
+                {{ t('auth.auth0Callback.loadingTitle') }}
             </h2>
             <p class="callback-description">
-                请稍等片刻...
+                {{ t('auth.auth0Callback.loadingDescription') }}
             </p>
         </div>
         <CaomeiResult
             v-else
             :status="status === 'success' ? 'success' : 'danger'"
-            :title="status === 'success' ? '登录成功' : '登录失败'"
-            :description="message || (status === 'success' ? '正在跳转...' : '登录失败，正在跳转到登录页...')"
+            :title="status === 'success' ? t('auth.oauthCallback.successTitle') : t('auth.oauthCallback.failTitle')"
+            :description="message || (status === 'success' ? t('errors.AUTH_REDIRECTING') : t('errors.AUTH_LOGIN_FAILED_REDIRECT'))"
             size="lg"
         />
     </div>
@@ -41,6 +41,8 @@ const loading = ref(true)
 const status = ref<'success' | 'fail'>('fail')
 const message = ref('')
 const toast = useCaomeiToast()
+const { t } = useI18n()
+const localePath = useLocalePath()
 const userStore = useUserStore()
 
 const auth0 = ref<Auth0VueClient>(null as any)
@@ -56,13 +58,13 @@ if (import.meta.client) {
 async function handleAuth0Callback() {
     try {
         if (!auth0.value) {
-            throw new Error('Auth0 未初始化，请刷新页面重试')
+            throw new Error(t('errors.AUTH_AUTH0_NOT_INITIALIZED'))
         }
         // 处理 Auth0 回调
         await auth0.value.getAccessTokenSilently()
         const token = auth0.value?.idTokenClaims?.__raw
         if (!token) {
-            throw new Error('未获取到有效的 id_token')
+            throw new Error(t('errors.AUTH_AUTH0_MISSING_ID_TOKEN'))
         }
         // 调用后端同步用户
         const { data, error } = await useFetch('/api/auth/auth0-login', {
@@ -71,33 +73,33 @@ async function handleAuth0Callback() {
         })
         if (data.value?.statusCode === 200) {
             status.value = 'success'
-            message.value = '第三方登录成功，正在跳转...'
+            message.value = t('auth.auth0Callback.successMessage')
             await userStore.fetchUserInfo()
             useTimeoutFn(() => {
                 if (userStore.userInfo?.initialPassword) {
                     toast.warning({
-                        title: '警告',
-                        description: '为了您的账户安全，请修改初始密码',
+                        title: t('common.warning'),
+                        description: t('errors.AUTH_INITIAL_PASSWORD_WARNING'),
                         duration: 5000,
                     })
-                    navigateTo('/change-password')
+                    navigateTo(localePath('/change-password'))
                 } else {
-                    navigateTo('/')
+                    navigateTo(localePath('/'))
                 }
             }, 1500)
             return
         }
-        throw new Error(getErrorMessage(error.value) || '第三方登录失败')
+        throw new Error(getErrorMessage(error.value) || t('errors.AUTH_THIRD_PARTY_LOGIN_FAILED'))
     } catch (err: any) {
         status.value = 'fail'
-        message.value = err?.message || '第三方登录失败，正在跳转到登录页...'
+        message.value = err?.message || t('errors.AUTH_THIRD_PARTY_FAILED_REDIRECT')
         toast.danger({
-            title: '错误',
+            title: t('common.error'),
             description: message.value,
             duration: 5000,
         })
         useTimeoutFn(() => {
-            navigateTo('/login')
+            navigateTo(localePath('/login'))
         }, 2000)
     } finally {
         loading.value = false

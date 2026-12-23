@@ -1,5 +1,5 @@
 <template>
-    <AuthPageCard title="注册">
+    <AuthPageCard :title="t('auth.register.title')">
         <template #icon>
             <UserPlus
                 :size="36"
@@ -14,7 +14,7 @@
         >
             <div class="auth-body">
                 <CaomeiTooltip
-                    content="用户名注册后不可修改"
+                    :content="t('auth.register.usernameHint')"
                     :delay-duration="300"
                 >
                     <CaomeiTooltipTrigger
@@ -22,7 +22,7 @@
                         unstyled
                     >
                         <CaomeiFormItem
-                            label="用户名"
+                            :label="t('auth.register.username')"
                             name="username"
                             :model-value="form.username"
                             :validate="validateUsername"
@@ -34,7 +34,7 @@
                                     v-model="form.username"
                                     :name="field.name"
                                     autocomplete="username"
-                                    placeholder="请输入用户名"
+                                    :placeholder="t('auth.register.usernamePlaceholder')"
                                     :invalid="field.invalid"
                                     :required="field.required"
                                     :aria-required="field['aria-required']"
@@ -52,12 +52,12 @@
                         </CaomeiFormItem>
                     </CaomeiTooltipTrigger>
                     <CaomeiTooltipContent side="top">
-                        用户名注册后不可修改
+                        {{ t('auth.register.usernameHint') }}
                     </CaomeiTooltipContent>
                 </CaomeiTooltip>
 
                 <CaomeiTooltip
-                    content="昵称可随时修改"
+                    :content="t('auth.register.nicknameHint')"
                     :delay-duration="300"
                 >
                     <CaomeiTooltipTrigger
@@ -65,7 +65,7 @@
                         unstyled
                     >
                         <CaomeiFormItem
-                            label="昵称"
+                            :label="t('auth.register.nickname')"
                             name="nickname"
                             :model-value="form.nickname"
                             :validate="validateNickname"
@@ -77,7 +77,7 @@
                                     v-model="form.nickname"
                                     :name="field.name"
                                     autocomplete="nickname"
-                                    placeholder="请输入昵称"
+                                    :placeholder="t('auth.register.nicknamePlaceholder')"
                                     :invalid="field.invalid"
                                     :required="field.required"
                                     :aria-required="field['aria-required']"
@@ -95,12 +95,12 @@
                         </CaomeiFormItem>
                     </CaomeiTooltipTrigger>
                     <CaomeiTooltipContent side="top">
-                        昵称可随时修改
+                        {{ t('auth.register.nicknameHint') }}
                     </CaomeiTooltipContent>
                 </CaomeiTooltip>
 
                 <CaomeiFormItem
-                    label="邮箱"
+                    :label="t('auth.register.email')"
                     name="email"
                     :model-value="form.email"
                     :validate="validateEmail"
@@ -113,7 +113,7 @@
                             :name="field.name"
                             type="email"
                             autocomplete="email"
-                            placeholder="请输入邮箱"
+                            :placeholder="t('auth.register.emailPlaceholder')"
                             :invalid="field.invalid"
                             :required="field.required"
                             :aria-required="field['aria-required']"
@@ -131,7 +131,7 @@
                 </CaomeiFormItem>
 
                 <CaomeiFormItem
-                    label="密码"
+                    :label="t('auth.register.password')"
                     name="password"
                     :model-value="form.password"
                     :validate="validatePassword"
@@ -143,7 +143,7 @@
                             v-model="form.password"
                             :name="field.name"
                             autocomplete="new-password"
-                            placeholder="请输入密码"
+                            :placeholder="t('auth.register.passwordPlaceholder')"
                             :invalid="field.invalid"
                             :required="field.required"
                             :aria-required="field['aria-required']"
@@ -154,7 +154,7 @@
                 </CaomeiFormItem>
 
                 <CaomeiFormItem
-                    label="确认密码"
+                    :label="t('auth.register.confirmPassword')"
                     name="confirmPassword"
                     :model-value="form.confirmPassword"
                     :validate="validateConfirmPassword"
@@ -166,7 +166,7 @@
                             v-model="form.confirmPassword"
                             :name="field.name"
                             autocomplete="new-password"
-                            placeholder="请再次输入密码"
+                            :placeholder="t('auth.register.confirmPasswordPlaceholder')"
                             :invalid="field.invalid"
                             :required="field.required"
                             :aria-required="field['aria-required']"
@@ -186,7 +186,7 @@
                     :loading="loading"
                     class="auth-btn"
                 >
-                    注册
+                    {{ t('auth.register.submit') }}
                 </CaomeiButton>
             </div>
 
@@ -197,7 +197,7 @@
                     class="auth-link"
                     @click="goToLogin"
                 >
-                    已有账号？去登录
+                    {{ t('auth.register.hasAccount') }}{{ t('auth.register.goLogin') }}
                 </CaomeiButton>
             </div>
         </CaomeiForm>
@@ -213,6 +213,8 @@ import { useToast as useCaomeiToast } from 'caomei-ui'
 import { Mail, User, UserPlus, UserRound } from '@lucide/vue'
 
 const toast = useCaomeiToast()
+const { t } = useI18n()
+const localePath = useLocalePath()
 const form = reactive({
     username: '',
     nickname: '',
@@ -223,42 +225,42 @@ const form = reactive({
 const loading = ref(false)
 
 function validateUsername(value: unknown) {
-    return value ? '' : '用户名不能为空'
+    return value ? '' : t('auth.login.usernameRequired')
 }
 
 function validateNickname(value: unknown) {
-    return value ? '' : '昵称不能为空'
+    return value ? '' : t('validation.nicknameRequired')
 }
 
 function validateEmail(value: unknown) {
     const email = typeof value === 'string' ? value : ''
     if (!email) {
-        return '邮箱不能为空'
+        return t('validation.emailRequired')
     }
-    return /.+@.+\..+/.test(email) ? '' : '邮箱格式不正确'
+    return /.+@.+\..+/.test(email) ? '' : t('validation.emailInvalid')
 }
 
 function validatePassword(value: unknown) {
     const password = typeof value === 'string' ? value : ''
     if (!password) {
-        return '密码不能为空'
+        return t('validation.passwordRequired')
     }
-    return password.length >= 8 ? '' : '密码长度至少为8位'
+    return password.length >= 8 ? '' : t('validation.passwordTooShort', { count: 8 })
 }
 
 function validateConfirmPassword(value: unknown) {
     const confirmPassword = typeof value === 'string' ? value : ''
     if (!confirmPassword) {
-        return '请确认密码'
+        return t('validation.confirmPasswordRequired')
     }
-    return confirmPassword === form.password ? '' : '两次输入的密码不一致'
+    return confirmPassword === form.password ? '' : t('validation.passwordMismatch')
 }
 
 async function handleSubmit() {
     if (form.password !== form.confirmPassword) {
         toast.warning({
-            title: '警告',
-            description: '两次输入的密码不一致',
+            title: t('common.warning'),
+            description: t('validation.passwordMismatch'),
             duration: 5000,
         })
         return
@@ -276,19 +278,19 @@ async function handleSubmit() {
         })
         if (data.value?.statusCode === 200) {
             toast.success({
-                title: '注册成功',
-                description: '注册成功，请查收验证邮件',
+                title: t('common.success'),
+                description: t('errors.AUTH_REGISTER_SUCCESS'),
                 duration: 3000,
             })
-            navigateTo('/login')
+            navigateTo(localePath('/login'))
             return
         }
-        throw new Error(getErrorMessage(error.value) || '注册失败')
+        throw new Error(getErrorMessage(error.value) || t('errors.AUTH_REGISTER_FAILED'))
     } catch (error: any) {
         console.error(error)
         toast.danger({
-            title: '错误',
-            description: error.message || '注册失败',
+            title: t('common.error'),
+            description: error.message || t('errors.AUTH_REGISTER_FAILED'),
             duration: 5000,
         })
     } finally {
@@ -297,7 +299,7 @@ async function handleSubmit() {
 }
 
 function goToLogin() {
-    navigateTo('/login')
+    navigateTo(localePath('/login'))
 }
 </script>
 

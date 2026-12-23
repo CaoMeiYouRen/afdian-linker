@@ -10,17 +10,17 @@
                 class="callback-spinner"
             />
             <h2 class="callback-title">
-                正在处理 OAuth 登录...
+                {{ t('auth.oauthCallback.loadingTitle') }}
             </h2>
             <p class="callback-description">
-                请稍等片刻...
+                {{ t('auth.oauthCallback.loadingDescription') }}
             </p>
         </div>
         <CaomeiResult
             v-else
             :status="status === 'success' ? 'success' : 'danger'"
-            :title="status === 'success' ? '登录成功' : '登录失败'"
-            :description="message || (status === 'success' ? '正在跳转...' : '登录失败，正在跳转到登录页...')"
+            :title="status === 'success' ? t('auth.oauthCallback.successTitle') : t('auth.oauthCallback.failTitle')"
+            :description="message || (status === 'success' ? t('errors.AUTH_REDIRECTING') : t('errors.AUTH_LOGIN_FAILED_REDIRECT'))"
             size="lg"
         />
     </div>
@@ -41,6 +41,8 @@ const loading = ref(true)
 const status = ref<'success' | 'fail'>('fail')
 const message = ref('')
 const toast = useCaomeiToast()
+const { t } = useI18n()
+const localePath = useLocalePath()
 const userStore = useUserStore()
 
 async function handleOAuthCallback() {
@@ -49,7 +51,7 @@ async function handleOAuthCallback() {
 
         if (urlStatus === 'success') {
             status.value = 'success'
-            message.value = 'OAuth 登录成功，正在跳转...'
+            message.value = t('errors.AUTH_OAUTH_SUCCEEDED')
 
             // 获取用户信息
             await userStore.fetchUserInfo()
@@ -57,13 +59,13 @@ async function handleOAuthCallback() {
             useTimeoutFn(() => {
                 if (userStore.userInfo?.initialPassword) {
                     toast.warning({
-                        title: '警告',
-                        description: '为了您的账户安全，请设置登录密码',
+                        title: t('common.warning'),
+                        description: t('errors.AUTH_OAUTH_INITIAL_PASSWORD_WARNING'),
                         duration: 5000,
                     })
-                    navigateTo('/change-password')
+                    navigateTo(localePath('/change-password'))
                 } else {
-                    navigateTo('/')
+                    navigateTo(localePath('/'))
                 }
             }, 1500)
             return
@@ -71,26 +73,26 @@ async function handleOAuthCallback() {
 
         // 处理失败情况
         status.value = 'fail'
-        message.value = (urlMessage as string) || 'OAuth 登录失败，正在跳转到登录页...'
+        message.value = (urlMessage as string) || t('errors.AUTH_OAUTH_FAILED_REDIRECT')
         toast.danger({
-            title: '错误',
+            title: t('common.error'),
             description: message.value,
             duration: 5000,
         })
 
         useTimeoutFn(() => {
-            navigateTo('/login')
+            navigateTo(localePath('/login'))
         }, 2000)
     } catch (err: any) {
         status.value = 'fail'
-        message.value = err?.message || 'OAuth 登录失败，正在跳转到登录页...'
+        message.value = err?.message || t('errors.AUTH_OAUTH_FAILED_REDIRECT')
         toast.danger({
-            title: '错误',
+            title: t('common.error'),
             description: message.value,
             duration: 5000,
         })
         useTimeoutFn(() => {
-            navigateTo('/login')
+            navigateTo(localePath('/login'))
         }, 2000)
     } finally {
         loading.value = false

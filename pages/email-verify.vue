@@ -2,8 +2,8 @@
     <div class="verify-page">
         <CaomeiResult
             :status="status === 'success' ? 'success' : 'danger'"
-            :title="status === 'success' ? '邮箱验证成功' : '邮箱验证失败'"
-            :description="status === 'success' ? '正在跳转到个人资料页...' : (message || '验证链接已失效或无效，正在跳转到个人资料页...')"
+            :title="status === 'success' ? t('auth.emailVerify.successTitle') : t('auth.emailVerify.failTitle')"
+            :description="status === 'success' ? t('auth.emailVerify.successDescription') : (message || t('auth.emailVerify.failDescription'))"
             size="lg"
         />
     </div>
@@ -19,12 +19,14 @@ definePageMeta({
 })
 
 const route = useRoute()
+const { t } = useI18n()
+const localePath = useLocalePath()
 const status = route.query.status === 'success' ? 'success' : 'fail'
 const message = route.query.message as string || ''
 
 onMounted(() => {
     useTimeoutFn(() => {
-        navigateTo('/profile')
+        navigateTo(localePath('/profile'))
     }, 2000)
 })
 </script>

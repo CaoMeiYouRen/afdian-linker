@@ -1,5 +1,5 @@
 <template>
-    <AuthPageCard title="找回密码">
+    <AuthPageCard :title="t('auth.forgot.title')">
         <template #icon>
             <KeyRound
                 :size="32"
@@ -14,7 +14,7 @@
         >
             <div class="forgot-body">
                 <CaomeiFormItem
-                    label="邮箱"
+                    :label="t('auth.forgot.email')"
                     name="email"
                     :model-value="email"
                     :validate="validateEmail"
@@ -27,7 +27,7 @@
                             :name="field.name"
                             type="email"
                             autocomplete="email"
-                            placeholder="请输入邮箱"
+                            :placeholder="t('auth.forgot.emailPlaceholder')"
                             :invalid="field.invalid"
                             :required="field.required"
                             :aria-required="field['aria-required']"
@@ -54,7 +54,7 @@
                     :loading="loading"
                     class="forgot-btn"
                 >
-                    发送重置邮件
+                    {{ t('auth.forgot.submit') }}
                 </CaomeiButton>
             </div>
 
@@ -65,7 +65,7 @@
                     class="forgot-link"
                     @click="goToLogin"
                 >
-                    返回登录
+                    {{ t('auth.forgot.backLogin') }}
                 </CaomeiButton>
             </div>
         </CaomeiForm>
@@ -83,13 +83,15 @@ import { KeyRound, Mail } from '@lucide/vue'
 const email = ref('')
 const loading = ref(false)
 const toast = useCaomeiToast()
+const { t } = useI18n()
+const localePath = useLocalePath()
 
 function validateEmail(value: unknown) {
-    return value ? '' : '请输入邮箱'
+    return value ? '' : t('auth.forgot.emailRequired')
 }
 
 function goToLogin() {
-    navigateTo('/login')
+    navigateTo(localePath('/login'))
 }
 
 async function handleSubmit() {
@@ -97,8 +99,8 @@ async function handleSubmit() {
     try {
         if (!email.value) {
             toast.danger({
-                title: '错误',
-                description: '请输入邮箱',
+                title: t('common.error'),
+                description: t('auth.forgot.emailRequired'),
                 duration: 5000,
             })
             return
@@ -109,18 +111,18 @@ async function handleSubmit() {
         })
         if (data.value?.statusCode === 200) {
             toast.success({
-                title: '提示',
-                description: data.value?.message || '如果该邮箱已注册且已验证，将收到重置密码邮件',
+                title: t('common.tip'),
+                description: data.value?.message || t('errors.AUTH_FORGOT_UNIFORM'),
                 duration: 5000,
             })
             return
         }
-        throw new Error(getErrorMessage(error.value) || '发送重置邮件失败')
+        throw new Error(getErrorMessage(error.value) || t('errors.AUTH_SEND_RESET_FAILED'))
     } catch (error: any) {
         console.error(error)
         toast.danger({
-            title: '错误',
-            description: error.message || '发送重置邮件失败',
+            title: t('common.error'),
+            description: error.message || t('errors.AUTH_SEND_RESET_FAILED'),
             duration: 5000,
         })
     } finally {

@@ -13,6 +13,7 @@ export default defineNuxtConfig({
         '@pinia/nuxt',
         '@sentry/nuxt/module',
         '@nuxt/eslint',
+        '@nuxtjs/i18n',
     ],
     eslint: {
         config: {
@@ -44,6 +45,10 @@ export default defineNuxtConfig({
         public: {
             // 主题模式：auto（跟随系统，默认）/ light / dark；NUXT_PUBLIC_THEME_MODE=light 可强制浅色回退
             themeMode: process.env.NUXT_PUBLIC_THEME_MODE || 'auto',
+            // 站点公开 URL：canonical/hreflang/OG 与邮件链接统一来源
+            siteUrl: process.env.NUXT_PUBLIC_SITE_URL || process.env.BASE_URL || 'http://localhost:3000',
+            // i18n 回退开关：NUXT_PUBLIC_I18N_ENABLED=false 隐藏语言切换并回退默认语言
+            i18nEnabled: process.env.NUXT_PUBLIC_I18N_ENABLED !== 'false',
         },
         afdianUserId: process.env.AFDIAN_USER_ID,
         afdianToken: process.env.AFDIAN_TOKEN,
@@ -106,6 +111,25 @@ export default defineNuxtConfig({
                     innerHTML: `(function(){try{var root=document.documentElement;var forced=root.getAttribute('data-theme-forced')||'auto';var mode=forced;if(forced==='auto'){var match=document.cookie.match(/(?:^|; *)afdian_theme=([^;]*)(?:;|$)/);var raw=match?match[1]:'';var normalized=raw.trim().toLowerCase();mode=(normalized==='light'||normalized==='dark'||normalized==='auto')?normalized:'auto';}root.classList.remove('light','dark');if(mode==='auto'){root.setAttribute('data-scheme','auto');}else{root.removeAttribute('data-scheme');root.classList.add(mode);}}catch(e){}})();`,
                 },
             ],
+        },
+    },
+    i18n: {
+        locales: [
+            { code: 'zh-CN', language: 'zh-CN', name: '简体中文', file: 'zh-CN.json' },
+            { code: 'en', language: 'en-US', name: 'English', file: 'en-US.json' },
+        ],
+        defaultLocale: 'zh-CN',
+        strategy: 'prefix_except_default',
+        langDir: 'locales',
+        baseUrl: process.env.NUXT_PUBLIC_SITE_URL || process.env.BASE_URL || 'http://localhost:3000',
+        detectBrowserLanguage: {
+            useCookie: true,
+            cookieKey: 'afdian_locale',
+            redirectOn: 'root',
+            fallbackLocale: 'zh-CN',
+        },
+        experimental: {
+            localeDetector: 'localeDetector.ts',
         },
     },
     // caomei-ui 统一组件库（Vuetify/PrimeVue 已在 S6 移除）；暗色/i18n 后置。

@@ -1,0 +1,25 @@
+{
+  "generatedAt": "2026-12-23T16:18:46.471Z",
+  "checks": [
+    "light/zh/desktop auth pages + switcher visible, no errors/overflow",
+    "light/zh/mobile auth pages + switcher visible, no errors/overflow",
+    "light/en/desktop auth pages + switcher visible, no errors/overflow",
+    "light/en/mobile auth pages + switcher visible, no errors/overflow",
+    "dark/zh/desktop auth pages + switcher visible, no errors/overflow",
+    "dark/zh/mobile auth pages + switcher visible, no errors/overflow",
+    "dark/en/desktop auth pages + switcher visible, no errors/overflow",
+    "dark/en/mobile auth pages + switcher visible, no errors/overflow",
+    "language switch zh->en persists after reload"
+  ],
+  "switch": {
+    "path": "/en/login",
+    "cookie": "afdian_locale=en",
+    "lang": "en-US",
+    "text": "American English\nSign in\nUsername\n*\nPassword\n*\nSign in\nNo account yet?Sign up\nFo"
+  },
+  "afterReload": {
+    "path": "/en/login",
+    "lang": "en-US",
+    "text": "American English\nSign in\nUsername\n*\nPassword\n*\nSign in\nNo account yet?Sign up\nFo"
+  }
+}

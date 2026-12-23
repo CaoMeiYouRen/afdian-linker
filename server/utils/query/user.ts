@@ -5,13 +5,13 @@ import { UserRole } from '@/types/user'
 import type { PaginatedData } from '@/server/types/pagination'
 
 export const userQuerySchema = z.object({
-    page: z.coerce.number().min(1).default(1),
-    perPage: z.coerce.number().min(1).max(100).default(20),
-    role: z.nativeEnum(UserRole).optional(),
-    email: z.string().email().optional(),
-    username: z.string().optional(),
-    sort: z.enum(['createdAt', 'updatedAt', 'username']).optional(),
-    order: z.enum(['ASC', 'DESC']).default('DESC'),
+    page: z.coerce.number({ error: 'validation.pageInvalid' }).min(1, 'validation.pageInvalid').default(1),
+    perPage: z.coerce.number({ error: 'validation.perPageInvalid' }).min(1, 'validation.perPageInvalid').max(100, 'validation.perPageInvalid').default(20),
+    role: z.nativeEnum(UserRole, { error: 'validation.roleInvalid' }).optional(),
+    email: z.string({ error: 'validation.emailInvalid' }).email('validation.emailInvalid').optional(),
+    username: z.string({ error: 'validation.invalidInput' }).optional(),
+    sort: z.enum(['createdAt', 'updatedAt', 'username'], { error: 'validation.sortInvalid' }).optional(),
+    order: z.enum(['ASC', 'DESC'], { error: 'validation.orderInvalid' }).default('DESC'),
 })
 
 export type UserQueryParams = z.infer<typeof userQuerySchema>

@@ -129,7 +129,18 @@
     "orderInvalid": "Invalid sort direction",
     "productTypeInvalid": "Invalid product type",
     "booleanInvalid": "Value must be a boolean",
-    "remarkTooLong": "Remark must be at most 255 characters"
+    "remarkTooLong": "Remark must be at most 255 characters",
+    "titleRequired": "Plan title is required",
+    "amountInvalid": "Amount must be greater than 0",
+    "monthInvalid": "Months must be between 1 and 36",
+    "monthNonNegativeInvalid": "Months must be between 0 and 36",
+    "discountInvalid": "Discount must be between 0 and 10",
+    "channelPlanIdRequired": "Channel plan ID is required",
+    "currencyInvalid": "Currency is required and must be at most 10 characters",
+    "skuInvalid": "Invalid SKU information",
+    "invalidInput": "Invalid input",
+    "roleInvalid": "Invalid user role",
+    "reasonTooLong": "Ban reason must be at most 255 characters"
   },
   "errors": {
     "AUTH_INVALID_CREDENTIALS": "Invalid username or password",

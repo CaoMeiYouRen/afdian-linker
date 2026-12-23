@@ -129,7 +129,18 @@
     "orderInvalid": "无效的排序方向",
     "productTypeInvalid": "无效的商品类型",
     "booleanInvalid": "参数必须是布尔值",
-    "remarkTooLong": "备注长度不能超过255个字符"
+    "remarkTooLong": "备注长度不能超过255个字符",
+    "titleRequired": "方案标题不能为空",
+    "amountInvalid": "金额必须大于 0",
+    "monthInvalid": "月数必须在 1 到 36 之间",
+    "monthNonNegativeInvalid": "月数必须在 0 到 36 之间",
+    "discountInvalid": "折扣必须在 0 到 10 之间",
+    "channelPlanIdRequired": "渠道方案ID不能为空",
+    "currencyInvalid": "币种不能为空且长度不能超过10个字符",
+    "skuInvalid": "SKU 信息无效",
+    "invalidInput": "输入格式无效",
+    "roleInvalid": "无效的用户角色",
+    "reasonTooLong": "封禁原因长度不能超过255个字符"
   },
   "errors": {
     "AUTH_INVALID_CREDENTIALS": "用户名或密码错误",

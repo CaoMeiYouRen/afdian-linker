@@ -1,4 +1,5 @@
 import { publicPaths } from '@/utils/public-paths'
+import { isLocalizedAdminPath, localizePath, stripLocalePrefix } from '@/utils/i18n-path'
 
 export default defineNuxtRouteMiddleware(async (to) => {
 
@@ -7,8 +8,10 @@ export default defineNuxtRouteMiddleware(async (to) => {
     //     return true
     // }
 
-    // 白名单路径
-    if (publicPaths.some((path) => to.path === path)) {
+    const { locale, path: localeStrippedPath } = stripLocalePrefix(to.path)
+
+    // 白名单路径（剥离 locale 前缀后判断）
+    if (publicPaths.some((path) => localeStrippedPath === path)) {
         return true
     }
 
@@ -18,12 +21,12 @@ export default defineNuxtRouteMiddleware(async (to) => {
     if (!userStore.isLoggedIn) {
         await userStore.fetchUserInfo()
     }
-    // 重定向到登录页面
-    if (!userStore.isLoggedIn && !to.path.startsWith('/login')) {
-        return navigateTo('/login')
+    // 重定向到登录页面（保留语言前缀）
+    if (!userStore.isLoggedIn && !localeStrippedPath.startsWith('/login')) {
+        return navigateTo(localizePath(locale, '/login'))
     }
     // 如果访问管理界面，检查用户是否为管理员（大小写不敏感）
-    if (!userStore.isAdmin && /^\/admin(?:\/|$)/i.test(to.path)) {
+    if (!userStore.isAdmin && isLocalizedAdminPath(localeStrippedPath)) {
         // 如果不是管理员，拒绝访问
         return false
     }

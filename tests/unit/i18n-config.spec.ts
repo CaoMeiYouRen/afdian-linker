@@ -8,6 +8,7 @@ const zhCN = JSON.parse(zhCNRaw)
 const enUS = JSON.parse(enUSRaw)
 import { createLocalizedError, formatValidationError, getMessage, getRequestLocale, normalizeAppLocale, translateServer } from '@/server/utils/i18n'
 import { normalizeAppLocale as normalizeClientLocale, toCaomeiLocale, toI18nLocale } from '@/utils/i18n-locale'
+import { isLocalizedAdminPath, localizePath, stripLocalePrefix } from '@/utils/i18n-path'
 
 function collectKeys(value: unknown, prefix = ''): string[] {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -39,6 +40,18 @@ describe('i18n utilities', () => {
         expect(toCaomeiLocale('en')).toBe('en-US')
         expect(toCaomeiLocale('zh-CN')).toBe('zh-CN')
         expect(toI18nLocale('en-US')).toBe('en')
+    })
+
+    it('strips and localizes locale-prefixed paths safely', () => {
+        expect(stripLocalePrefix('/en/login')).toEqual({ locale: 'en', path: '/login' })
+        expect(stripLocalePrefix('/en')).toEqual({ locale: 'en', path: '/' })
+        expect(stripLocalePrefix('/login')).toEqual({ locale: 'zh-CN', path: '/login' })
+        expect(localizePath('en', '/login')).toBe('/en/login')
+        expect(localizePath('en', '/')).toBe('/en')
+        expect(localizePath('zh-CN', '/orders')).toBe('/orders')
+        expect(isLocalizedAdminPath('/en/admin/orders')).toBe(true)
+        expect(isLocalizedAdminPath('/admin/users')).toBe(true)
+        expect(isLocalizedAdminPath('/english/admin')).toBe(false)
     })
 
     it('translates nested messages with interpolation and safe fallback', () => {

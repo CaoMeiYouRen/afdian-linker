@@ -32,7 +32,7 @@ vi.stubGlobal('useRuntimeConfig', () => ({ apiKeys: 'key-a,key-b' }))
 
 const { default: authMiddleware } = await import('@/server/middleware/auth')
 const { default: sameOriginMiddleware } = await import('@/server/middleware/1-same-origin')
-const { requireAdmin } = await import('@/server/utils/auth')
+const { requireAdmin, requireAuth } = await import('@/server/utils/auth')
 
 function makeEvent(path: string, headers: Record<string, string | string[]> = {}) {
     return {
@@ -124,4 +124,38 @@ describe('auth middleware 与权限状态校验', () => {
             method: 'GET',
         })).not.toThrow()
     })
+    it('requireAuth/requireAdmin 错误按请求语言本地化并携带稳定 code', async () => {
+        const zhEvent = makeEvent('/api/orders')
+        zhEvent.context.auth = null
+        mocks.getSession.mockResolvedValue(null)
+        await expect(requireAuth(zhEvent)).rejects.toMatchObject({
+            statusCode: 401,
+            message: '请先登录',
+            data: { code: 'AUTH_NEED_LOGIN' },
+        })
+        const enEvent = makeEvent('/api/orders', { 'accept-language': 'en' })
+        enEvent.context.auth = null
+        await expect(requireAuth(enEvent)).rejects.toMatchObject({
+            statusCode: 401,
+            message: 'Please sign in first',
+            data: { code: 'AUTH_NEED_LOGIN' },
+        })
+
+        const bannedEvent = makeEvent('/api/orders', { 'accept-language': 'en' })
+        bannedEvent.context.auth = { id: 'b1', role: 'USER', banned: true }
+        await expect(requireAuth(bannedEvent)).rejects.toMatchObject({
+            statusCode: 403,
+            message: 'This account has been banned',
+            data: { code: 'AUTH_ACCOUNT_BANNED' },
+        })
+
+        const userEvent = makeEvent('/api/admin/orders', { 'accept-language': 'en' })
+        userEvent.context.auth = { id: 'u1', role: 'USER', banned: false }
+        await expect(requireAdmin(userEvent)).rejects.toMatchObject({
+            statusCode: 403,
+            message: 'Administrator permission required',
+            data: { code: 'AUTH_FORBIDDEN_ADMIN' },
+        })
+    })
+
 })

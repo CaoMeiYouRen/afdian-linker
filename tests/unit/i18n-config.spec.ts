@@ -80,5 +80,7 @@ describe('i18n utilities', () => {
         expect(error.message).toBe('Invalid username or password')
         expect(error.data.code).toBe('AUTH_INVALID_CREDENTIALS')
         expect(formatValidationError(fakeEvent({ 'accept-language': 'en' }), [{ message: 'validation.usernameRequired' }])).toBe('Username is required')
+        expect(formatValidationError(fakeEvent({ 'accept-language': 'en' }), [{ message: 'validation.passwordTooShort' }], { count: 8 })).toBe('Password must be at least 8 characters')
+        expect(formatValidationError(fakeEvent({}), [{ message: 'validation.passwordTooShort' }], { count: 8 })).toBe('密码长度至少为8位')
     })
 })

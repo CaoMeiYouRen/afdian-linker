@@ -1,23 +1,23 @@
 import { z } from 'zod'
-import { createError } from 'h3'
 import { getDataSource } from '@/server/utils/database'
 import { Plan } from '@/server/entities/plan'
 import { createApiResponse } from '@/server/types/api'
 import { assertSameOrigin } from '@/server/utils/request'
+import { createLocalizedValidationError } from '@/server/utils/i18n'
 
 const planSchema = z.object({
-    paymentChannel: z.string().default('afdian').optional(),
-    channelPlanId: z.string(),
-    title: z.string().min(1),
-    amount: z.number().positive(),
-    currency: z.string().min(1).max(10).default('CNY').optional(),
-    productType: z.number().int().refine((v) => v === 0 || v === 1).default(0),
-    month: z.number().int().min(0).max(36).optional(),
-    skuDetail: z.array(z.unknown()).optional(),
-    showAmount: z.number().positive().optional(),
-    discount: z.number().min(0).max(10).optional(),
-    description: z.string().optional(),
-    enabled: z.boolean().default(true),
+    paymentChannel: z.string({ error: 'validation.invalidInput' }).default('afdian').optional(),
+    channelPlanId: z.string({ error: 'validation.channelPlanIdRequired' }),
+    title: z.string({ error: 'validation.titleRequired' }).min(1, 'validation.titleRequired'),
+    amount: z.number({ error: 'validation.amountInvalid' }).positive('validation.amountInvalid'),
+    currency: z.string({ error: 'validation.currencyInvalid' }).min(1, 'validation.currencyInvalid').max(10, 'validation.currencyInvalid').default('CNY').optional(),
+    productType: z.number({ error: 'validation.productTypeInvalid' }).int('validation.productTypeInvalid').refine((v) => v === 0 || v === 1, 'validation.productTypeInvalid').default(0),
+    month: z.number({ error: 'validation.monthNonNegativeInvalid' }).int('validation.monthNonNegativeInvalid').min(0, 'validation.monthNonNegativeInvalid').max(36, 'validation.monthNonNegativeInvalid').optional(),
+    skuDetail: z.array(z.unknown(), { error: 'validation.skuInvalid' }).optional(),
+    showAmount: z.number({ error: 'validation.amountInvalid' }).positive('validation.amountInvalid').optional(),
+    discount: z.number({ error: 'validation.discountInvalid' }).min(0, 'validation.discountInvalid').max(10, 'validation.discountInvalid').optional(),
+    description: z.string({ error: 'validation.invalidInput' }).optional(),
+    enabled: z.boolean({ error: 'validation.booleanInvalid' }).default(true),
 })
 
 export default defineEventHandler(async (event) => {
@@ -38,11 +38,7 @@ export default defineEventHandler(async (event) => {
         return createApiResponse(plan)
     } catch (error) {
         if (error instanceof z.ZodError) {
-            throw createError({
-                statusCode: 400,
-                message: error.issues.map((e) => e.message).join(', '),
-                data: error.issues,
-            })
+            throw createLocalizedValidationError(event, error.issues)
         }
         throw error
     }

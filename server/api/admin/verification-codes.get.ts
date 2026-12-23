@@ -1,15 +1,16 @@
-import { createError, getQuery } from 'h3'
+import { getQuery } from 'h3'
 import { z } from 'zod'
 import { getDataSource } from '@/server/utils/database'
 import { VerificationCode } from '@/server/entities/verification-code'
 import { createPaginatedResponse } from '@/server/types/pagination'
+import { createLocalizedValidationError } from '@/server/utils/i18n'
 
 // 分页参数校验
 const verificationCodeQuerySchema = z.object({
-    page: z.coerce.number().min(1).default(1),
-    perPage: z.coerce.number().min(1).max(100).default(20),
-    sort: z.enum(['createdAt']).optional(),
-    order: z.enum(['ASC', 'DESC']).default('DESC'),
+    page: z.coerce.number({ error: 'validation.pageInvalid' }).min(1, 'validation.pageInvalid').default(1),
+    perPage: z.coerce.number({ error: 'validation.perPageInvalid' }).min(1, 'validation.perPageInvalid').max(100, 'validation.perPageInvalid').default(20),
+    sort: z.enum(['createdAt'], { error: 'validation.sortInvalid' }).optional(),
+    order: z.enum(['ASC', 'DESC'], { error: 'validation.orderInvalid' }).default('DESC'),
 })
 
 export default defineEventHandler(async (event) => {
@@ -40,11 +41,7 @@ export default defineEventHandler(async (event) => {
         )
     } catch (error) {
         if (error instanceof z.ZodError) {
-            throw createError({
-                statusCode: 400,
-                message: error.issues.map((e) => e.message).join(', '),
-                data: error.issues,
-            })
+            throw createLocalizedValidationError(event, error.issues)
         }
         throw error
     }

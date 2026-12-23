@@ -1,9 +1,9 @@
-import { createError } from 'h3'
 import { z } from 'zod'
 import { getDataSource } from '@/server/utils/database'
 import { User } from '@/server/entities/user'
 import { userQuerySchema, queryUsers } from '@/server/utils/query/user'
 import { createPaginatedResponse } from '@/server/types/pagination'
+import { createLocalizedValidationError } from '@/server/utils/i18n'
 
 export default defineEventHandler(async (event) => {
     await requireAdmin(event)
@@ -16,11 +16,7 @@ export default defineEventHandler(async (event) => {
         return createPaginatedResponse(result.items, result.pagination)
     } catch (error) {
         if (error instanceof z.ZodError) {
-            throw createError({
-                statusCode: 400,
-                message: error.issues.map((e) => e.message).join(', '),
-                data: error.issues,
-            })
+            throw createLocalizedValidationError(event, error.issues)
         }
         throw error
     }

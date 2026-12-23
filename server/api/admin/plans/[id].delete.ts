@@ -1,8 +1,8 @@
-import { createError } from 'h3'
 import { getDataSource } from '@/server/utils/database'
 import { Plan } from '@/server/entities/plan'
 import { createApiResponse } from '@/server/types/api'
 import { assertSameOrigin } from '@/server/utils/request'
+import { createLocalizedError, translateServer } from '@/server/utils/i18n'
 
 export default defineEventHandler(async (event) => {
     assertSameOrigin(event)
@@ -12,8 +12,8 @@ export default defineEventHandler(async (event) => {
     const planRepository = dataSource.getRepository(Plan)
     const plan = await planRepository.findOneBy({ id: planId })
     if (!plan) {
-        throw createError({ statusCode: 404, message: '方案不存在' })
+        throw createLocalizedError(event, 404, 'ADMIN_PLAN_NOT_FOUND', 'errors.ADMIN_PLAN_NOT_FOUND')
     }
     await planRepository.remove(plan)
-    return createApiResponse({ success: true }, 200, '方案删除成功')
+    return createApiResponse({ success: true }, 200, translateServer(event, 'errors.ADMIN_PLAN_DELETED'))
 })

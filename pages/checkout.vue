@@ -140,7 +140,7 @@ import { useToast as useCaomeiToast } from 'caomei-ui'
 import type { Plan } from '@/types/plan'
 
 const toast = useCaomeiToast()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const { formatCurrency } = useAppFormat()
 usePageSeo('checkout')

@@ -377,7 +377,8 @@
     "fetchFailed": "获取支持方案失败",
     "errorTitle": "错误",
     "selectPlan": "请选择支持方案",
-    "createFailed": "创建订单失败"
+    "createFailed": "创建订单失败",
+    "discountPercent": "{value}% 优惠"
   },
   "orders": {
     "title": "我的订单",

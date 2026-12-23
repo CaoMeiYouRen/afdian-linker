@@ -49,6 +49,8 @@ export default defineNuxtConfig({
             siteUrl: process.env.NUXT_PUBLIC_SITE_URL || '',
             // i18n 回退开关：NUXT_PUBLIC_I18N_ENABLED=false 隐藏语言切换并回退默认语言
             i18nEnabled: process.env.NUXT_PUBLIC_I18N_ENABLED !== 'false',
+            // 日期时间格式化时区（默认 Asia/Shanghai）
+            timezone: process.env.NUXT_PUBLIC_TIMEZONE || 'Asia/Shanghai',
         },
         afdianUserId: process.env.AFDIAN_USER_ID,
         afdianToken: process.env.AFDIAN_TOKEN,

@@ -379,6 +379,7 @@ export const zhCNMessages = {
         errorTitle: '错误',
         selectPlan: '请选择支持方案',
         createFailed: '创建订单失败',
+        discountPercent: '{value}% 优惠',
     },
     orders: {
         title: '我的订单',
@@ -824,6 +825,7 @@ export const enUSMessages = {
         errorTitle: 'Error',
         selectPlan: 'Please select a support plan',
         createFailed: 'Failed to create order',
+        discountPercent: '{value}% off',
     },
     orders: {
         title: 'My Orders',

@@ -377,7 +377,8 @@
     "fetchFailed": "Failed to load support plans",
     "errorTitle": "Error",
     "selectPlan": "Please select a support plan",
-    "createFailed": "Failed to create order"
+    "createFailed": "Failed to create order",
+    "discountPercent": "{value}% off"
   },
   "orders": {
     "title": "My Orders",

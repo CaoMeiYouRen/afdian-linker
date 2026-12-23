@@ -1,5 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { defineNuxtConfig } from 'nuxt/config'
+import { getThemeBootstrapScript } from './utils/theme-bootstrap'
 
 export default defineNuxtConfig({
     compatibilityDate: '2025-03-15',
@@ -110,7 +111,7 @@ export default defineNuxtConfig({
             script: [
                 {
                     // 首屏主题引导：hydration 前根据 cookie 应用根元素 class / data-scheme，避免暗色闪烁
-                    innerHTML: `(function(){try{var root=document.documentElement;var forced=root.getAttribute('data-theme-forced')||'auto';var mode=forced;if(forced==='auto'){var match=document.cookie.match(/(?:^|; *)afdian_theme=([^;]*)(?:;|$)/);var raw=match?match[1]:'';var normalized=raw.trim().toLowerCase();mode=(normalized==='light'||normalized==='dark'||normalized==='auto')?normalized:'auto';}root.classList.remove('light','dark');if(mode==='auto'){root.setAttribute('data-scheme','auto');}else{root.removeAttribute('data-scheme');root.classList.add(mode);}}catch(e){}})();`,
+                    innerHTML: getThemeBootstrapScript(),
                 },
             ],
         },

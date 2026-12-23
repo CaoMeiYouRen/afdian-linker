@@ -122,7 +122,7 @@ const handleCheckoutPage = () => {
     font-weight: 700;
     line-height: 1.3;
     letter-spacing: 1px;
-    text-shadow: 2px 2px 4px rgb(0, 0, 0, 0.08);
+    text-shadow: var(--app-welcome-title-shadow);
 }
 
 .welcome-actions {

@@ -181,7 +181,7 @@ onMounted(() => {
     max-height: 400px;
     overflow: auto;
     border-radius: 4px;
-    background: #f5f5f5;
+    background: var(--app-surface-muted);
     font-family: monospace;
     font-size: 13px;
     line-height: 1.5;

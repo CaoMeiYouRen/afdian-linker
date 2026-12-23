@@ -747,7 +747,7 @@ onMounted(() => {
     display: inline-block;
     padding: 2px 8px;
     border-radius: 4px;
-    color: #fff;
+    color: var(--caomei-color-on-solid);
     font-size: 12px;
     line-height: 1.5;
 }

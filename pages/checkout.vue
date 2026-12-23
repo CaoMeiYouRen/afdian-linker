@@ -294,7 +294,7 @@ const handleSubmit = async () => {
     --caomei-card-bg: var(--caomei-color-primary);
     --caomei-card-border: var(--caomei-color-primary);
 
-    color: #fff;
+    color: var(--caomei-color-primary-foreground);
 }
 
 .plan-discount {
@@ -326,7 +326,7 @@ const handleSubmit = async () => {
 }
 
 .plan-option.is-selected .plan-price-origin {
-    color: rgb(255, 255, 255, 0.75);
+    color: color-mix(in srgb, var(--caomei-color-primary-foreground) 75%, transparent);
 }
 
 .plan-month {
@@ -346,7 +346,7 @@ const handleSubmit = async () => {
 }
 
 .plan-option.is-selected .plan-description {
-    color: rgb(255, 255, 255, 0.85);
+    color: color-mix(in srgb, var(--caomei-color-primary-foreground) 85%, transparent);
 }
 
 .payment-notes {

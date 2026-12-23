@@ -1,14 +1,16 @@
 import type { PaymentChannelType } from '~/types/channel'
 
+const channelColorVariables: Record<PaymentChannelType, string> = {
+    alipay: '--app-channel-alipay',
+    wechat: '--app-channel-wechat',
+    stripe: '--app-channel-stripe',
+    paypal: '--app-channel-paypal',
+    applepay: '--app-channel-applepay',
+    afdian: '--app-channel-afdian',
+    patreon: '--app-channel-patreon',
+}
+
 export const getChannelColor = (channel: PaymentChannelType) => {
-    const channelColors: Record<PaymentChannelType, string> = {
-        alipay: '#1677ff',
-        wechat: '#09BB07',
-        stripe: '#635bff',
-        paypal: '#0544b5',
-        applepay: '#000000',
-        afdian: '#946ce6',
-        patreon: '#FF424D',
-    }
-    return channelColors[channel] || '#000000'
+    const cssVariable = channelColorVariables[channel]
+    return cssVariable ? `var(${cssVariable})` : 'var(--caomei-color-neutral-solid)'
 }

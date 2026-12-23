@@ -10,6 +10,15 @@ html:root {
     --caomei-radius-md: 4px;
     --caomei-radius-lg: 4px;
     --caomei-font-sans: "Roboto", sans-serif;
+    --app-surface-muted: #f5f5f5;
+    --app-welcome-title-shadow: 2px 2px 4px rgb(0, 0, 0, 0.08);
+    --app-channel-alipay: #1677ff;
+    --app-channel-wechat: #09bb07;
+    --app-channel-stripe: #635bff;
+    --app-channel-paypal: #0544b5;
+    --app-channel-applepay: #000;
+    --app-channel-afdian: #946ce6;
+    --app-channel-patreon: #ff424d;
 }
 
 /* 默认/auto 浅色（auto 系统深色会被下方更高特异性的媒体查询覆盖） */
@@ -39,6 +48,15 @@ html[data-theme="dark"] {
     --caomei-color-success-solid: #4CAF50;
     --caomei-color-warning: #fbbf24;
     --caomei-color-warning-solid: #FB8C00;
+    --app-surface-muted: #17171a;
+    --app-welcome-title-shadow: 2px 2px 4px rgb(0, 0, 0, 0.35);
+    --app-channel-alipay: #0958d9;
+    --app-channel-wechat: #067a05;
+    --app-channel-stripe: #4f46e5;
+    --app-channel-paypal: #0544b5;
+    --app-channel-applepay: #3a3a3c;
+    --app-channel-afdian: #7c4dff;
+    --app-channel-patreon: #c81e2b;
 }
 
 /* auto 且系统偏好暗色：特异性高于上方浅色规则与 caomei-ui 的 auto 暗色规则 */
@@ -54,5 +72,14 @@ html[data-theme="dark"] {
         --caomei-color-success-solid: #4CAF50;
         --caomei-color-warning: #fbbf24;
         --caomei-color-warning-solid: #FB8C00;
+    --app-surface-muted: #17171a;
+    --app-welcome-title-shadow: 2px 2px 4px rgb(0, 0, 0, 0.35);
+    --app-channel-alipay: #0958d9;
+    --app-channel-wechat: #067a05;
+    --app-channel-stripe: #4f46e5;
+    --app-channel-paypal: #0544b5;
+    --app-channel-applepay: #3a3a3c;
+    --app-channel-afdian: #7c4dff;
+    --app-channel-patreon: #c81e2b;
     }
 }

@@ -1,11 +1,19 @@
 /*
- * caomei-ui 主题 token 覆盖（S1 基座）。
+ * caomei-ui 主题 token 覆盖（S1 基座 + T3 暗色）。
  *
- * 基础层由 caomei-ui/nuxt 注入（caomei-ui/theme.css）；这里只对齐现有品牌主色、语义色、
- * 圆角与字体，保持现有 Vuetify 观感。暗色与 i18n 后置；控件密度在 S2 起按页面视觉基线逐页校准。
- * 使用 html:root 提高特异性，确保覆盖顺序在基础层之后生效。
+ * 基础层由 caomei-ui/nuxt 注入（caomei-ui/theme.css）；这里只对齐品牌主色、语义色、圆角与字体。
+ * T3：浅色品牌覆盖保留在默认/auto 浅色；显式暗色与 auto 暗色（更高特异性）使用暗色品牌 token，
+ * 避免 html:root 覆盖 caomei-ui 的暗色语义色。控件密度在 S2 起按页面视觉基线逐页校准。
  */
 html:root {
+    --caomei-radius-sm: 4px;
+    --caomei-radius-md: 4px;
+    --caomei-radius-lg: 4px;
+    --caomei-font-sans: "Roboto", sans-serif;
+}
+
+/* 默认/auto 浅色（auto 系统深色会被下方更高特异性的媒体查询覆盖） */
+html:root:not(.dark):not([data-theme="dark"]) {
     --caomei-color-primary: #1976D2;
     --caomei-color-primary-solid: #1976D2;
     --caomei-color-primary-foreground: #FFF;
@@ -16,8 +24,35 @@ html:root {
     --caomei-color-success-solid: #4CAF50;
     --caomei-color-warning: #FB8C00;
     --caomei-color-warning-solid: #FB8C00;
-    --caomei-radius-sm: 4px;
-    --caomei-radius-md: 4px;
-    --caomei-radius-lg: 4px;
-    --caomei-font-sans: "Roboto", sans-serif;
+}
+
+/* 显式暗色 */
+html.dark,
+html[data-theme="dark"] {
+    --caomei-color-primary: #60a5fa;
+    --caomei-color-primary-solid: #1976D2;
+    --caomei-color-primary-foreground: #0b0b0d;
+    --caomei-color-primary-text: #93c5fd;
+    --caomei-color-danger: #f87171;
+    --caomei-color-danger-solid: #B00020;
+    --caomei-color-success: #4ade80;
+    --caomei-color-success-solid: #4CAF50;
+    --caomei-color-warning: #fbbf24;
+    --caomei-color-warning-solid: #FB8C00;
+}
+
+/* auto 且系统偏好暗色：特异性高于上方浅色规则与 caomei-ui 的 auto 暗色规则 */
+@media (prefers-color-scheme: dark) {
+    html:root[data-scheme="auto"]:not(.light):not([data-theme="light"]) {
+        --caomei-color-primary: #60a5fa;
+        --caomei-color-primary-solid: #1976D2;
+        --caomei-color-primary-foreground: #0b0b0d;
+        --caomei-color-primary-text: #93c5fd;
+        --caomei-color-danger: #f87171;
+        --caomei-color-danger-solid: #B00020;
+        --caomei-color-success: #4ade80;
+        --caomei-color-success-solid: #4CAF50;
+        --caomei-color-warning: #fbbf24;
+        --caomei-color-warning-solid: #FB8C00;
+    }
 }

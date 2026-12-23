@@ -16,13 +16,26 @@ body {
 
 html {
     line-height: 1.5;
+    color-scheme: light dark;
+}
+
+html.light {
+    color-scheme: light;
+}
+
+html.dark {
+    color-scheme: dark;
+}
+
+html[data-scheme="auto"] {
+    color-scheme: light dark;
 }
 
 body {
     min-height: 100vh;
     font-family: Roboto, sans-serif;
     color: var(--caomei-color-text);
-    background: #fff;
+    background: var(--caomei-color-bg);
 }
 
 button,

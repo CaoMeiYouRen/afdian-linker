@@ -41,6 +41,10 @@ export default defineNuxtConfig({
     // 注意：这里的 process.env 仅在构建期求值，私密配置会被序列化进服务端构建产物。
     // 生产运行时请通过 NUXT_ 前缀覆盖（docker-compose.yml 已映射），并确保构建环境不注入生产密钥。
     runtimeConfig: {
+        public: {
+            // 主题模式：auto（跟随系统，默认）/ light / dark；NUXT_PUBLIC_THEME_MODE=light 可强制浅色回退
+            themeMode: process.env.NUXT_PUBLIC_THEME_MODE || 'auto',
+        },
         afdianUserId: process.env.AFDIAN_USER_ID,
         afdianToken: process.env.AFDIAN_TOKEN,
         webhookToken: process.env.AFDIAN_WEBHOOK_TOKEN || process.env.WEBHOOK_TOKEN,
@@ -94,12 +98,22 @@ export default defineNuxtConfig({
             },
         },
     },
+    app: {
+        head: {
+            script: [
+                {
+                    // 首屏主题引导：hydration 前根据 cookie 应用根元素 class / data-scheme，避免暗色闪烁
+                    innerHTML: `(function(){try{var root=document.documentElement;var forced=root.getAttribute('data-theme-forced')||'auto';var mode=forced;if(forced==='auto'){var match=document.cookie.match(/(?:^|; )afdian_theme=(light|dark|auto)/);mode=match?match[1]:'auto';}root.classList.remove('light','dark');if(mode==='auto'){root.setAttribute('data-scheme','auto');}else{root.removeAttribute('data-scheme');root.classList.add(mode);}}catch(e){}})();`,
+                },
+            ],
+        },
+    },
     // caomei-ui 统一组件库（Vuetify/PrimeVue 已在 S6 移除）；暗色/i18n 后置。
     // 主题 token 覆盖在 assets/caomei-theme.css，避免 caomeiUI.theme 生成的虚拟 CSS 在 dev 下 404。
     // 控件密度按页面视觉基线逐页校准。
     caomeiUI: {
         prefix: 'Caomei',
-        darkMode: false,
+        darkMode: 'class',
         injectStyles: true,
     },
     sentry: {

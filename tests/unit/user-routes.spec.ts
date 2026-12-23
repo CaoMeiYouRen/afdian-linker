@@ -48,7 +48,7 @@ vi.mock('@/server/utils/auth', () => ({
 }))
 
 vi.mock('@/server/utils/auth-session', () => ({
-    toWebHeaders: () => new Headers(),
+    toWebHeaders: (event: { node?: { req?: { headers?: Record<string, string> } } }) => new Headers(event?.node?.req?.headers || {}),
 }))
 
 vi.mock('@/server/utils/request', () => ({
@@ -159,12 +159,18 @@ describe('用户资料与邮箱接口本地化', () => {
         const okEn = await emailHandler(makeEvent({
             body: { email: 'new@example.com' },
             auth: { id: 'user-1' },
-            headers: { 'accept-language': 'en' },
+            headers: { 'accept-language': 'en', cookie: 'afdian_locale=en' },
         }))
         expect(okEn.statusCode).toBe(200)
         expect(okEn.message).toBe('Email updated. Please check your inbox for the verification email.')
         expect(mocks.repo.update).toHaveBeenCalledWith({ id: 'user-1' }, { email: 'new@example.com', emailVerified: false })
-        expect(mocks.api.sendVerificationEmail).toHaveBeenCalled()
+        expect(mocks.api.sendVerificationEmail).toHaveBeenCalledWith({
+            body: { email: 'new@example.com', callbackURL: '/' },
+            headers: expect.any(Headers),
+        })
+        const sentHeaders = mocks.api.sendVerificationEmail.mock.calls[0]?.[0]?.headers as Headers
+        expect(sentHeaders.get('cookie')).toBe('afdian_locale=en')
+        expect(sentHeaders.get('accept-language')).toBe('en')
 
         const okZh = await emailHandler(makeEvent({
             body: { email: 'zh@example.com' },

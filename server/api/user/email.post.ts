@@ -6,6 +6,7 @@ import { getAuth } from '@/server/utils/auth-instance'
 import { assertSameOrigin } from '@/server/utils/request'
 import { createApiResponse } from '@/server/types/api'
 import { createLocalizedError, createLocalizedValidationError, translateServer } from '@/server/utils/i18n'
+import { toWebHeaders } from '@/server/utils/auth-session'
 import type { Session } from '@/server/utils/session'
 
 const schema = z.object({
@@ -41,6 +42,7 @@ export default defineEventHandler(async (event) => {
         const authInstance = getAuth()
         void authInstance.api.sendVerificationEmail({
             body: { email, callbackURL: '/' },
+            headers: toWebHeaders(event),
         }).catch((error) => {
             console.error('发送邮箱验证邮件失败:', error?.body?.message || error?.message || error)
         })

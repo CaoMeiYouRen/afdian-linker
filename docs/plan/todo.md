@@ -117,20 +117,20 @@
 
 ## 当前阶段 — T3 暗色模式与 i18n（Phase D 暗色模式，2026-12-23 用户确认方案）
 
-状态：**进行中（仅 Phase D 暗色模式 D1–D4；i18n I1–I8 由后续任务执行）**；方案见 [T3 暗色/i18n 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)。范围/验收（仅暗色）：
+状态：**Phase D 暗色模式已完成**（D1–D4；i18n I1–I8 由后续任务执行）；方案见 [T3 暗色/i18n 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)。范围/验收（仅暗色）：
 - 默认暗色 `auto` 跟随系统；手动三态 `auto/light/dark` 全局切换（顶栏/认证页）；cookie `afdian_theme`（SameSite=Lax、Path=/、Max-Age 1 年）；`caomeiUI.darkMode: 'class'`；`runtimeConfig.public.themeMode` 默认 `auto`，`NUXT_PUBLIC_THEME_MODE=light` 可强制浅色回退；SSR 无闪烁。
 - 修正 `assets/caomei-theme.css` 浅色/auto/暗色 token 作用域与暗色品牌 token；`assets/base.css` 使用语义 token 与按模式 `color-scheme`；清理 §2.4 硬编码颜色（含 `utils/color.ts` 对比校验）。
 - 视觉基线：18 张浅色基线归因更新（D2b，分 ≤10 文件子提交）+ 18 张 zh-CN 暗色基线（D4b/D4c，9+9）；连续两次全量 PASS；真实浏览器验证首屏无闪烁/无 hydration mismatch、系统偏好/手动切换/持久化/刷新、认证与后台/弹窗/Toast/DataTable/表单、移动/桌面、亮暗；ui-validator 证据留存 `artifacts/ui-audit/`。
 - 不改 `AGENTS.md`、不实现 i18n（I1–I8 后续）、不改 API/认证/数据模型、不自动发布；逐批 ≤10 文件/新增 <800 行、独立 Review Gate、中文 Conventional Commits。
 
-- [ ] D1 主题基础设施（nuxt.config/app.vue/`composables/use-app-theme.ts`/`components/theme-toggle.vue`/主题与基础 CSS/`tests/unit/theme.spec.ts`；含 auto+系统浅色/深色 computed token 断言）
-- [ ] D2a 布局与认证页暗色（layouts/default、layouts/blank、auth-page-card、login、change-password）
-- [ ] D2b 18 张浅色基线归因更新（默认布局 7+6、认证页 5，每子提交 ≤10 文件；连续两次全量 PASS）
-- [ ] D3 用户/后台页暗色（admin/orders、admin/plans、admin/webhook-logs、checkout、index、orders/index、utils/color.ts；浅色基线 0 diff 或归因）
-- [ ] D4a 视觉脚本与 README（`--theme=dark`/通用 `--locale` 参数解析）
-- [ ] D4b/D4c 18 张 zh-CN 暗色基线（9+9，连续两次 PASS）
-- [ ] 对比度抽查、真实浏览器验证（亮/暗/移动/桌面/键盘/持久化/无闪烁）、ui-validator 证据 `artifacts/ui-audit/`
-- [ ] 质量门、独立 Review Gate、中文提交、推送并监控 CI 至终态
+- [x] D1 主题基础设施（`nuxt.config.ts` darkMode class/public themeMode/首屏脚本、`app.vue`、`composables/use-app-theme.ts`、`components/theme-toggle.vue`、`assets/caomei-theme.css`、`assets/base.css`、`tests/unit/theme.spec.ts`；含 auto+系统浅色/深色 computed token 断言）
+- [x] D2a 布局与认证页暗色（layouts/default、layouts/blank、auth-page-card、login、change-password）
+- [x] D2b 18 张浅色基线归因更新（默认布局 7+6、认证页 5，每子提交 ≤10 文件；连续两次全量 PASS）
+- [x] D3 用户/后台页暗色（admin/orders、admin/plans、admin/webhook-logs、checkout、index、orders/index、utils/color.ts；浅色基线 0 diff）
+- [x] D4a 视觉脚本与 README（`--theme=dark`/通用 `--locale` 参数解析、auto light/dark token 断言）
+- [x] D4b/D4c 18 张 zh-CN 暗色基线（9+9，连续两次 PASS）
+- [x] 对比度抽查、真实浏览器验证（亮/暗/移动/桌面/键盘/持久化/无闪烁、320×640 窄屏）、ui-validator 证据 `artifacts/ui-audit/`（浅色渠道/浅色 accent 对比度残余登记 T4）
+- [x] 质量门、独立 Review Gate、中文提交、推送并监控 CI 至终态：HEAD `2a2de8b`；Test run `51293341397` success、Publish Docker Image run `51293341288` success、Run TODO to Issue run `51293341160` success
 
 ## 下一阶段规划（T1/T2 已完成，T3 Phase D 进行中，T4 待后续）
 

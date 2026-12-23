@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-**阶段 0 与 S1～S6 全部完成，caomei-ui 迁移已收口**（用户 2026-12-20 已裁定按方案 B 渐进迁移到 caomei-ui，最终移除 Vuetify 和 PrimeVue；暗色/i18n 后置）。所有页面/布局已迁移 caomei-ui，Vuetify/PrimeVue/`@mdi/font`/`primeicons` 依赖与配置已移除；Docker 原生多架构与工具链首批升级（Vitest 5/TS 6/ESLint 10/Stylelint 18）已完成并推送。**下一阶段规划已按用户裁定按 T1→T2→T3→T4 推进；T1 安全加固与账号治理（含 better-auth 实际引入）与 T2 工程与发布治理均已完成，T3 暗色/i18n 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐），当前实施 Phase D 暗色模式（D1–D4；i18n I1–I8 后续），T4 待后续推进**：详见 [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)、[T2 实施方案](./2026-12-23-t2-engineering-release-plan.md)、[T3 暗色/i18n 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)、[技术栈文档](../tech-stack.md)、[候选草案](./drafts/2026-12-22-next-stage-planning.md)、[todo.md](./todo.md) 与 [2026-12-20-caomei-ui-migration-plan.md](./2026-12-20-caomei-ui-migration-plan.md)。
+**阶段 0 与 S1～S6 全部完成，caomei-ui 迁移已收口**（用户 2026-12-20 已裁定按方案 B 渐进迁移到 caomei-ui，最终移除 Vuetify 和 PrimeVue；暗色/i18n 后置）。所有页面/布局已迁移 caomei-ui，Vuetify/PrimeVue/`@mdi/font`/`primeicons` 依赖与配置已移除；Docker 原生多架构与工具链首批升级（Vitest 5/TS 6/ESLint 10/Stylelint 18）已完成并推送。**下一阶段规划已按用户裁定按 T1→T2→T3→T4 推进；T1 安全加固与账号治理（含 better-auth 实际引入）与 T2 工程与发布治理均已完成，T3 暗色/i18n 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐），Phase D 暗色模式（D1–D4）已完成并推送，i18n I1–I8 由后续任务执行，T4 待后续推进**：详见 [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)、[T2 实施方案](./2026-12-23-t2-engineering-release-plan.md)、[T3 暗色/i18n 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)、[技术栈文档](../tech-stack.md)、[候选草案](./drafts/2026-12-22-next-stage-planning.md)、[todo.md](./todo.md) 与 [2026-12-20-caomei-ui-migration-plan.md](./2026-12-20-caomei-ui-migration-plan.md)。
 
 ## 候选池
 

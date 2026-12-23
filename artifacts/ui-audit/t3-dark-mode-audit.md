@@ -39,6 +39,7 @@
 - `artifacts/ui-audit/screenshots/login-dark.png`
 - `artifacts/ui-audit/screenshots/register-320-dark.png`
 - `artifacts/ui-audit/screenshots/reset-password-320-dark.png`
+- 说明：`register-320-dark.png` / `reset-password-320-dark.png` 为 320×640 视口 fullPage 截图，实际高度 320×692（`layouts/blank.vue` 为固定主题按钮预留 52px 顶部安全区，允许 52px 纵向滚动）；横向无溢出。
 - `artifacts/ui-audit/screenshots/home-dark.png`
 - `artifacts/ui-audit/screenshots/checkout-dark.png`
 - `artifacts/ui-audit/screenshots/orders-dialog-dark.png`

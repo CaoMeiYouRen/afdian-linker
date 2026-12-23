@@ -80,7 +80,7 @@
     - 登录后：`home-dark.png`、`checkout-dark.png`、`profile-dark.png`、`orders-dark.png`、`orders-dialog-dark.png`、`order-detail-dark.png`、`about-dark.png`
     - 后台：`admin-orders-dark.png`、`admin-plans-dark.png`、`admin-users-dark.png`、`admin-verification-codes-dark.png`、`admin-webhook-logs-dark.png`
 - 浅色基线仍为上述 18 张同名 `.png`；暗色基线按 D4b/D4c 分 9+9 更新，更新后连续两次全量比对 PASS。
-- 已知残余：浅色渠道标签白字在 wechat/patreon/afdian/alipay 品牌色上未达 WCAG AA 4.5:1（既有问题，留 T4 对比度治理）；`change-password.vue` 仍不在 18 张基线内，由真实浏览器探针覆盖。
+- 已知残余：浅色渠道标签白字在 wechat/patreon/afdian/alipay 品牌色上未达 WCAG AA 4.5:1，浅色 accent token `success/bg`、`warning/bg` 亦低于 3:1（既有问题，留 T4 对比度治理）；`change-password.vue` 仍不在 18 张基线内，由真实浏览器探针覆盖。
 
 ## 更新与回归纪律
 

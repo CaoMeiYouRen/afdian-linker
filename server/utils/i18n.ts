@@ -1,0 +1,114 @@
+import { createError, type H3Event } from 'h3'
+import zhCNRaw from '../../i18n/locales/zh-CN.json?raw'
+import enUSRaw from '../../i18n/locales/en-US.json?raw'
+
+const zhCN = JSON.parse(zhCNRaw) as MessageTree
+const enUS = JSON.parse(enUSRaw) as MessageTree
+
+export type AppLocale = 'zh-CN' | 'en'
+type MessageTree = Record<string, unknown>
+type MessageParams = Record<string, string | number>
+
+const messages: Record<AppLocale, MessageTree> = {
+    'zh-CN': zhCN,
+    en: enUS,
+}
+
+export function normalizeAppLocale(value: unknown, fallback: AppLocale = 'zh-CN'): AppLocale {
+    if (typeof value !== 'string') {
+        return fallback
+    }
+    const normalized = value.trim().toLowerCase()
+    if (normalized === 'en' || normalized.startsWith('en-')) {
+        return 'en'
+    }
+    if (normalized === 'zh' || normalized.startsWith('zh-')) {
+        return 'zh-CN'
+    }
+    return fallback
+}
+
+export function getMessage(locale: AppLocale, key: string, params: MessageParams = {}): string {
+    let current: unknown = messages[normalizeAppLocale(locale)]
+    for (const segment of key.split('.')) {
+        if (!current || typeof current !== 'object' || !(segment in current)) {
+            return key
+        }
+        current = (current as MessageTree)[segment]
+    }
+    if (typeof current !== 'string') {
+        return key
+    }
+    return current.replace(/\{(\w+)\}/g, (_, name: string) => {
+        const value = params[name]
+        return value === undefined ? `{${name}}` : String(value)
+    })
+}
+
+function getEventHeader(event: H3Event, name: string): string | undefined {
+    const nodeHeaders = (event as unknown as { node?: { req?: { headers?: Record<string, string | string[] | undefined> } } }).node?.req?.headers
+    const value = nodeHeaders?.[name] ?? nodeHeaders?.[name.toLowerCase()]
+    if (Array.isArray(value)) {
+        return value[0]
+    }
+    if (typeof value === 'string') {
+        return value
+    }
+    const webHeader = (event as unknown as { headers?: Headers }).headers?.get?.(name)
+    return webHeader || undefined
+}
+
+function getEventQuery(event: H3Event): Record<string, unknown> {
+    const rawUrl = (event as unknown as { node?: { req?: { url?: string } } }).node?.req?.url || (event as unknown as { path?: string }).path || '/'
+    try {
+        return Object.fromEntries(new URL(rawUrl, 'http://localhost').searchParams.entries())
+    } catch {
+        return {}
+    }
+}
+
+export function getRequestLocale(event: H3Event): AppLocale {
+    const query = getEventQuery(event)
+    if (query.lang) {
+        return normalizeAppLocale(query.lang)
+    }
+
+    const cookieHeader = getEventHeader(event, 'cookie') || ''
+    const cookieMatch = cookieHeader.match(/(?:^|;\s*)afdian_locale=([^;]+)/i)
+    if (cookieMatch?.[1]) {
+        return normalizeAppLocale(decodeURIComponent(cookieMatch[1]))
+    }
+
+    return normalizeAppLocale(getEventHeader(event, 'accept-language'))
+}
+
+export function translateServer(event: H3Event, key: string, params: MessageParams = {}): string {
+    return getMessage(getRequestLocale(event), key, params)
+}
+
+export function createLocalizedError(
+    event: H3Event,
+    statusCode: number,
+    code: string,
+    key: string,
+    params: MessageParams = {},
+) {
+    return createError({
+        statusCode,
+        message: translateServer(event, key, params),
+        data: {
+            code,
+            params,
+        },
+    })
+}
+
+export function formatValidationError(event: H3Event, issues: Array<{ message?: string }>): string {
+    return issues.map((issue) => {
+        const message = issue.message || ''
+        if (!message) {
+            return translateServer(event, 'validation.emailInvalid')
+        }
+        return message.includes('.') ? translateServer(event, message) : message
+    }).join(', ')
+}

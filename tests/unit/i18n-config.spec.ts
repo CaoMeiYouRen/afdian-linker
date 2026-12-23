@@ -1,0 +1,64 @@
+// @vitest-environment node
+
+import { describe, expect, it } from 'vitest'
+import zhCNRaw from '../../i18n/locales/zh-CN.json?raw'
+import enUSRaw from '../../i18n/locales/en-US.json?raw'
+
+const zhCN = JSON.parse(zhCNRaw)
+const enUS = JSON.parse(enUSRaw)
+import { createLocalizedError, formatValidationError, getMessage, getRequestLocale, normalizeAppLocale, translateServer } from '@/server/utils/i18n'
+import { normalizeAppLocale as normalizeClientLocale, toCaomeiLocale, toI18nLocale } from '@/utils/i18n-locale'
+
+function collectKeys(value: unknown, prefix = ''): string[] {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return [prefix]
+    }
+    return Object.entries(value as Record<string, unknown>).flatMap(([key, child]) => collectKeys(child, prefix ? `${prefix}.${key}` : key))
+}
+
+function fakeEvent(headers: Record<string, string> = {}, query: Record<string, string> = {}) {
+    return {
+        node: { req: { headers } },
+        headers: new Headers(headers),
+        path: '/api/test',
+        context: {},
+        _query: query,
+    } as never
+}
+
+describe('i18n utilities', () => {
+    it('keeps zh-CN and en-US message keys in sync', () => {
+        expect(collectKeys(zhCN).sort()).toEqual(collectKeys(enUS).sort())
+    })
+
+    it('normalizes locales and maps app locale to caomei locale', () => {
+        expect(normalizeAppLocale('en-US')).toBe('en')
+        expect(normalizeAppLocale('zh')).toBe('zh-CN')
+        expect(normalizeAppLocale('fr')).toBe('zh-CN')
+        expect(normalizeClientLocale('en')).toBe('en')
+        expect(toCaomeiLocale('en')).toBe('en-US')
+        expect(toCaomeiLocale('zh-CN')).toBe('zh-CN')
+        expect(toI18nLocale('en-US')).toBe('en')
+    })
+
+    it('translates nested messages with interpolation and safe fallback', () => {
+        expect(getMessage('zh-CN', 'errors.AUTH_INVALID_CREDENTIALS')).toBe('用户名或密码错误')
+        expect(getMessage('en', 'validation.passwordTooShort', { count: 8 })).toBe('Password must be at least 8 characters')
+        expect(getMessage('en', 'errors.MISSING_KEY')).toBe('errors.MISSING_KEY')
+    })
+
+    it('detects request locale from query, cookie and accept-language', () => {
+        expect(getRequestLocale(fakeEvent({ 'accept-language': 'en-US,en;q=0.9' }))).toBe('en')
+        expect(getRequestLocale(fakeEvent({ cookie: 'afdian_locale=en' }))).toBe('en')
+        expect(getRequestLocale(fakeEvent({ 'accept-language': 'zh-CN,zh;q=0.9' }))).toBe('zh-CN')
+        expect(translateServer(fakeEvent({ cookie: 'afdian_locale=en' }), 'errors.AUTH_LOGIN_SUCCESS')).toBe('Signed in successfully')
+    })
+
+    it('creates localized errors with stable data.code and formats validation keys', () => {
+        const error = createLocalizedError(fakeEvent({ 'accept-language': 'en' }), 401, 'AUTH_INVALID_CREDENTIALS', 'errors.AUTH_INVALID_CREDENTIALS') as { statusCode: number, message: string, data: { code: string } }
+        expect(error.statusCode).toBe(401)
+        expect(error.message).toBe('Invalid username or password')
+        expect(error.data.code).toBe('AUTH_INVALID_CREDENTIALS')
+        expect(formatValidationError(fakeEvent({ 'accept-language': 'en' }), [{ message: 'validation.usernameRequired' }])).toBe('Username is required')
+    })
+})

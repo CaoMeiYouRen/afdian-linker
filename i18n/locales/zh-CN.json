@@ -96,7 +96,8 @@
     "adminWebhookLogs": "Webhook日志",
     "oauthCallback": "登录结果",
     "errorNotFound": "页面不存在",
-    "errorGeneric": "页面出错"
+    "errorGeneric": "页面出错",
+    "errorGenericDescription": "页面出现错误，请稍后重试"
   },
   "validation": {
     "usernameRequired": "用户名不能为空",

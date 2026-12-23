@@ -8,7 +8,11 @@ export default defineNuxtRouteMiddleware(async (to) => {
     //     return true
     // }
 
+    const runtimeConfig = useRuntimeConfig()
     const { locale, path: localeStrippedPath } = stripLocalePrefix(to.path)
+    if (runtimeConfig.public?.i18nEnabled === false && to.path !== localeStrippedPath) {
+        return navigateTo(localeStrippedPath)
+    }
 
     // 白名单路径（剥离 locale 前缀后判断）
     if (publicPaths.some((path) => localeStrippedPath === path)) {

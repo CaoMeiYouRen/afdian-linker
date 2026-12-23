@@ -9,6 +9,7 @@ const enUS = JSON.parse(enUSRaw)
 import { createLocalizedError, formatValidationError, getMessage, getRequestLocale, normalizeAppLocale, translateServer } from '@/server/utils/i18n'
 import { normalizeAppLocale as normalizeClientLocale, toCaomeiLocale, toI18nLocale } from '@/utils/i18n-locale'
 import { isLocalizedAdminPath, localizePath, stripLocalePrefix } from '@/utils/i18n-path'
+import { isAdminRequestPath } from '@/server/utils/path'
 
 function collectKeys(value: unknown, prefix = ''): string[] {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -52,6 +53,9 @@ describe('i18n utilities', () => {
         expect(isLocalizedAdminPath('/en/admin/orders')).toBe(true)
         expect(isLocalizedAdminPath('/admin/users')).toBe(true)
         expect(isLocalizedAdminPath('/english/admin')).toBe(false)
+        expect(isAdminRequestPath('/en/admin/orders')).toBe(true)
+        expect(isAdminRequestPath('/admin/users')).toBe(true)
+        expect(isAdminRequestPath('/api/admin/orders')).toBe(true)
     })
 
     it('translates nested messages with interpolation and safe fallback', () => {

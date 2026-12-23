@@ -25,6 +25,9 @@ export default defineEventHandler(async (event) => {
         return
     }
     const localeStrippedPath = stripLocalePathPrefix(path)
+    if ((process.env.NUXT_PUBLIC_I18N_ENABLED ?? 'true') === 'false' && path !== localeStrippedPath) {
+        return sendRedirect(event, localeStrippedPath, 302)
+    }
     if (publicPaths.some((publicPath) => isPathWithin(localeStrippedPath, publicPath))) { // 公共路由直接放通（兼容 locale 前缀）
         return
     }

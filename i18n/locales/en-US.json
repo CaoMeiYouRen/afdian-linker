@@ -96,7 +96,8 @@
     "adminWebhookLogs": "Webhook Logs",
     "oauthCallback": "Sign-in Result",
     "errorNotFound": "Page Not Found",
-    "errorGeneric": "Something Went Wrong"
+    "errorGeneric": "Something Went Wrong",
+    "errorGenericDescription": "Something went wrong. Please try again later."
   },
   "validation": {
     "usernameRequired": "Username is required",

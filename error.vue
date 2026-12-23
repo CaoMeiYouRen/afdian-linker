@@ -29,7 +29,7 @@ const errorMessage = computed(() => {
     if (isNotFound.value) {
         return t('errors.PAGE_NOT_FOUND')
     }
-    return t('errors.PAGE_NOT_FOUND')
+    return t('meta.errorGenericDescription')
 })
 
 function goHome() {

@@ -46,7 +46,7 @@ export default defineNuxtConfig({
             // 主题模式：auto（跟随系统，默认）/ light / dark；NUXT_PUBLIC_THEME_MODE=light 可强制浅色回退
             themeMode: process.env.NUXT_PUBLIC_THEME_MODE || 'auto',
             // 站点公开 URL：canonical/hreflang/OG 与邮件链接统一来源
-            siteUrl: process.env.NUXT_PUBLIC_SITE_URL || process.env.BASE_URL || 'http://localhost:3000',
+            siteUrl: process.env.NUXT_PUBLIC_SITE_URL || '',
             // i18n 回退开关：NUXT_PUBLIC_I18N_ENABLED=false 隐藏语言切换并回退默认语言
             i18nEnabled: process.env.NUXT_PUBLIC_I18N_ENABLED !== 'false',
         },
@@ -121,7 +121,7 @@ export default defineNuxtConfig({
         defaultLocale: 'zh-CN',
         strategy: 'prefix_except_default',
         langDir: 'locales',
-        baseUrl: process.env.NUXT_PUBLIC_SITE_URL || process.env.BASE_URL || 'http://localhost:3000',
+        baseUrl: process.env.NUXT_PUBLIC_SITE_URL || process.env.BASE_URL || process.env.NUXT_BASE_URL || 'http://localhost:3000',
         detectBrowserLanguage: {
             useCookie: true,
             cookieKey: 'afdian_locale',

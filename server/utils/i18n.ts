@@ -69,14 +69,18 @@ function getEventQuery(event: H3Event): Record<string, unknown> {
 
 export function getRequestLocale(event: H3Event): AppLocale {
     const query = getEventQuery(event)
-    if (query.lang) {
-        return normalizeAppLocale(query.lang)
+    if (query.lang || query.locale) {
+        return normalizeAppLocale(query.lang || query.locale)
     }
 
     const cookieHeader = getEventHeader(event, 'cookie') || ''
     const cookieMatch = cookieHeader.match(/(?:^|;\s*)afdian_locale=([^;]+)/i)
     if (cookieMatch?.[1]) {
-        return normalizeAppLocale(decodeURIComponent(cookieMatch[1]))
+        try {
+            return normalizeAppLocale(decodeURIComponent(cookieMatch[1]))
+        } catch {
+            return normalizeAppLocale(cookieMatch[1])
+        }
     }
 
     return normalizeAppLocale(getEventHeader(event, 'accept-language'))

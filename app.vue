@@ -18,7 +18,10 @@ import { useAppLocale } from '@/composables/use-app-locale'
 
 useAppTheme()
 const { caomeiLocale } = useAppLocale()
-const i18nHead = useLocaleHead({ dir: true, lang: true, seo: true })
+const i18nHead = useLocaleHead({ dir: true, lang: true, seo: false })
+const { canonical, ogLocale, links } = useLocaleSeoLinks()
+useSeoMeta({ ogLocale, ogUrl: canonical })
+useHead({ link: computed(() => links.value) })
 useHead(() => ({
     htmlAttrs: {
         lang: i18nHead.value.htmlAttrs?.lang,

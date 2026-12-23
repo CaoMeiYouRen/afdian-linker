@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-12-23T17:19:28.173Z",
+  "checks": [
+    "light/zh/desktop user pages localized/format/overflow/errors OK",
+    "light/zh/mobile user pages localized/format/overflow/errors OK",
+    "light/en/desktop user pages localized/format/overflow/errors OK",
+    "light/en/mobile user pages localized/format/overflow/errors OK",
+    "dark/zh/desktop user pages localized/format/overflow/errors OK",
+    "dark/zh/mobile user pages localized/format/overflow/errors OK",
+    "dark/en/desktop user pages localized/format/overflow/errors OK",
+    "dark/en/mobile user pages localized/format/overflow/errors OK"
+  ]
+}

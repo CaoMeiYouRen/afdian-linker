@@ -163,3 +163,9 @@
 
 - I3 挂载 `LanguageSwitcher`（默认布局顶栏 + blank 布局右上角），认证/公共页中英文文案已抽取；页面会展示语言切换器，且移动端默认布局隐藏标题防溢出。
 - 因新增语言切换器与控制布局，18 张浅色 + 18 张暗色 zh 基线再次变化；已 `--update` 重采并连续两次 18/18 PASS、diffPixels=0（4 个基线提交各 9 文件，阈值未放宽）。英文 6 张基线（I8b）仍待后续批次。
+
+
+## T3 Phase I4 用户页/布局与 checkout 基线更新（2026-12-24）
+
+- I4 抽取默认布局导航/顶栏与首页/关于/赞助/订单/订单详情/个人中心文案，新增 `useAppFormat`（日期/货币按 locale 与 `Asia/Shanghai` 时区、渠道/状态本地化）。
+- 视觉影响仅 `pages/checkout.vue` 的金额从固定 `¥10` 改为 `formatCurrency` 的 `¥10.00`（zh/en 正确本地化）；已归因更新 `checkout.png` 与 `checkout-dark.png`，其余 17 张未变；更新后浅/暗各连续两次 18/18 PASS、0 diff。

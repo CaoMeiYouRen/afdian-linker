@@ -91,6 +91,32 @@ export function getRequestLocale(event: H3Event): AppLocale {
     return normalizeAppLocale(getEventHeader(event, 'accept-language'))
 }
 
+export function getWebRequestLocale(request?: Request): AppLocale {
+    if (!request) {
+        return 'zh-CN'
+    }
+    try {
+        const url = request.url ? new URL(request.url) : null
+        const queryLocale = url?.searchParams.get('lang') || url?.searchParams.get('locale')
+        if (queryLocale) {
+            return normalizeAppLocale(queryLocale)
+        }
+    } catch {
+        // 忽略非法 URL，继续读取请求头
+    }
+    const headers = request.headers
+    const cookie = headers?.get?.('cookie') || ''
+    const cookieMatch = cookie.match(/(?:^|;\s*)afdian_locale=([^;]+)/i)
+    if (cookieMatch?.[1]) {
+        try {
+            return normalizeAppLocale(decodeURIComponent(cookieMatch[1]))
+        } catch {
+            return normalizeAppLocale(cookieMatch[1])
+        }
+    }
+    return normalizeAppLocale(headers?.get?.('accept-language'))
+}
+
 export function translateServer(event: H3Event, key: string, params: MessageParams = {}): string {
     return getMessage(getRequestLocale(event), key, params)
 }

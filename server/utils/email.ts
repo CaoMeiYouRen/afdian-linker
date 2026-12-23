@@ -1,8 +1,11 @@
 import crypto from 'crypto'
 import nodemailer from 'nodemailer'
 import dayjs from 'dayjs'
+import { createError } from 'h3'
 import { escapeHtml } from './html'
 import { createEmailVerifyToken } from './email-token'
+import { getMessage, type AppLocale } from './i18n'
+import { getDataSource } from './database'
 import { VerificationCode } from '@/server/entities/verification-code'
 
 interface UserEmailInfo {
@@ -12,7 +15,51 @@ interface UserEmailInfo {
     email: string
 }
 
-export async function sendVerifyEmail(user: UserEmailInfo, targetEmail = user.email) {
+function createSmtpError(locale: AppLocale) {
+    return createError({
+        statusCode: 500,
+        message: getMessage(locale, 'errors.SMTP_CONFIG_ERROR'),
+        data: { code: 'SMTP_CONFIG_ERROR' },
+    })
+}
+
+function renderVerifyEmailHtml(locale: AppLocale, username: string, verifyUrl: string) {
+    const greeting = getMessage(locale, 'email.verifyGreeting', { username: `<b>${escapeHtml(username)}</b>` })
+    const safeUrl = escapeHtml(verifyUrl)
+    return `<p>${greeting}</p>
+    <p>${getMessage(locale, 'email.verifyIntro')}</p>
+    <p>${getMessage(locale, 'email.verifyAction')}</p>
+    <p><a href="${safeUrl}">${safeUrl}</a></p>
+    <p>${getMessage(locale, 'email.verifyFallback')}</p>
+    <p>${getMessage(locale, 'email.verifyExpiry')}</p>
+    <p>${getMessage(locale, 'email.verifyIgnore')}</p>`
+}
+
+function renderResetEmailHtml(locale: AppLocale, username: string, resetUrl: string) {
+    const greeting = getMessage(locale, 'email.resetGreeting', { username: `<b>${escapeHtml(username)}</b>` })
+    const safeUrl = escapeHtml(resetUrl)
+    return `<p>${greeting}</p>
+    <p>${getMessage(locale, 'email.resetIntro')}</p>
+    <p><a href="${safeUrl}">${safeUrl}</a></p>
+    <p>${getMessage(locale, 'email.resetExpiry')}</p>
+    <p>${getMessage(locale, 'email.resetIgnore')}</p>
+    <p>${getMessage(locale, 'email.resetThanks')}</p>`
+}
+
+function createMailTransporter() {
+    const config = useRuntimeConfig()
+    return nodemailer.createTransport({
+        host: config.smtpHost,
+        port: config.smtpPort,
+        secure: config.smtpSecure,
+        auth: {
+            user: config.smtpUser,
+            pass: config.smtpPass,
+        },
+    } as any)
+}
+
+export async function sendVerifyEmail(user: UserEmailInfo, targetEmail = user.email, locale: AppLocale = 'zh-CN') {
     const config = useRuntimeConfig()
     const { id } = user
     const username = user.username || user.name || user.email
@@ -32,39 +79,21 @@ export async function sendVerifyEmail(user: UserEmailInfo, targetEmail = user.em
     }))
 
     const verifyUrl = `${config.baseUrl}/api/user/email-verify-callback?token=${encodeURIComponent(token)}`
-
-    const transporter = nodemailer.createTransport({
-        host: config.smtpHost,
-        port: config.smtpPort,
-        secure: config.smtpSecure, // true for 465, false for other ports
-        auth: {
-            user: config.smtpUser,
-            pass: config.smtpPass,
-        },
-    } as any)
+    const transporter = createMailTransporter()
 
     if (!await transporter.verify()) {
-        throw createError({
-            statusCode: 500,
-            message: 'SMTP配置错误',
-        })
+        throw createSmtpError(locale)
     }
 
     await transporter.sendMail({
         from: config.smtpFrom,
         to: targetEmail,
-        subject: '邮箱验证',
-        html: `<p>尊敬的用户 <b>${escapeHtml(username)}</b>，</p>
-    <p>感谢您使用我们的服务！为了确保您的账户安全，请完成邮箱验证。</p>
-    <p>请点击下方链接完成邮箱验证：</p>
-    <p><a href="${verifyUrl}">${verifyUrl}</a></p>
-    <p>如果无法点击链接，请将上面的链接复制到浏览器地址栏中打开。</p>
-    <p>链接在1小时内有效，请尽快完成验证。</p>
-    <p>如果不是您本人操作，请忽略此邮件。</p>`,
+        subject: getMessage(locale, 'email.verifySubject'),
+        html: renderVerifyEmailHtml(locale, username, verifyUrl),
     })
 }
 
-export async function sendResetPasswordEmail(user: UserEmailInfo) {
+export async function sendResetPasswordEmail(user: UserEmailInfo, locale: AppLocale = 'zh-CN') {
     const config = useRuntimeConfig()
 
     const dataSource = await getDataSource()
@@ -82,85 +111,45 @@ export async function sendResetPasswordEmail(user: UserEmailInfo) {
         expiresAt: expires.toDate(),
     }))
     const resetUrl = `${config.baseUrl}/reset-password?token=${token}`
-    const transporter = nodemailer.createTransport({
-        host: config.smtpHost,
-        port: config.smtpPort,
-        secure: config.smtpSecure, // true for 465, false for other ports
-        auth: {
-            user: config.smtpUser,
-            pass: config.smtpPass,
-        },
-    } as any)
+    const transporter = createMailTransporter()
 
     if (!await transporter.verify()) {
-        throw createError({
-            statusCode: 500,
-            message: 'SMTP配置错误',
-        })
+        throw createSmtpError(locale)
     }
     await transporter.sendMail({
         from: config.smtpFrom,
         to: user.email,
-        subject: '重置您的密码',
-        html: `<p>尊敬的用户 <b>${escapeHtml(user.username || user.email)}</b>，</p>
-    <p>我们收到了您的重置密码请求。请点击下方链接重置您的账户密码：</p>
-    <p><a href="${resetUrl}">${resetUrl}</a></p>
-    <p>该链接30分钟内有效，且仅可使用一次。请勿将此邮件或链接转发给他人。</p>
-    <p>如果您未发起此请求，请立即忽略本邮件，并建议及时修改账户密码以保障账户安全。</p>
-    <p>感谢您的配合与支持！</p>`,
+        subject: getMessage(locale, 'email.resetSubject'),
+        html: renderResetEmailHtml(locale, user.username || user.email, resetUrl),
     })
 }
 
-function createMailTransporter() {
-    const config = useRuntimeConfig()
-    return nodemailer.createTransport({
-        host: config.smtpHost,
-        port: config.smtpPort,
-        secure: config.smtpSecure,
-        auth: {
-            user: config.smtpUser,
-            pass: config.smtpPass,
-        },
-    } as any)
-}
-
-export async function sendVerificationEmailLink(user: UserEmailInfo, token: string) {
+export async function sendVerificationEmailLink(user: UserEmailInfo, token: string, locale: AppLocale = 'zh-CN') {
     const config = useRuntimeConfig()
     const verifyUrl = `${config.baseUrl}/api/user/email-verify-callback?token=${encodeURIComponent(token)}`
     const transporter = createMailTransporter()
     if (!await transporter.verify()) {
-        throw new Error('SMTP配置错误')
+        throw new Error(getMessage(locale, 'errors.SMTP_CONFIG_ERROR'))
     }
     await transporter.sendMail({
         from: config.smtpFrom,
         to: user.email,
-        subject: '邮箱验证',
-        html: `<p>尊敬的用户 <b>${escapeHtml(user.username || user.email)}</b>，</p>
-    <p>感谢您使用我们的服务！为了确保您的账户安全，请完成邮箱验证。</p>
-    <p>请点击下方链接完成邮箱验证：</p>
-    <p><a href="${escapeHtml(verifyUrl)}">${escapeHtml(verifyUrl)}</a></p>
-    <p>如果无法点击链接，请将上面的链接复制到浏览器地址栏中打开。</p>
-    <p>链接在1小时内有效，请尽快完成验证。</p>
-    <p>如果不是您本人操作，请忽略此邮件。</p>`,
+        subject: getMessage(locale, 'email.verifySubject'),
+        html: renderVerifyEmailHtml(locale, user.username || user.email, verifyUrl),
     })
 }
 
-export async function sendResetPasswordEmailByToken(user: UserEmailInfo, token: string) {
+export async function sendResetPasswordEmailByToken(user: UserEmailInfo, token: string, locale: AppLocale = 'zh-CN') {
     const config = useRuntimeConfig()
     const resetUrl = `${config.baseUrl}/reset-password?token=${encodeURIComponent(token)}`
     const transporter = createMailTransporter()
     if (!await transporter.verify()) {
-        throw new Error('SMTP配置错误')
+        throw new Error(getMessage(locale, 'errors.SMTP_CONFIG_ERROR'))
     }
     await transporter.sendMail({
         from: config.smtpFrom,
         to: user.email,
-        subject: '重置您的密码',
-        html: `<p>尊敬的用户 <b>${escapeHtml(user.username || user.email)}</b>，</p>
-    <p>我们收到了您的重置密码请求。请点击下方链接重置您的账户密码：</p>
-    <p><a href="${escapeHtml(resetUrl)}">${escapeHtml(resetUrl)}</a></p>
-    <p>该链接30分钟内有效，且仅可使用一次。请勿将此邮件或链接转发给他人。</p>
-    <p>如果您未发起此请求，请立即忽略本邮件，并建议及时修改账户密码以保障账户安全。</p>
-    <p>感谢您的配合与支持！</p>`,
+        subject: getMessage(locale, 'email.resetSubject'),
+        html: renderResetEmailHtml(locale, user.username || user.email, resetUrl),
     })
 }

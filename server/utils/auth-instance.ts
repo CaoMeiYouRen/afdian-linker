@@ -4,6 +4,7 @@ import * as bcrypt from 'bcrypt'
 import { Pool } from 'pg'
 import { getAuthSecret, isEmailVerificationRequired } from './security'
 import { sendResetPasswordEmailByToken, sendVerificationEmailLink } from './email'
+import { getWebRequestLocale } from './i18n'
 
 type BetterAuthInstance = ReturnType<typeof createAuth>
 
@@ -38,9 +39,10 @@ function createAuth() {
                 hash: async (password: string) => bcrypt.hash(password, 10),
                 verify: async ({ hash, password }: { hash: string, password: string }) => bcrypt.compare(password, hash),
             },
-            sendResetPassword: async ({ user, token }) => {
+            sendResetPassword: async ({ user, token }, request) => {
                 // 不阻塞请求，避免通过响应时间判断邮箱是否存在
-                void sendResetPasswordEmailByToken(user, token).catch((error) => {
+                const locale = getWebRequestLocale(request)
+                void sendResetPasswordEmailByToken(user, token, locale).catch((error) => {
                     console.error('发送重置密码邮件失败:', error)
                 })
             },
@@ -48,8 +50,9 @@ function createAuth() {
         emailVerification: {
             sendOnSignUp: true,
             sendOnSignIn: true,
-            sendVerificationEmail: async ({ user, token }) => {
-                void sendVerificationEmailLink(user, token).catch((error) => {
+            sendVerificationEmail: async ({ user, token }, request) => {
+                const locale = getWebRequestLocale(request)
+                void sendVerificationEmailLink(user, token, locale).catch((error) => {
                     console.error('发送邮箱验证邮件失败:', error)
                 })
             },

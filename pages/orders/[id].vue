@@ -7,39 +7,39 @@
             padding="lg"
         >
             <h1 class="card-title">
-                订单详情
+                {{ t('orderDetail.title') }}
             </h1>
             <dl class="details">
-                <dt>订单号</dt>
+                <dt>{{ t('orderDetail.orderNo') }}</dt>
                 <dd>{{ order.id }}</dd>
 
-                <dt>商品名称</dt>
+                <dt>{{ t('orderDetail.planName') }}</dt>
                 <dd>{{ order.plan?.title }}</dd>
 
-                <dt>商品描述</dt>
+                <dt>{{ t('orderDetail.description') }}</dt>
                 <dd>{{ order.plan?.description }}</dd>
 
-                <dt>支付渠道</dt>
+                <dt>{{ t('orderDetail.channel') }}</dt>
                 <dd>{{ formatChannel(order.paymentChannel) }}</dd>
 
-                <dt>金额</dt>
+                <dt>{{ t('orderDetail.amount') }}</dt>
                 <dd>{{ formatCurrency(order.amount, order.currency) }}</dd>
 
-                <dt>支付状态</dt>
+                <dt>{{ t('orderDetail.payStatus') }}</dt>
                 <dd>
                     <CaomeiTag
                         :tone="toCaomeiTone(getStatusColor(order.status))"
                         variant="solid"
                         size="sm"
                     >
-                        {{ getStatusText(order.status) }}
+                        {{ formatStatus(order.status) }}
                     </CaomeiTag>
                 </dd>
 
-                <dt>创建时间</dt>
+                <dt>{{ t('orderDetail.createdAt') }}</dt>
                 <dd>{{ formatDate(order.createdAt) }}</dd>
 
-                <dt>更新时间</dt>
+                <dt>{{ t('orderDetail.updatedAt') }}</dt>
                 <dd>{{ formatDate(order.updatedAt) }}</dd>
             </dl>
 
@@ -51,7 +51,7 @@
                 class="refresh-btn"
                 @click="handleRefresh"
             >
-                刷新状态
+                {{ t('orderDetail.refresh') }}
             </CaomeiButton>
         </CaomeiCard>
 
@@ -78,12 +78,14 @@
 <script setup lang="ts">
 import { useIntervalFn } from '@vueuse/core'
 import type { Order, OrderStatus } from '@/types/order'
-import { getStatusText, getStatusColor } from '@/types/order'
-import { formatDate, formatCurrency, formatChannel } from '@/utils/format'
+import { getStatusColor } from '@/types/order'
 import { toCaomeiTone } from '@/utils/ui-tone'
 import type { ApiResponse } from '@/server/types/api'
 
 const route = useRoute()
+const { t } = useI18n()
+const { formatDate, formatCurrency, formatChannel, formatStatus } = useAppFormat()
+usePageSeo('orderDetail')
 const refreshing = ref(false)
 const error = ref('')
 
@@ -96,7 +98,7 @@ const { data: order, refresh } = await useAsyncData<Order>(
             const response = await $fetch<ApiResponse<{ order: Order }>>(`/api/orders/${route.params.id}`)
             return response.data?.order || {} as any
         } catch (err: any) {
-            error.value = err.message || '获取订单失败'
+            error.value = err.message || t('orderDetail.fetchFailed')
             throw err
         } finally {
             refreshing.value = false

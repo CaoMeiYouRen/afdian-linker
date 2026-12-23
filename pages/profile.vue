@@ -18,7 +18,7 @@
         >
             <div class="card-header">
                 <h1 class="card-title">
-                    个人资料
+                    {{ t('profile.title') }}
                 </h1>
             </div>
             <div class="profile-list">
@@ -29,7 +29,7 @@
                         aria-hidden="true"
                     />
                     <div class="profile-content">
-                        <span class="profile-label">用户名</span>
+                        <span class="profile-label">{{ t('profile.username') }}</span>
                         <span class="profile-value">{{ userStore.userInfo?.username }}</span>
                     </div>
                 </div>
@@ -71,7 +71,7 @@
                         aria-hidden="true"
                     />
                     <div class="profile-content">
-                        <span class="profile-label">昵称</span>
+                        <span class="profile-label">{{ t('profile.nickname') }}</span>
                         <span class="profile-value">
                             {{ userStore.userInfo?.nickname }}
                             <CaomeiTooltip>
@@ -83,7 +83,7 @@
                                         icon-only
                                         variant="ghost"
                                         tone="primary"
-                                        label="修改昵称"
+                                        :label="t('profile.editNickname')"
                                         class="inline-action"
                                         @click="openNicknameDialog"
                                     >
@@ -96,7 +96,7 @@
                                     </CaomeiButton>
                                 </CaomeiTooltipTrigger>
                                 <CaomeiTooltipContent side="top">
-                                    修改昵称
+                                    {{ t('profile.editNickname') }}
                                 </CaomeiTooltipContent>
                             </CaomeiTooltip>
                         </span>
@@ -110,7 +110,7 @@
                         aria-hidden="true"
                     />
                     <div class="profile-content">
-                        <span class="profile-label">邮箱</span>
+                        <span class="profile-label">{{ t('profile.email') }}</span>
                         <span class="profile-value">
                             {{ userStore.userInfo?.email }}
                             <CaomeiTag
@@ -120,7 +120,7 @@
                                 size="sm"
                                 rounded
                             >
-                                已验证
+                                {{ t('profile.verified') }}
                             </CaomeiTag>
                             <CaomeiTag
                                 v-else
@@ -129,7 +129,7 @@
                                 size="sm"
                                 rounded
                             >
-                                未验证
+                                {{ t('profile.unverified') }}
                             </CaomeiTag>
                             <CaomeiTooltip>
                                 <CaomeiTooltipTrigger
@@ -140,7 +140,7 @@
                                         icon-only
                                         variant="ghost"
                                         tone="primary"
-                                        label="修改邮箱"
+                                        :label="t('profile.editEmail')"
                                         class="inline-action"
                                         @click="openEmailDialog"
                                     >
@@ -153,7 +153,7 @@
                                     </CaomeiButton>
                                 </CaomeiTooltipTrigger>
                                 <CaomeiTooltipContent side="top">
-                                    修改邮箱
+                                    {{ t('profile.editEmail') }}
                                 </CaomeiTooltipContent>
                             </CaomeiTooltip>
                             <CaomeiTooltip
@@ -167,7 +167,7 @@
                                         icon-only
                                         variant="ghost"
                                         tone="primary"
-                                        label="发送验证邮件"
+                                        :label="t('profile.sendVerify')"
                                         :loading="emailVerifyLoading"
                                         class="inline-action"
                                         @click="handleSendVerifyEmail"
@@ -181,7 +181,7 @@
                                     </CaomeiButton>
                                 </CaomeiTooltipTrigger>
                                 <CaomeiTooltipContent side="top">
-                                    发送验证邮件
+                                    {{ t('profile.sendVerify') }}
                                 </CaomeiTooltipContent>
                             </CaomeiTooltip>
                         </span>
@@ -198,8 +198,8 @@
                         aria-hidden="true"
                     />
                     <div class="profile-content">
-                        <span class="profile-label">角色</span>
-                        <span class="profile-value">{{ userStore.isAdmin ? '管理员' : '普通用户' }}</span>
+                        <span class="profile-label">{{ t('profile.role') }}</span>
+                        <span class="profile-value">{{ userStore.isAdmin ? t('profile.admin') : t('profile.user') }}</span>
                     </div>
                 </div>
 
@@ -210,7 +210,7 @@
                         aria-hidden="true"
                     />
                     <div class="profile-content">
-                        <span class="profile-label">注册时间</span>
+                        <span class="profile-label">{{ t('profile.registeredAt') }}</span>
                         <span class="profile-value">{{ formatDate(userStore.userInfo?.createdAt || '') }}</span>
                     </div>
                 </div>
@@ -226,18 +226,18 @@
                             aria-hidden="true"
                         />
                     </template>
-                    修改密码
+                    {{ t('profile.changePassword') }}
                 </CaomeiButton>
             </div>
         </CaomeiCard>
 
         <CaomeiDialog
             v-model:open="showNicknameDialog"
-            title="修改昵称"
+            :title="t('profile.editNickname')"
             size="sm"
         >
             <CaomeiFormItem
-                label="新昵称"
+                :label="t('profile.newNickname')"
                 name="newNickname"
                 :model-value="newNickname"
                 required
@@ -248,7 +248,7 @@
                         v-model="newNickname"
                         :name="field.name"
                         autocomplete="nickname"
-                        placeholder="请输入新昵称"
+                        :placeholder="t('profile.newNicknamePlaceholder')"
                         :aria-labelledby="field['aria-labelledby']"
                     />
                 </template>
@@ -258,25 +258,25 @@
                     variant="ghost"
                     @click="showNicknameDialog = false"
                 >
-                    取消
+                    {{ t('profile.cancel') }}
                 </CaomeiButton>
                 <CaomeiButton
                     variant="primary"
                     :loading="loading"
                     @click="handleUpdateNickname"
                 >
-                    确认
+                    {{ t('profile.confirm') }}
                 </CaomeiButton>
             </template>
         </CaomeiDialog>
 
         <CaomeiDialog
             v-model:open="showEmailDialog"
-            title="修改邮箱"
+            :title="t('profile.editEmail')"
             size="sm"
         >
             <CaomeiFormItem
-                label="新邮箱"
+                :label="t('profile.newEmail')"
                 name="newEmail"
                 :model-value="newEmail"
                 required
@@ -288,7 +288,7 @@
                         :name="field.name"
                         type="email"
                         autocomplete="email"
-                        placeholder="请输入新邮箱"
+                        :placeholder="t('profile.newEmailPlaceholder')"
                         :aria-labelledby="field['aria-labelledby']"
                     />
                 </template>
@@ -298,14 +298,14 @@
                     variant="ghost"
                     @click="showEmailDialog = false"
                 >
-                    取消
+                    {{ t('profile.cancel') }}
                 </CaomeiButton>
                 <CaomeiButton
                     variant="primary"
                     :loading="emailLoading"
                     @click="handleUpdateEmail"
                 >
-                    确认
+                    {{ t('profile.confirm') }}
                 </CaomeiButton>
             </template>
         </CaomeiDialog>
@@ -327,7 +327,6 @@ import {
     User,
 } from '@lucide/vue'
 import { useUserStore } from '@/stores/user'
-import { formatDate } from '@/utils/format'
 
 definePageMeta({
     // middleware: ['auth'],
@@ -335,6 +334,10 @@ definePageMeta({
 
 const toast = useCaomeiToast()
 const userStore = useUserStore()
+const { t } = useI18n()
+const localePath = useLocalePath()
+const { formatDate } = useAppFormat()
+usePageSeo('profile')
 
 const showNicknameDialog = ref(false)
 const newNickname = ref('')
@@ -381,19 +384,19 @@ const handleUpdateNickname = async () => {
             body: { nickname: newNickname.value },
         })
         if (data.value?.statusCode !== 200) {
-            throw new Error(getErrorMessage(error.value) || '修改失败')
+            throw new Error(getErrorMessage(error.value) || t('profile.updateFailed'))
         }
         await refreshUserInfoWithOverrides({ nickname: newNickname.value.trim() })
         toast.success({
-            title: '成功',
-            description: '修改成功',
+            title: t('profile.successTitle'),
+            description: t('profile.updateSuccess'),
             duration: 3000,
         })
         showNicknameDialog.value = false
     } catch (error: any) {
         toast.danger({
-            title: '错误',
-            description: error?.message || '修改失败',
+            title: t('profile.errorTitle'),
+            description: error?.message || t('profile.updateFailed'),
             duration: 5000,
         })
     } finally {
@@ -412,19 +415,19 @@ const handleUpdateEmail = async () => {
             body: { email: newEmail.value },
         })
         if (data.value?.statusCode !== 200) {
-            throw new Error(getErrorMessage(error.value) || '邮箱修改失败')
+            throw new Error(getErrorMessage(error.value) || t('profile.emailUpdateFailed'))
         }
         await refreshUserInfoWithOverrides({ email: newEmail.value.trim(), emailVerified: false })
         toast.success({
-            title: '成功',
-            description: '邮箱修改成功，请查收验证邮件',
+            title: t('profile.successTitle'),
+            description: t('profile.emailUpdateSuccess'),
             duration: 3000,
         })
         showEmailDialog.value = false
     } catch (error: any) {
         toast.danger({
-            title: '错误',
-            description: error?.message || '邮箱修改失败',
+            title: t('profile.errorTitle'),
+            description: error?.message || t('profile.emailUpdateFailed'),
             duration: 5000,
         })
     } finally {
@@ -437,17 +440,17 @@ const handleSendVerifyEmail = async () => {
     try {
         const { data, error } = await useFetch('/api/user/email-verify', { method: 'POST' })
         if (data.value?.statusCode !== 200) {
-            throw new Error(getErrorMessage(error.value) || '发送失败')
+            throw new Error(getErrorMessage(error.value) || t('profile.sendFailed'))
         }
         toast.success({
-            title: '成功',
-            description: '验证邮件已发送，请查收',
+            title: t('profile.successTitle'),
+            description: t('profile.verifySent'),
             duration: 3000,
         })
     } catch (error: any) {
         toast.danger({
-            title: '错误',
-            description: error?.message || '发送失败',
+            title: t('profile.errorTitle'),
+            description: error?.message || t('profile.sendFailed'),
             duration: 5000,
         })
     } finally {
@@ -456,7 +459,7 @@ const handleSendVerifyEmail = async () => {
 }
 
 const handleChangePassword = () => {
-    navigateTo('/change-password')
+    navigateTo(localePath('/change-password'))
 }
 
 onMounted(async () => {
@@ -467,11 +470,11 @@ onMounted(async () => {
     userStore.fetchUserInfo()
         .catch((error) => {
             toast.danger({
-                title: '错误',
-                description: error?.message || '获取用户信息失败',
+                title: t('profile.errorTitle'),
+                description: error?.message || t('profile.userInfoFailed'),
                 duration: 5000,
             })
-            navigateTo('/login')
+            navigateTo(localePath('/login'))
         }).finally(() => {
             loading.value = false
         })

@@ -12,7 +12,7 @@
         >
             <nav
                 class="app-nav"
-                aria-label="主导航"
+                :aria-label="t('nav.mainNavLabel')"
             >
                 <NuxtLink
                     v-for="item in primaryNavItems"
@@ -52,7 +52,7 @@
                 <template v-if="userStore.isAdmin">
                     <CaomeiDivider class="app-nav-divider" />
                     <div class="app-nav-section">
-                        管理功能
+                        {{ t('nav.adminSection') }}
                     </div>
                     <NuxtLink
                         v-for="item in adminNavItems"
@@ -82,7 +82,7 @@
                         :size="18"
                         aria-hidden="true"
                     />
-                    <span>关于</span>
+                    <span>{{ t('nav.about') }}</span>
                 </NuxtLink>
             </nav>
         </aside>
@@ -92,7 +92,7 @@
                 <button
                     type="button"
                     class="app-nav-toggle"
-                    aria-label="切换导航"
+                    :aria-label="t('nav.toggleNav')"
                     :aria-expanded="drawer"
                     @click="drawer = !drawer"
                 >
@@ -101,7 +101,7 @@
                         aria-hidden="true"
                     />
                 </button>
-                <span class="app-title">爱发电助手</span>
+                <span class="app-title">{{ t('common.appName') }}</span>
                 <div class="app-header-actions">
                     <LanguageSwitcher class="app-header-lang" />
                     <ThemeToggle
@@ -120,13 +120,13 @@
                                 aria-hidden="true"
                             />
                         </template>
-                        退出登录
+                        {{ t('nav.logout') }}
                     </CaomeiButton>
                     <CaomeiButton
                         v-else
                         variant="ghost"
                         class="app-header-btn"
-                        @click="navigateTo('/login')"
+                        @click="navigateTo(localePath('/login'))"
                     >
                         <template #icon>
                             <LogIn
@@ -134,7 +134,7 @@
                                 aria-hidden="true"
                             />
                         </template>
-                        登录
+                        {{ t('nav.login') }}
                     </CaomeiButton>
                 </div>
             </header>
@@ -185,23 +185,23 @@ await userStore.fetchUserInfo()
 
 const { t } = useI18n()
 
-const primaryNavItems = [
-    { to: '/', label: '首页', icon: Home },
-]
+const primaryNavItems = computed(() => [
+    { to: '/', label: t('nav.home'), icon: Home },
+])
 
-const userNavItems = [
-    { to: '/checkout', label: '赞助', icon: Heart },
-    { to: '/orders', label: '我的订单', icon: ClipboardList },
-    { to: '/profile', label: '个人中心', icon: UserRound },
-]
+const userNavItems = computed(() => [
+    { to: '/checkout', label: t('nav.checkout'), icon: Heart },
+    { to: '/orders', label: t('nav.orders'), icon: ClipboardList },
+    { to: '/profile', label: t('nav.profile'), icon: UserRound },
+])
 
-const adminNavItems = [
-    { to: '/admin/orders', label: '订单管理', icon: ReceiptText },
-    { to: '/admin/plans', label: '商品管理', icon: Package },
-    { to: '/admin/users', label: '用户管理', icon: Users },
-    { to: '/admin/verification-codes', label: '验证码列表', icon: ShieldCheck },
-    { to: '/admin/webhook-logs', label: 'Webhook日志', icon: Webhook },
-]
+const adminNavItems = computed(() => [
+    { to: '/admin/orders', label: t('nav.adminOrders'), icon: ReceiptText },
+    { to: '/admin/plans', label: t('nav.adminPlans'), icon: Package },
+    { to: '/admin/users', label: t('nav.adminUsers'), icon: Users },
+    { to: '/admin/verification-codes', label: t('nav.adminVerificationCodes'), icon: ShieldCheck },
+    { to: '/admin/webhook-logs', label: t('nav.adminWebhookLogs'), icon: Webhook },
+])
 
 function isActiveNav(to: string) {
     const currentPath = route.path.replace(/^\/en(?=\/|$)/, '') || '/'

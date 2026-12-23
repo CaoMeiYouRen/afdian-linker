@@ -2,14 +2,14 @@
     <div class="page-container">
         <div class="welcome-section">
             <h1 class="welcome-title">
-                欢迎使用爱发电助手
+                {{ t('index.title') }}
             </h1>
             <div
                 v-if="userStore.isLoggedIn"
                 class="welcome-actions"
             >
                 <p class="welcome-greeting">
-                    欢迎回来，<span class="welcome-name">{{ userStore.userInfo?.nickname || '用户' }}</span>！
+                    {{ t('index.welcomeBackPrefix') }}<span class="welcome-name">{{ userStore.userInfo?.nickname || t('index.defaultUser') }}</span>{{ t('index.welcomeBackSuffix') }}
                 </p>
                 <CaomeiCard
                     v-if="userStore.isAdmin"
@@ -17,7 +17,7 @@
                     variant="elevated"
                 >
                     <p class="action-text">
-                        你是管理员，可以访问管理页面
+                        {{ t('index.adminHint') }}
                     </p>
                     <CaomeiButton
                         variant="primary"
@@ -31,7 +31,7 @@
                                 aria-hidden="true"
                             />
                         </template>
-                        前往管理页面
+                        {{ t('index.adminButton') }}
                     </CaomeiButton>
                 </CaomeiCard>
                 <CaomeiCard
@@ -39,7 +39,7 @@
                     variant="elevated"
                 >
                     <p class="action-text">
-                        立即支持我们的工作
+                        {{ t('index.supportHint') }}
                     </p>
                     <CaomeiButton
                         variant="primary"
@@ -53,7 +53,7 @@
                                 aria-hidden="true"
                             />
                         </template>
-                        前往赞助页面
+                        {{ t('index.supportButton') }}
                     </CaomeiButton>
                 </CaomeiCard>
             </div>
@@ -62,7 +62,7 @@
                 class="login-section"
             >
                 <p class="action-text">
-                    请先登录以使用完整功能
+                    {{ t('index.loginHint') }}
                 </p>
                 <CaomeiButton
                     variant="primary"
@@ -76,7 +76,7 @@
                             aria-hidden="true"
                         />
                     </template>
-                    登录
+                    {{ t('index.loginButton') }}
                 </CaomeiButton>
             </div>
         </div>
@@ -88,17 +88,20 @@ import { Heart, LogIn, ShieldCheck } from '@lucide/vue'
 import { useUserStore } from '@/stores/user'
 
 const userStore = useUserStore()
+const { t } = useI18n()
+const localePath = useLocalePath()
+usePageSeo('home')
 
 const handleLogin = () => {
-    navigateTo('/login')
+    navigateTo(localePath('/login'))
 }
 
 const handleAdminPage = () => {
-    navigateTo('/admin/orders')
+    navigateTo(localePath('/admin/orders'))
 }
 
 const handleCheckoutPage = () => {
-    navigateTo('/checkout')
+    navigateTo(localePath('/checkout'))
 }
 </script>
 

@@ -7,7 +7,7 @@
         >
             <div class="card-header">
                 <h1 class="card-title">
-                    我的订单
+                    {{ t('orders.title') }}
                 </h1>
             </div>
             <div class="card-body">
@@ -58,7 +58,7 @@
                             variant="solid"
                             size="sm"
                         >
-                            {{ getStatusText(row.status) }}
+                            {{ formatStatus(row.status) }}
                         </CaomeiTag>
                     </template>
                     <template #cell-createdAt="{row}">
@@ -77,7 +77,7 @@
                                     icon-only
                                     variant="ghost"
                                     tone="primary"
-                                    label="查看订单详情"
+                                    :label="t('orders.viewDetails')"
                                     class="order-action-btn"
                                     @click="handleOrderDetailClick(row)"
                                 >
@@ -90,7 +90,7 @@
                                 </CaomeiButton>
                             </CaomeiTooltipTrigger>
                             <CaomeiTooltipContent side="top">
-                                查看订单详情
+                                {{ t('orders.viewDetails') }}
                             </CaomeiTooltipContent>
                         </CaomeiTooltip>
                     </template>
@@ -100,34 +100,34 @@
 
         <CaomeiDialog
             v-model:open="orderDetailDialog"
-            title="订单详情"
+            :title="t('orders.dialogTitle')"
             size="md"
         >
             <dl
                 v-if="selectedOrder"
                 class="order-details"
             >
-                <dt>订单号</dt>
+                <dt>{{ t('orders.orderNo') }}</dt>
                 <dd>{{ selectedOrder.id }}</dd>
-                <dt>商品名称</dt>
+                <dt>{{ t('orders.planName') }}</dt>
                 <dd>{{ selectedOrder.plan?.title }}</dd>
-                <dt>支付渠道</dt>
+                <dt>{{ t('orders.channel') }}</dt>
                 <dd>{{ formatChannel(selectedOrder.paymentChannel) }}</dd>
-                <dt>金额</dt>
+                <dt>{{ t('orders.amount') }}</dt>
                 <dd>{{ formatCurrency(selectedOrder.amount, selectedOrder.currency) }}</dd>
-                <dt>状态</dt>
+                <dt>{{ t('orders.status') }}</dt>
                 <dd>
                     <CaomeiTag
                         :tone="toCaomeiTone(getStatusColor(selectedOrder.status))"
                         variant="solid"
                         size="sm"
                     >
-                        {{ getStatusText(selectedOrder.status) }}
+                        {{ formatStatus(selectedOrder.status) }}
                     </CaomeiTag>
                 </dd>
-                <dt>创建时间</dt>
+                <dt>{{ t('orders.createdAt') }}</dt>
                 <dd>{{ formatDate(selectedOrder.createdAt) }}</dd>
-                <dt>更新时间</dt>
+                <dt>{{ t('orders.updatedAt') }}</dt>
                 <dd>{{ formatDate(selectedOrder.updatedAt) }}</dd>
             </dl>
             <template #footer>
@@ -135,13 +135,13 @@
                     variant="ghost"
                     @click="orderDetailDialog = false"
                 >
-                    关闭
+                    {{ t('orders.close') }}
                 </CaomeiButton>
                 <CaomeiButton
                     variant="primary"
                     @click="handleOrderClick(selectedOrder?.id || '')"
                 >
-                    查看订单
+                    {{ t('orders.viewOrder') }}
                 </CaomeiButton>
             </template>
         </CaomeiDialog>
@@ -152,14 +152,17 @@
 import type { DataTableColumn, DataTablePageEvent, DataTableSortEvent } from 'caomei-ui'
 import { useToast as useCaomeiToast } from 'caomei-ui'
 import { Eye } from '@lucide/vue'
-import { type Order, getStatusText, getStatusColor } from '@/types/order'
-import { formatDate, formatCurrency, formatChannel } from '@/utils/format'
+import { type Order, getStatusColor } from '@/types/order'
 import type { Pagination } from '@/types/pagination'
 import { getChannelColor } from '@/utils/color'
 import { shortText } from '@/utils/short-text'
 import { toCaomeiTone } from '@/utils/ui-tone'
 
 const toast = useCaomeiToast()
+const { t } = useI18n()
+const localePath = useLocalePath()
+const { formatDate, formatCurrency, formatChannel, formatStatus } = useAppFormat()
+usePageSeo('orders')
 const loading = ref(false)
 const orders = ref<Order[]>([])
 const pagination = ref<Pagination>({
@@ -170,20 +173,20 @@ const pagination = ref<Pagination>({
 })
 
 const columns: DataTableColumn<Order>[] = [
-    { key: 'id', header: '订单号', width: '200px' },
-    { key: 'plan', header: '商品名称', width: '160px' },
-    { key: 'paymentChannel', header: '支付渠道', width: '150px' },
-    { key: 'amount', header: '金额', width: '120px' },
-    { key: 'status', header: '状态', width: '100px' },
-    { key: 'createdAt', header: '创建时间', width: '180px', sortable: true },
-    { key: 'updatedAt', header: '更新时间', width: '180px', sortable: true },
-    { key: 'actions', header: '操作', width: '80px', sortable: false },
+    { key: 'id', header: t('orders.orderNo'), width: '200px' },
+    { key: 'plan', header: t('orders.planName'), width: '160px' },
+    { key: 'paymentChannel', header: t('orders.channel'), width: '150px' },
+    { key: 'amount', header: t('orders.amount'), width: '120px' },
+    { key: 'status', header: t('orders.status'), width: '100px' },
+    { key: 'createdAt', header: t('orders.createdAt'), width: '180px', sortable: true },
+    { key: 'updatedAt', header: t('orders.updatedAt'), width: '180px', sortable: true },
+    { key: 'actions', header: t('orders.actions'), width: '80px', sortable: false },
 ]
 
 const sortState = ref<{ sort?: string, order?: string }>({})
 
 const handleOrderClick = (orderId: string) => {
-    navigateTo(`/orders/${orderId}`)
+    navigateTo(localePath(`/orders/${orderId}`))
 }
 
 // 获取订单列表
@@ -203,12 +206,12 @@ const fetchOrders = async (params = {}) => {
             pagination.value = data.value.data.pagination
             return
         }
-        throw new Error(getErrorMessage(error.value) || '获取订单列表失败')
+        throw new Error(getErrorMessage(error.value) || t('orders.fetchFailed'))
     } catch (error: any) {
         console.error('获取订单列表失败:', error)
         toast.danger({
-            title: '错误',
-            description: error.message || '获取订单列表失败',
+            title: t('common.error'),
+            description: error.message || t('orders.fetchFailed'),
             duration: 5000,
         })
     } finally {

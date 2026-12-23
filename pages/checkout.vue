@@ -6,7 +6,7 @@
             padding="lg"
         >
             <h1 class="page-title">
-                支持我们的工作
+                {{ t('checkout.title') }}
             </h1>
 
             <div
@@ -30,7 +30,7 @@
                 v-else
                 class="plan-grid"
                 role="radiogroup"
-                aria-label="支持方案"
+                :aria-label="t('checkout.planAria')"
             >
                 <CaomeiCard
                     v-for="plan in plans"
@@ -55,12 +55,12 @@
                             v-if="plan.showAmount && plan.showAmount !== plan.amount"
                             class="plan-price-origin"
                         >
-                            ¥{{ plan.showAmount }}
+                            {{ formatCurrency(plan.showAmount, plan.currency) }}
                         </span>
-                        ¥{{ plan.amount }}
+                        {{ formatCurrency(plan.amount, plan.currency) }}
                     </div>
                     <div class="plan-month">
-                        {{ plan.month }} 个月
+                        {{ t('checkout.months', {count: plan.month}) }}
                         <CaomeiTag
                             v-if="plan.discount && plan.showAmount !== plan.amount"
                             tone="success"
@@ -69,7 +69,7 @@
                             rounded
                             class="plan-discount"
                         >
-                            {{ plan.discount }}折
+                            {{ t('checkout.discount', {value: plan.discount}) }}
                         </CaomeiTag>
                     </div>
                     <p class="plan-description">
@@ -79,12 +79,12 @@
             </div>
 
             <details class="payment-notes">
-                <summary>支付说明</summary>
+                <summary>{{ t('checkout.notesTitle') }}</summary>
                 <ol>
-                    <li>选择您想要的支持方案</li>
-                    <li>填写留言（可选）</li>
-                    <li>点击支付按钮将跳转至爱发电付款页面</li>
-                    <li>完成付款后将自动返回本站</li>
+                    <li>{{ t('checkout.note1') }}</li>
+                    <li>{{ t('checkout.note2') }}</li>
+                    <li>{{ t('checkout.note3') }}</li>
+                    <li>{{ t('checkout.note4') }}</li>
                 </ol>
             </details>
 
@@ -94,7 +94,7 @@
                 @submit="handleSubmit"
             >
                 <CaomeiFormItem
-                    label="留言"
+                    :label="t('checkout.remark')"
                     name="remark"
                     :model-value="remark"
                 >
@@ -105,7 +105,7 @@
                             :name="field.name"
                             :rows="3"
                             maxlength="200"
-                            placeholder="请输入留言（可选）"
+                            :placeholder="t('checkout.remarkPlaceholder')"
                             :aria-labelledby="field['aria-labelledby']"
                             :aria-describedby="field['aria-describedby']"
                         />
@@ -116,8 +116,8 @@
                 </CaomeiFormItem>
 
                 <div class="amount-row">
-                    <span>支付金额</span>
-                    <strong class="amount-value">¥{{ selectedPlan?.amount || 0 }}</strong>
+                    <span>{{ t('checkout.amount') }}</span>
+                    <strong class="amount-value">{{ formatCurrency(selectedPlan?.amount || 0, selectedPlan?.currency) }}</strong>
                 </div>
 
                 <CaomeiButton
@@ -128,7 +128,7 @@
                     :loading="loading"
                     :disabled="!selectedPlan"
                 >
-                    立即支持
+                    {{ t('checkout.submit') }}
                 </CaomeiButton>
             </CaomeiForm>
         </CaomeiCard>
@@ -140,6 +140,10 @@ import { useToast as useCaomeiToast } from 'caomei-ui'
 import type { Plan } from '@/types/plan'
 
 const toast = useCaomeiToast()
+const { t } = useI18n()
+const localePath = useLocalePath()
+const { formatCurrency } = useAppFormat()
+usePageSeo('checkout')
 const loading = ref(false)
 const selectedPlan = ref<Plan | null>(null)
 const remark = ref('')
@@ -160,7 +164,7 @@ const fetchPlans = async () => {
             },
         })
         if (fetchError.value) {
-            throw new Error(getErrorMessage(fetchError.value) || '获取支持方案失败')
+            throw new Error(getErrorMessage(fetchError.value) || t('checkout.fetchFailed'))
         }
         // 兼容分页返回
         const items = data.value?.data.items || []
@@ -173,7 +177,7 @@ const fetchPlans = async () => {
                 : undefined,
         }))
     } catch (e: any) {
-        plansError.value = e.message || '获取支持方案失败'
+        plansError.value = e.message || t('checkout.fetchFailed')
     } finally {
         plansLoading.value = false
     }
@@ -190,15 +194,15 @@ const handleOrderCreated = (orderId: string, paymentUrl: string) => {
     window.open(paymentUrl, '_blank')
 
     // 跳转到订单详情页
-    navigateTo(`/orders/${orderId}`)
+    navigateTo(localePath(`/orders/${orderId}`))
 }
 
 // 提交订单
 const handleSubmit = async () => {
     if (!selectedPlan.value) {
         toast.warning({
-            title: '错误',
-            description: '请选择支持方案',
+            title: t('checkout.errorTitle'),
+            description: t('checkout.selectPlan'),
             duration: 5000,
         })
         return
@@ -225,11 +229,11 @@ const handleSubmit = async () => {
             handleOrderCreated(orderId, paymentUrl)
             return
         }
-        throw new Error(getErrorMessage(error.value) || '创建订单失败')
+        throw new Error(getErrorMessage(error.value) || t('checkout.createFailed'))
     } catch (error: any) {
         toast.danger({
-            title: '错误',
-            description: error.message || '创建订单失败',
+            title: t('checkout.errorTitle'),
+            description: error.message || t('checkout.createFailed'),
             duration: 5000,
         })
     } finally {

@@ -5,29 +5,29 @@
             variant="elevated"
         >
             <h1 class="about-title">
-                关于 afdian-linker
+                {{ t('about.title') }}
             </h1>
             <p class="about-text">
-                <b>afdian-linker</b> 是一个基于 Nuxt 3 &amp; TypeScript 的全栈项目，集成了爱发电 API，提供统一的订单管理、赞助支付和外部查询能力。
+                <b>afdian-linker</b> {{ t('about.intro') }}
             </p>
             <ul class="about-list">
-                <li>支持多支付渠道扩展（如爱发电等）</li>
-                <li>统一订单生命周期管理</li>
-                <li>安全的 API 查询接口</li>
-                <li>丰富的后台管理功能（订单、用户、商品、Webhook 日志等）</li>
-                <li>邮箱验证、第三方登录（Auth0）、初始密码/邮箱安全提醒</li>
-                <li>支持多种推送渠道（Server酱、钉钉、企业微信、邮件等）</li>
+                <li>{{ t('about.feature1') }}</li>
+                <li>{{ t('about.feature2') }}</li>
+                <li>{{ t('about.feature3') }}</li>
+                <li>{{ t('about.feature4') }}</li>
+                <li>{{ t('about.feature5') }}</li>
+                <li>{{ t('about.feature6') }}</li>
             </ul>
             <p class="about-text">
-                项目地址：
+                {{ t('about.projectUrl') }}
                 <a
                     href="https://github.com/CaoMeiYouRen/afdian-linker"
                     target="_blank"
                     rel="noopener"
-                >GitHub 仓库</a>
+                >{{ t('about.githubRepo') }}</a>
             </p>
             <p class="about-text">
-                作者：
+                {{ t('about.author') }}
                 <a
                     href="https://github.com/CaoMeiYouRen"
                     target="_blank"
@@ -35,7 +35,7 @@
                 >CaoMeiYouRen</a>
             </p>
             <p class="about-text">
-                欢迎提出建议或贡献代码！详细贡献指南请见
+                {{ t('about.contribute') }}
                 <a
                     href="https://github.com/CaoMeiYouRen/afdian-linker/blob/master/CONTRIBUTING.md"
                     target="_blank"
@@ -45,6 +45,11 @@
         </CaomeiCard>
     </div>
 </template>
+
+<script setup lang="ts">
+const { t } = useI18n()
+usePageSeo('about')
+</script>
 
 <style lang="scss" scoped>
 .about-page {

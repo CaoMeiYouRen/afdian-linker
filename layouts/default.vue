@@ -103,6 +103,10 @@
                 </button>
                 <span class="app-title">爱发电助手</span>
                 <div class="app-header-actions">
+                    <ThemeToggle
+                        variant="ghost"
+                        class="app-header-btn"
+                    />
                     <CaomeiButton
                         v-if="userStore.isLoggedIn"
                         variant="ghost"
@@ -224,7 +228,7 @@ const handleLogout = async () => {
 .app-shell {
     min-height: 100vh;
     display: flex;
-    background: #f5f7fb;
+    background: var(--caomei-color-bg-elevated);
     color: var(--caomei-color-text);
 }
 
@@ -232,7 +236,7 @@ const handleLogout = async () => {
     display: none;
     flex: 0 0 240px;
     width: 240px;
-    background: #fff;
+    background: var(--caomei-color-bg);
     border-right: 1px solid var(--caomei-color-border);
     box-sizing: border-box;
     overflow-y: auto;
@@ -300,7 +304,7 @@ const handleLogout = async () => {
     gap: 12px;
     padding: 0 16px;
     background: var(--caomei-color-primary);
-    color: #fff;
+    color: var(--caomei-color-primary-foreground);
     box-shadow: 0 2px 4px rgb(0, 0, 0, 0.12);
     box-sizing: border-box;
 }
@@ -319,7 +323,7 @@ const handleLogout = async () => {
 }
 
 .app-nav-toggle:hover {
-    background: rgb(255, 255, 255, 0.14);
+    background: color-mix(in srgb, var(--caomei-color-primary-foreground) 14%, transparent);
 }
 
 .app-title {
@@ -339,10 +343,10 @@ const handleLogout = async () => {
 .app-header-btn {
     --caomei-button-height: 36px;
     --caomei-button-padding-x: 10px;
-    --caomei-button-text: #fff;
-    --caomei-button-text-hover: #fff;
-    --caomei-button-bg-hover: rgb(255, 255, 255, 0.14);
-    --caomei-button-bg-active: rgb(255, 255, 255, 0.2);
+    --caomei-button-text: var(--caomei-color-primary-foreground);
+    --caomei-button-text-hover: var(--caomei-color-primary-foreground);
+    --caomei-button-bg-hover: color-mix(in srgb, var(--caomei-color-primary-foreground) 14%, transparent);
+    --caomei-button-bg-active: color-mix(in srgb, var(--caomei-color-primary-foreground) 20%, transparent);
 }
 
 .app-content {

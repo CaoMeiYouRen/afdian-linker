@@ -42,8 +42,8 @@ defineProps<{
 
 .auth-page__card {
     --caomei-card-radius: 16px;
-    --caomei-card-bg: rgb(255, 255, 255, 0.95);
-    --caomei-card-shadow: 0 1px 2px rgb(0, 0, 0, 0.3), 0 1px 3px 1px rgb(0, 0, 0, 0.15);
+    --caomei-card-bg: color-mix(in srgb, var(--caomei-color-bg) 95%, transparent);
+    --caomei-card-shadow: var(--caomei-shadow-md);
 
     width: 100%;
     max-width: 600px;

@@ -153,12 +153,13 @@ docker-compose up -d
 ## 规划与候选
 
 - [规划文档索引](./plan/README.md)
-- [当前阶段与切片（阶段 0～S6、T1、T2 已完成；T3/T4 待后续）](./plan/todo.md)
+- [当前阶段与切片（阶段 0～S6、T1、T2、T3 已完成；T4 待后续）](./plan/todo.md)
 - [技术栈与版本](./tech-stack.md)
 - [T1 安全加固与账号治理（含 better-auth）](./plan/2026-12-22-t1-security-better-auth-plan.md)
 - [T2 工程与发布治理](./plan/2026-12-23-t2-engineering-release-plan.md)
 - [caomei-ui 迁移实施方案](./plan/2026-12-20-caomei-ui-migration-plan.md)
 - [视觉基线与脚本说明](../tests/visual/README.md)
+- [i18n 英文文案人工审校清单](./i18n-translation-review.md)
 - [候选池](./plan/backlog.md)
 - [better-auth 迁移评估（候选草稿）](./plan/drafts/2026-12-20-better-auth-migration-assessment.md)
 

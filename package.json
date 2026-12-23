@@ -26,6 +26,7 @@
     "@auth0/auth0-vue": "^2.16.0",
     "@cao-mei-you-ren/afdian": "^1.0.5",
     "@lucide/vue": "^1.94.0",
+    "@nuxtjs/i18n": "10.8.0",
     "@pinia/nuxt": "^1.0.3",
     "@sentry/nuxt": "^10.73.0",
     "@types/jsonwebtoken": "^9.0.10",

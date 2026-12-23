@@ -8,15 +8,15 @@
 
 ## 候选池
 
-- [backlog.md](./backlog.md)：候选登记（better-auth 候选已并入 T1b；下一阶段规划候选 T1/T2 已完成、T3 规划草案已落档待裁定、T4 待后续）；未立项候选仍按候选池维护。
+- [backlog.md](./backlog.md)：候选登记（better-auth 候选已并入 T1b；下一阶段规划候选 T1/T2 已完成、T3 Phase D 已完成（i18n 后续）、T4 待后续）；未立项候选仍按候选池维护。
 
 ## 评估草稿
 
 - [2026-12-20-better-auth-migration-assessment.md](./drafts/2026-12-20-better-auth-migration-assessment.md)：better-auth 迁移可行性评估（只读调研；推荐暂不迁移/先隔离 PoC，待用户裁定）。
-- [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)：下一阶段规划候选（现状/安全/测试/发布/体验盘点、T1–T4 候选与组合、推荐方案与待用户裁定事项；T1/T2 已裁定并完成，T3 规划草案已落档待裁定，T4 待后续）。
+- [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)：下一阶段规划候选（现状/安全/测试/发布/体验盘点、T1–T4 候选与组合、推荐方案与待用户裁定事项；T1/T2 已裁定并完成，T3 Phase D 暗色模式已完成（i18n 后续），T4 待后续）。
 - [2026-12-22-t1-security-better-auth-plan.md](./2026-12-22-t1-security-better-auth-plan.md)：T1 安全加固与账号治理（better-auth 引入、迁移/回滚、验证与部署说明）。
 - [2026-12-23-t2-engineering-release-plan.md](./2026-12-23-t2-engineering-release-plan.md)：T2 工程与发布治理（CI 测试门禁、AGENTS/docs 同步、release 无新 tag 处理、Docker/README 策略、依赖清理与可选项取舍）。
-- [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md)：T3 暗色模式与 i18n 实施方案草案（现状盘点、caomei-ui 能力核对、暗色/i18n 方案、分批与估算、待用户裁定；未立项）。
+- [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md)：T3 暗色模式与 i18n 实施方案草案（现状盘点、caomei-ui 能力核对、暗色/i18n 方案、分批与估算、待用户裁定；用户 2026-12-23 已确认，Phase D 暗色模式已完成并推送，i18n I1–I8 后续）。
 
 ## 迁移基线
 

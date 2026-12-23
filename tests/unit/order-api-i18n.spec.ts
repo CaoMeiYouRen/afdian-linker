@@ -4,15 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => {
     const orderRepo = {
-        find: vi.fn(async (..._args: any[]): Promise<any[]> => []),
-        findOne: vi.fn(async (..._args: any[]): Promise<any> => null),
-        findAndCount: vi.fn(async (..._args: any[]): Promise<[any[], number]> => [[], 0]),
+        find: vi.fn(async (): Promise<any[]> => []),
+        findOne: vi.fn(async (): Promise<any> => null),
+        findAndCount: vi.fn(async (): Promise<[any[], number]> => [[], 0]),
         save: vi.fn(async (value: any): Promise<any> => value),
         create: vi.fn((value: any) => value),
     }
     const planRepo = {
-        findOneBy: vi.fn(async (..._args: any[]): Promise<any> => null),
-        findAndCount: vi.fn(async (..._args: any[]): Promise<[any[], number]> => [[], 0]),
+        findOneBy: vi.fn(async (): Promise<any> => null),
+        findAndCount: vi.fn(async (): Promise<[any[], number]> => [[], 0]),
     }
     return {
         orderRepo,

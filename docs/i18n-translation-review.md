@@ -32,7 +32,7 @@
 - [ ] 跨 key 一致性：同一动作/对象在认证页、校验、API 错误、邮件、后台使用相同术语。
 - [ ] 长度与 UI：导航 `nav.*`、后台表头 `orders.*/admin.*`、按钮 `common.*/auth.*` 不造成英文页面换行/溢出（en 浅色 6 张基线已覆盖关键页面）。
 - [ ] 错误语义：`errors.*` 与校验 `validation.*` 不泄露内部实现/上游响应；认证失败/防枚举文案保持模糊且与中文语义一致。
-- [ ] 折扣：`checkout.discountPercent` 为实际优惠百分比（`(10-折扣)*10`），确认 `"{value}% off"` 表述准确。
+- [ ] 折扣：中文使用 `checkout.discount`（`"{value}折"`，如 `8.3折`）；英文使用 `checkout.discountPercent`，以 `getDiscountPercent` 将折数换算为实际优惠百分比（`Math.round((10-折数)*10)`，如 `8.3折` → `17% off`）；`en-US` 的 `checkout.discount` 仅作 `"{value}/10"` 兜底，请确认两类表述符合运营口径。
 - [ ] 邮件模板：`email.*` 主题/称呼/正文/有效期（1 小时/30 分钟）/忽略提示语义一致；HTML 转义保持（用户名与 URL 已统一 `escapeHtml`）。
 - [ ] Webhook 通知：`errors.WEBHOOK_*` 字段标签/状态（Paid / Unpaid/Failed）/金额（`¥{amount}`）符合运营预期。
 - [ ] 无障碍标签：`nav.mainNavLabel`、`nav.toggleNav`、`common.switchLanguage`、`theme.currentLabel/toggleHint` 等。

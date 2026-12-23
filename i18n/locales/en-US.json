@@ -254,7 +254,19 @@
     "HEALTH_OK": "Health check succeeded",
     "SMTP_CONFIG_ERROR": "SMTP configuration error",
     "CRON_UNAUTHORIZED": "Unauthorized",
-    "API_SERVICE_RUNNING": "API Service Running"
+    "API_SERVICE_RUNNING": "API Service Running",
+    "WEBHOOK_AMOUNT": "Amount",
+    "SECURITY_AUTH_SECRET_MISSING": "Missing auth secret: configure BETTER_AUTH_SECRET or JWT_SECRET",
+    "SECURITY_AUTH_SECRET_TOO_SHORT": "Auth secret is too short: BETTER_AUTH_SECRET/JWT_SECRET must be at least 32 characters",
+    "SECURITY_AUTH_SECRET_PLACEHOLDER": "Auth secret is still a placeholder; replace it with a strong random value before deployment",
+    "SECURITY_BASE_URL_PROTOCOL": "BASE_URL must use the http or https protocol",
+    "SECURITY_BASE_URL_HTTPS_WARNING": "In production, BASE_URL should use https so auth cookies carry the Secure attribute",
+    "SECURITY_BASE_URL_INVALID": "BASE_URL is not a valid URL",
+    "SECURITY_EMAIL_VERIFICATION_INVALID": "AUTH_REQUIRE_EMAIL_VERIFICATION must be true or false",
+    "SECURITY_EMAIL_VERIFICATION_CONFIG_INVALID": "Invalid AUTH_REQUIRE_EMAIL_VERIFICATION configuration",
+    "SECURITY_WEBHOOK_TOKEN_WARNING": "Webhook token is not configured; webhook callbacks will reject external requests (fail-closed)",
+    "SECURITY_REDIS_URL_WARNING": "REDIS_URL is not configured; rate limiting and cache only work per instance in multi-instance deployments",
+    "SECURITY_CONFIG_VALIDATION_FAILED": "Server configuration validation failed: {errors}"
   },
   "email": {
     "verifySubject": "Verify your email",

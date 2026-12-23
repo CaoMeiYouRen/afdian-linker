@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { syncAfdianOrders } from '@/server/utils/orders/sync-afdian'
 import { assertSameOrigin } from '@/server/utils/request'
-import { createLocalizedError, createLocalizedValidationError } from '@/server/utils/i18n'
+import { createLocalizedError, createLocalizedValidationError, getRequestLocale } from '@/server/utils/i18n'
 
 const querySchema = z.object({
     page: z.coerce.number({ error: 'validation.pageInvalid' }).min(1, 'validation.pageInvalid').default(1),
@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
     try {
         const body = querySchema.parse(await readBody(event))
         // 传递分页参数
-        const result = await syncAfdianOrders(body)
+        const result = await syncAfdianOrders(body, getRequestLocale(event))
         return result
     } catch (error: any) {
         console.error('同步失败:', error)

@@ -254,7 +254,19 @@
     "HEALTH_OK": "健康检查成功",
     "SMTP_CONFIG_ERROR": "SMTP配置错误",
     "CRON_UNAUTHORIZED": "未授权",
-    "API_SERVICE_RUNNING": "API 服务运行中"
+    "API_SERVICE_RUNNING": "API 服务运行中",
+    "WEBHOOK_AMOUNT": "金额",
+    "SECURITY_AUTH_SECRET_MISSING": "缺少认证密钥：请配置 BETTER_AUTH_SECRET 或 JWT_SECRET",
+    "SECURITY_AUTH_SECRET_TOO_SHORT": "认证密钥长度不足：BETTER_AUTH_SECRET/JWT_SECRET 至少需要 32 个字符",
+    "SECURITY_AUTH_SECRET_PLACEHOLDER": "认证密钥仍为占位值，请在部署前更换为高强度随机值",
+    "SECURITY_BASE_URL_PROTOCOL": "BASE_URL 必须使用 http 或 https 协议",
+    "SECURITY_BASE_URL_HTTPS_WARNING": "生产环境的 BASE_URL 建议使用 https，以确保认证 Cookie 带 Secure 属性",
+    "SECURITY_BASE_URL_INVALID": "BASE_URL 不是合法 URL",
+    "SECURITY_EMAIL_VERIFICATION_INVALID": "AUTH_REQUIRE_EMAIL_VERIFICATION 必须为 true 或 false",
+    "SECURITY_EMAIL_VERIFICATION_CONFIG_INVALID": "AUTH_REQUIRE_EMAIL_VERIFICATION 配置无效",
+    "SECURITY_WEBHOOK_TOKEN_WARNING": "未配置 Webhook Token，Webhook 回调将按 fail-closed 拒绝外部请求",
+    "SECURITY_REDIS_URL_WARNING": "未配置 REDIS_URL，多实例部署时限流与缓存只在单实例生效",
+    "SECURITY_CONFIG_VALIDATION_FAILED": "服务端配置校验失败：{errors}"
   },
   "email": {
     "verifySubject": "邮箱验证",

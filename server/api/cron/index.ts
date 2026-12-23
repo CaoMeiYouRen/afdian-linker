@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
         const promises = await Promise.allSettled([
             cleanupVerificationCodes(locale),
             expirePendingOrders(locale),
-            syncAfdianOrders({ page: 1, per_page: 100 }),
+            syncAfdianOrders({ page: 1, per_page: 100 }, locale),
         ])
         const [cleanupResult, expireResult, syncResult] = promises
         const result = {

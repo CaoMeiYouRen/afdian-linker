@@ -4,13 +4,14 @@ import { Order, OrderStatus } from '@/server/entities/order'
 import { useAfdian } from '@/server/utils/afdian'
 import { createApiResponse } from '@/server/types/api'
 import { getOrderMetaData } from '@/server/utils/order'
+import { getMessage, type AppLocale } from '@/server/utils/i18n'
 
 interface SyncAfdianOrdersParams {
     page?: number
     per_page?: number
 }
 
-export async function syncAfdianOrders(params: SyncAfdianOrdersParams = {}) {
+export async function syncAfdianOrders(params: SyncAfdianOrdersParams = {}, locale: AppLocale = 'zh-CN') {
     const { page = 1, per_page = 50 } = params
     const dataSource = await getDataSource()
     return dataSource.transaction(async (manager) => {
@@ -18,7 +19,7 @@ export async function syncAfdianOrders(params: SyncAfdianOrdersParams = {}) {
         const orderRepository = manager.getRepository(Order)
         const result = await client.queryOrder({ page, per_page })
         if (result.ec !== 200) {
-            throw new Error(result.em || '订单同步失败')
+            throw new Error(result.em || getMessage(locale, 'errors.ORDER_SYNC_FAILED'))
         }
         const existingOrders = await orderRepository.find({
             where: [{

@@ -1,10 +1,10 @@
 # afdian-linker 规划待办（当前阶段与切片）
 
 > 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2、S3、S4、S5 与 S6 均已完成，**caomei-ui 迁移已收口**；Docker 原生多架构与工具链首批升级已推送。
-> **T1 安全加固与账号治理（2026-12-22 用户裁定）与 T2 工程与发布治理（2026-12-23 用户裁定）已完成**；用户裁定顺序为 T1→T2→T3→T4，**T3 暗色/i18n 与 T4 数据/测试/可访问性基线待后续推进**。
+> **T1 安全加固与账号治理（2026-12-22 用户裁定）与 T2 工程与发布治理（2026-12-23 用户裁定）已完成**；用户裁定顺序为 T1→T2→T3→T4，**T3 暗色/i18n 规划草案已落档待用户裁定（未立项），T4 数据/测试/可访问性基线待后续推进**。
 > 详情见 [T1 方案](./2026-12-22-t1-security-better-auth-plan.md)、[T2 方案](./2026-12-23-t2-engineering-release-plan.md)、[技术栈文档](../tech-stack.md)。
 > 当前用户裁定：按方案 B 渐进迁移到 caomei-ui，最终移除 Vuetify 与 PrimeVue（已完成收口）；暗色/i18n 后置。
-> 下一阶段规划草案见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已实施，T3/T4 待后续裁定。
+> 下一阶段规划草案见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已实施，T3 规划草案 [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md) 已落档待裁定，T4 待后续裁定。
 
 ## 已完成切片
 
@@ -93,7 +93,7 @@
 
 ## 当前阶段 — T1 安全加固与账号治理（2026-12-22 用户裁定）
 
-状态：**已完成**（仅 T1；T2/T3/T4 尚未启动，待后续裁定/排期）；范围 T1a 安全加固 + T1b better-auth 实际引入与账号治理；详见 [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)。
+状态：**已完成**（仅 T1；T2 已完成，T3 规划草案已落档待裁定，T4 待后续）；范围 T1a 安全加固 + T1b better-auth 实际引入与账号治理；详见 [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)。
 
 - [x] T1a-1 订单信任边界：`orders/create` 以 `planId` 为事实源服务端校验启用方案/渠道并派生金额、币种、月数、商品类型；先校验再落库；补订单篡改/停用方案/无效渠道/非法 ID 回归测试
 - [x] T1a-2 认证语义与枚举：统一登录/注册/忘记密码失败响应与时序；修正 `requireEmailVerification` 与前端提示；邮箱验证默认 true 可通过 `AUTH_REQUIRE_EMAIL_VERIFICATION=false` 过渡；保留第三方已验证邮箱绑定；密码最小长度 8；补认证路由测试
@@ -105,7 +105,7 @@
 
 ## 当前阶段 — T2 工程与发布治理（2026-12-23 用户裁定，轻量并行）
 
-状态：**已完成**（仅 T2；T3/T4 待后续推进）；范围 CI 测试门禁、AGENTS/docs 同步、release 定时无新 tag 治理、Docker Hub README 同步策略、Dockerfile 检查、依赖清理；详见 [T2 方案](./2026-12-23-t2-engineering-release-plan.md)。
+状态：**已完成**（仅 T2；T3 规划草案已落档待裁定，T4 待后续）；范围 CI 测试门禁、AGENTS/docs 同步、release 定时无新 tag 治理、Docker Hub README 同步策略、Dockerfile 检查、依赖清理；详见 [T2 方案](./2026-12-23-t2-engineering-release-plan.md)。
 
 - [x] CI 质量门：`pnpm test` 接入 `.github/workflows/test.yml`、`docker.yml` Test job 与 `release.yml` Release job；核对 CI `lts/*` 与 `engines.node` 一致；评估 coverage/视觉基线入 CI 成本与稳定性并记录结论（不强行引入浏览器依赖）
 - [x] 文档/AGENTS 同步：`AGENTS.md` 仅保留大版本/链接并删除旧栈“迁移中”与过期 patch 版本号；新增 `docs/tech-stack.md` 记录详细技术栈版本；同步 `docs/plan/todo.md`、`docs/plan/README.md`、`docs/plan/backlog.md`、`docs/README.md` 与规划草案状态/历史授权措辞
@@ -117,11 +117,11 @@
 
 ## 下一阶段规划（T1/T2 已完成，T3/T4 待用户后续确认）
 
-- 现状/遗留/安全与体验盘点、T1–T4 候选、推荐组合与待裁定事项见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已按用户裁定完成，T3（暗色/i18n）与 T4（数据迁移/测试/可访问性基线）待后续裁定/排期。
+- 现状/遗留/安全与体验盘点、T1–T4 候选、推荐组合与待裁定事项见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已按用户裁定完成，T3（暗色/i18n）规划草案已落档 [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md)（待用户裁定，未立项），T4（数据迁移/测试/可访问性基线）待后续裁定/排期。
 
 ## 跳过/待用户确认
 
-- 暗色主题 / i18n（T3）：用户已裁定后置，待后续启动。
+- 暗色主题 / i18n（T3）：用户已裁定后置；2026-12-23 已产出规划草案 [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md)，待用户裁定语言集/路由/默认行为/顺序/覆盖范围等后再立项实施。
 - Docker 基础镜像固定 tag/digest、非 root USER、HEALTHCHECK、test/todo workflow Actions 完整 SHA 钉定：T2 评估为低优先可选加固，本轮未实施（Docker Hub Registry 本环境不可达，无法验证 tag/多架构 digest）；保留风险记录，后续需要时再评估。
 - Release/npm 发布：不手动触发 Release/npm 发布（Release 由工作流定时/手动触发其自身流程）；不合并/关闭 PR/issue。
 

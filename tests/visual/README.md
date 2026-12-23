@@ -23,9 +23,12 @@
     node scripts/testing/visual-baseline.mjs
     node scripts/testing/visual-baseline.mjs --update
     node scripts/testing/visual-baseline.mjs --grep=login
+    node scripts/testing/visual-baseline.mjs --theme=dark --grep=login
+    node scripts/testing/visual-baseline.mjs --theme=dark --update
     ```
 
-- 基线文件：`tests/visual/__screenshots__/*.png`；失败时的实际截图写入 `test-results/visual/*.actual.png`。
+- 基线文件：`tests/visual/__screenshots__/*.png`（浅色）与 `tests/visual/__screenshots__/*-dark.png`（暗色；`--theme=dark` 时自动追加以 `-dark`）；`--locale=<locale>` 参数已支持（非 `zh-CN` 时追加以语言简称，如 `-en`；英文基线在后续 i18n 阶段启用）；失败时的实际截图写入 `test-results/visual/*.actual.png`。
+- 主题验收：脚本启动时会以 `auto` 模式分别在系统浅色/深色上下文断言 `--caomei-color-primary`（#1976d2 / #60a5fa）、`--caomei-color-primary-foreground`、`--caomei-radius-md`=4px、`--caomei-font-sans` 含 Roboto，确保品牌 token 在 auto 浅/暗场景都生效。
 - 脚本通过 `playwright-core` 启动真实 Chromium；不会安装依赖。若默认 Chromium 不可用，可设置 `VISUAL_CHROMIUM_EXECUTABLE` 指向 Chromium/Chrome 可执行文件；`VISUAL_PORT` 可覆盖默认端口 `3103`。
 
 ## 覆盖范围（阶段 0 基线，共 18 张）
@@ -62,13 +65,22 @@
 
 ## 未覆盖边界（阶段 0 明确接受）
 
-- 暗色主题、i18n/多语言文案（用户已裁定后置）；
+- 暗色主题已按 T3 Phase D 补齐 18 张基线（自动/手动切换、对比度与 320×640 等更窄视口见 T4 扩展）；i18n/多语言文案仍后置；
 - 除 `login-mobile` 外的移动端/平板视口；
 - 除 `orders-dialog` 外的弹窗/下拉/Toast 展开态；
 - 表单校验错误态、加载态、空数据态、分页/排序交互、hover/focus 态；
 - 后台页面要求权限的真实服务端鉴权（脚本通过 mock 会话/数据渲染，不验证后端权限）；
 - 其他浏览器（Firefox/WebKit）、真机触摸；
 - 字体/环境差异：本基线在构建容器（含 `Noto Sans CJK` 与 `DejaVu` 字体）中采集；后续 CI/其他机器应固定同等字体环境（或使用同一容器镜像），否则可能产生亚像素/字体回退差异。
+
+## T3 Phase D 暗色基线（2026-12-23）
+
+- 运行方式：`pnpm build` 后执行 `node scripts/testing/visual-baseline.mjs --theme=dark`（比对）、`--update`（归因更新）；脚本以 `colorScheme=dark` + cookie `afdian_theme=dark` 采集显式暗色页面，文件名追加 `-dark`，共 18 张：
+    - 公开/认证：`login-dark.png`、`login-mobile-dark.png`、`register-dark.png`、`forgot-password-dark.png`、`reset-password-dark.png`、`about-public-dark.png`
+    - 登录后：`home-dark.png`、`checkout-dark.png`、`profile-dark.png`、`orders-dark.png`、`orders-dialog-dark.png`、`order-detail-dark.png`、`about-dark.png`
+    - 后台：`admin-orders-dark.png`、`admin-plans-dark.png`、`admin-users-dark.png`、`admin-verification-codes-dark.png`、`admin-webhook-logs-dark.png`
+- 浅色基线仍为上述 18 张同名 `.png`；暗色基线按 D4b/D4c 分 9+9 更新，更新后连续两次全量比对 PASS。
+- 已知残余：浅色渠道标签白字在 wechat/patreon/afdian/alipay 品牌色上未达 WCAG AA 4.5:1（既有问题，留 T4 对比度治理）；`change-password.vue` 仍不在 18 张基线内，由真实浏览器探针覆盖。
 
 ## 更新与回归纪律
 

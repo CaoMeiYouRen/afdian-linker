@@ -72,14 +72,14 @@ html[data-theme="dark"] {
         --caomei-color-success-solid: #4CAF50;
         --caomei-color-warning: #fbbf24;
         --caomei-color-warning-solid: #FB8C00;
-    --app-surface-muted: #17171a;
-    --app-welcome-title-shadow: 2px 2px 4px rgb(0, 0, 0, 0.35);
-    --app-channel-alipay: #0958d9;
-    --app-channel-wechat: #067a05;
-    --app-channel-stripe: #4f46e5;
-    --app-channel-paypal: #0544b5;
-    --app-channel-applepay: #3a3a3c;
-    --app-channel-afdian: #7c4dff;
-    --app-channel-patreon: #c81e2b;
+        --app-surface-muted: #17171a;
+        --app-welcome-title-shadow: 2px 2px 4px rgb(0, 0, 0, 0.35);
+        --app-channel-alipay: #0958d9;
+        --app-channel-wechat: #067a05;
+        --app-channel-stripe: #4f46e5;
+        --app-channel-paypal: #0544b5;
+        --app-channel-applepay: #3a3a3c;
+        --app-channel-afdian: #7c4dff;
+        --app-channel-patreon: #c81e2b;
     }
 }

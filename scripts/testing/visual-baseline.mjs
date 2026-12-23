@@ -17,6 +17,16 @@ const baseURL = `http://127.0.0.1:${port}`
 const update = process.argv.includes('--update')
 const grepArg = process.argv.find((arg) => arg.startsWith('--grep='))
 const grep = grepArg ? grepArg.slice('--grep='.length) : ''
+const themeArg = process.argv.find((arg) => arg.startsWith('--theme='))
+const theme = (themeArg ? themeArg.slice('--theme='.length) : (process.env.VISUAL_THEME || 'light')).trim().toLowerCase()
+if (theme !== 'light' && theme !== 'dark') {
+    throw new Error(`不支持的主题参数：${theme}（可选 light / dark）`)
+}
+const localeArg = process.argv.find((arg) => arg.startsWith('--locale='))
+const locale = (localeArg ? localeArg.slice('--locale='.length) : (process.env.VISUAL_LOCALE || 'zh-CN')).trim() || 'zh-CN'
+const localeSuffix = locale === 'zh-CN' ? '' : `-${locale.split('-')[0].toLowerCase()}`
+const baselineSuffix = `${localeSuffix}${theme === 'dark' ? '-dark' : ''}`
+const colorScheme = theme === 'dark' ? 'dark' : 'light'
 const maxDiffPixels = 100
 const channelThreshold = 16
 
@@ -341,7 +351,10 @@ async function stableScreenshot(page, options = {}, label = '') {
 }
 
 function matches(name) {
-    return !grep || name.includes(grep)
+    if (!grep) {
+        return true
+    }
+    return name.includes(grep) || `${name}${baselineSuffix}`.includes(grep)
 }
 
 function anyMatches(names) {
@@ -354,10 +367,64 @@ async function capturePage(page, name, options = {}) {
     if (!matches(name)) {
         return
     }
+    const captureName = `${name}${baselineSuffix}`
     await stabilize(page)
-    const buffer = await stableScreenshot(page, options, name)
-    captures.push({ name, buffer })
-    writeOut(`captured ${name} (${buffer.length} bytes)`)
+    const buffer = await stableScreenshot(page, options, captureName)
+    captures.push({ name: captureName, buffer })
+    writeOut(`captured ${captureName} (${buffer.length} bytes)`)
+}
+
+async function attachApiMocks(page) {
+    await page.route('**/api/**', async (route) => {
+        const url = new URL(route.request().url())
+        await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify(apiResponse(url.pathname)),
+        })
+    })
+}
+
+async function verifyThemeTokens(browser) {
+    for (const scheme of ['light', 'dark']) {
+        const context = await browser.newContext({
+            viewport: { width: 1440, height: 900 },
+            deviceScaleFactor: 1,
+            locale: 'zh-CN',
+            timezoneId: 'Asia/Shanghai',
+            colorScheme: scheme,
+            reducedMotion: 'reduce',
+        })
+        const page = await context.newPage()
+        await attachApiMocks(page)
+        await page.goto(`${baseURL}/login`, { waitUntil: 'networkidle' })
+        await page.locator('.login-card').waitFor({ state: 'visible', timeout: 15000 })
+        await page.waitForTimeout(200)
+        const values = await page.evaluate(() => {
+            const root = document.documentElement
+            const style = getComputedStyle(root)
+            return {
+                scheme: root.getAttribute('data-scheme'),
+                className: root.className,
+                primary: style.getPropertyValue('--caomei-color-primary').trim().toLowerCase(),
+                primaryForeground: style.getPropertyValue('--caomei-color-primary-foreground').trim().toLowerCase(),
+                radius: style.getPropertyValue('--caomei-radius-md').trim(),
+                font: style.getPropertyValue('--caomei-font-sans').trim(),
+            }
+        })
+        const expected = scheme === 'dark'
+            ? { primary: '#60a5fa', primaryForeground: '#0b0b0d' }
+            : { primary: '#1976d2', primaryForeground: '#fff' }
+        if (values.scheme !== 'auto' || values.className !== ''
+            || values.primary !== expected.primary
+            || values.primaryForeground !== expected.primaryForeground
+            || values.radius !== '4px'
+            || !values.font.toLowerCase().includes('roboto')) {
+            throw new Error(`主题 token 断言失败（auto + 系统${scheme}）：${JSON.stringify(values)}`)
+        }
+        await context.close()
+    }
+    writeOut('PASS theme tokens (auto light/dark)')
 }
 
 async function waitServerReady() {
@@ -528,28 +595,26 @@ async function run() {
             args: ['--no-sandbox', '--disable-dev-shm-usage'],
         })
         writeOut(`chromium executable: ${browserExecutable}`)
+        writeOut(`visual theme=${theme} locale=${locale}`)
+        await verifyThemeTokens(browser)
         const context = await browser.newContext({
             viewport: { width: 1440, height: 900 },
             deviceScaleFactor: 1,
-            locale: 'zh-CN',
+            locale,
             timezoneId: 'Asia/Shanghai',
-            colorScheme: 'light',
+            colorScheme,
             reducedMotion: 'reduce',
         })
+        if (theme === 'dark') {
+            await context.addCookies([{ name: 'afdian_theme', value: 'dark', url: baseURL }])
+        }
         const page = await context.newPage()
         const pageErrors = []
         page.on('pageerror', (error) => {
             pageErrors.push(error.message)
             writeErr(`[pageerror] ${error.message}`)
         })
-        await page.route('**/api/**', async (route) => {
-            const url = new URL(route.request().url())
-            await route.fulfill({
-                status: 200,
-                contentType: 'application/json',
-                body: JSON.stringify(apiResponse(url.pathname)),
-            })
-        })
+        await attachApiMocks(page)
         await capturePublicPage(page, 'login', '/login', '登录')
         await capturePublicPage(page, 'register', '/register', '注册')
         await capturePublicPage(page, 'forgot-password', '/forgot-password', '找回密码')
@@ -559,20 +624,16 @@ async function run() {
             const mobileContext = await browser.newContext({
                 viewport: { width: 390, height: 844 },
                 deviceScaleFactor: 1,
-                locale: 'zh-CN',
+                locale,
                 timezoneId: 'Asia/Shanghai',
-                colorScheme: 'light',
+                colorScheme,
                 reducedMotion: 'reduce',
             })
+            if (theme === 'dark') {
+                await mobileContext.addCookies([{ name: 'afdian_theme', value: 'dark', url: baseURL }])
+            }
             const mobilePage = await mobileContext.newPage()
-            await mobilePage.route('**/api/**', async (route) => {
-                const url = new URL(route.request().url())
-                await route.fulfill({
-                    status: 200,
-                    contentType: 'application/json',
-                    body: JSON.stringify(apiResponse(url.pathname)),
-                })
-            })
+            await attachApiMocks(mobilePage)
             await capturePublicPage(mobilePage, 'login-mobile', '/login', '登录')
             await mobileContext.close()
         }

@@ -43,10 +43,11 @@ vi.stubGlobal('readBody', (event: { body: unknown }) => event.body)
 const { default: handler } = await import('@/server/api/orders/create.post')
 const { Plan } = await import('@/server/entities/plan')
 
-function makeEvent(body: Record<string, unknown>) {
+function makeEvent(body: Record<string, unknown>, headers: Record<string, string> = {}) {
     return {
         body,
-        node: { req: { headers: { 'sec-fetch-site': 'same-origin' } } },
+        node: { req: { headers: { 'sec-fetch-site': 'same-origin', ...headers } } },
+        headers: new Headers(headers),
     } as any
 }
 
@@ -141,4 +142,64 @@ describe('POST /api/orders/create 服务端订单校验', () => {
         expect(mocks.planRepo.findOneBy).not.toHaveBeenCalled()
         expect(mocks.orderRepo.save).not.toHaveBeenCalled()
     })
+    it('按请求语言本地化方案/渠道/校验错误并带稳定 code', async () => {
+        mocks.plans.set(PLAN_ID, {
+            id: PLAN_ID,
+            enabled: false,
+            amount: '10.00',
+            currency: 'CNY',
+            paymentChannel: 'afdian',
+            channelPlanId: 'afdian-plan-real',
+            month: 1,
+            productType: 0,
+            name: Plan.name,
+        })
+        await expect(handler(makeEvent({ planId: PLAN_ID }, { 'accept-language': 'en' }))).rejects.toMatchObject({
+            statusCode: 400,
+            message: 'The plan does not exist or is disabled',
+            data: { code: 'ORDER_PLAN_INVALID' },
+        })
+        await expect(handler(makeEvent({ planId: PLAN_ID }))).rejects.toMatchObject({
+            statusCode: 400,
+            message: '方案不存在或已停用',
+            data: { code: 'ORDER_PLAN_INVALID' },
+        })
+
+        mocks.plans.set(PLAN_ID, {
+            id: PLAN_ID,
+            enabled: true,
+            amount: '10.00',
+            currency: 'CNY',
+            paymentChannel: 'unsupported-channel',
+            channelPlanId: 'x',
+            month: 1,
+            productType: 0,
+            name: Plan.name,
+        })
+        await expect(handler(makeEvent({ planId: PLAN_ID }, { 'accept-language': 'en' }))).rejects.toMatchObject({
+            statusCode: 400,
+            message: 'Unsupported payment channel',
+            data: { code: 'ORDER_CHANNEL_UNSUPPORTED' },
+        })
+        await expect(handler(makeEvent({ planId: PLAN_ID }))).rejects.toMatchObject({
+            statusCode: 400,
+            message: '不支持的支付渠道',
+            data: { code: 'ORDER_CHANNEL_UNSUPPORTED' },
+        })
+
+        await expect(handler(makeEvent({ planId: 'not-a-uuid' }, { 'accept-language': 'en' }))).rejects.toMatchObject({
+            statusCode: 400,
+            message: 'Invalid plan ID',
+            data: expect.objectContaining({
+                code: 'VALIDATION_ERROR',
+                issues: [expect.objectContaining({ path: ['planId'], message: 'Invalid plan ID' })],
+            }),
+        })
+        await expect(handler(makeEvent({ planId: PLAN_ID, remark: 'x'.repeat(256) }, { 'accept-language': 'en' }))).rejects.toMatchObject({
+            statusCode: 400,
+            message: 'Remark must be at most 255 characters',
+            data: expect.objectContaining({ code: 'VALIDATION_ERROR' }),
+        })
+    })
+
 })

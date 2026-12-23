@@ -2,6 +2,7 @@ import dayjs from 'dayjs'
 import { LessThan } from 'typeorm'
 import { getDataSource } from '@/server/utils/database'
 import { Order, OrderStatus } from '@/server/entities/order'
+import { getMessage, type AppLocale } from '@/server/utils/i18n'
 
 /**
  * @description 处理过期未支付订单
@@ -10,7 +11,7 @@ import { Order, OrderStatus } from '@/server/entities/order'
  * @date 2025-05-04
  * @export
  */
-export async function expirePendingOrders() {
+export async function expirePendingOrders(locale: AppLocale = 'zh-CN') {
     const dataSource = await getDataSource()
     const orderRepository = dataSource.getRepository(Order)
     // 过期时间为当前时间减去2小时
@@ -37,6 +38,6 @@ export async function expirePendingOrders() {
 
     return {
         count,
-        message: `已过期订单数: ${count}`,
+        message: getMessage(locale, 'errors.ORDER_EXPIRED_COUNT', { count }),
     }
 }

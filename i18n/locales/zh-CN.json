@@ -119,7 +119,17 @@
     "usernameTooLong": "用户名长度不能超过255个字符",
     "nicknameTooLong": "昵称长度不能超过255个字符",
     "unknownField": "请求包含无效字段",
-    "auth0TokenTooLong": "登录令牌长度不能超过2048个字符"
+    "auth0TokenTooLong": "登录令牌长度不能超过2048个字符",
+    "pageInvalid": "页码必须是大于等于 1 的数字",
+    "perPageInvalid": "每页数量必须在 1 到 100 之间",
+    "statusInvalid": "无效的订单状态",
+    "channelInvalid": "无效的支付渠道",
+    "dateInvalid": "日期格式无效",
+    "sortInvalid": "无效的排序字段",
+    "orderInvalid": "无效的排序方向",
+    "productTypeInvalid": "无效的商品类型",
+    "booleanInvalid": "参数必须是布尔值",
+    "remarkTooLong": "备注长度不能超过255个字符"
   },
   "errors": {
     "AUTH_INVALID_CREDENTIALS": "用户名或密码错误",

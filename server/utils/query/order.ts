@@ -4,14 +4,14 @@ import { Order } from '@/server/entities/order'
 import type { PaginatedData } from '@/server/types/pagination'
 
 export const orderQuerySchema = z.object({
-    page: z.coerce.number().min(1).default(1),
-    perPage: z.coerce.number().min(1).max(100).default(20),
-    status: z.enum(['PENDING', 'PAID', 'FAILED', 'EXPIRED']).optional(),
-    paymentChannel: z.string().optional(),
-    startDate: z.coerce.date().optional(),
-    endDate: z.coerce.date().optional(),
-    sort: z.enum(['createdAt', 'updatedAt', 'amount']).optional(),
-    order: z.enum(['ASC', 'DESC']).default('DESC'),
+    page: z.coerce.number({ error: 'validation.pageInvalid' }).min(1, 'validation.pageInvalid').default(1),
+    perPage: z.coerce.number({ error: 'validation.perPageInvalid' }).min(1, 'validation.perPageInvalid').max(100, 'validation.perPageInvalid').default(20),
+    status: z.enum(['PENDING', 'PAID', 'FAILED', 'EXPIRED'], { error: 'validation.statusInvalid' }).optional(),
+    paymentChannel: z.string({ error: 'validation.channelInvalid' }).optional(),
+    startDate: z.coerce.date({ error: 'validation.dateInvalid' }).optional(),
+    endDate: z.coerce.date({ error: 'validation.dateInvalid' }).optional(),
+    sort: z.enum(['createdAt', 'updatedAt', 'amount'], { error: 'validation.sortInvalid' }).optional(),
+    order: z.enum(['ASC', 'DESC'], { error: 'validation.orderInvalid' }).default('DESC'),
     userId: z.string().optional(),
 })
 

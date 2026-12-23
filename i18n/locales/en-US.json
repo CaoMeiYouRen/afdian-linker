@@ -119,7 +119,17 @@
     "usernameTooLong": "Username must be at most 255 characters",
     "nicknameTooLong": "Nickname must be at most 255 characters",
     "unknownField": "Request contains an invalid field",
-    "auth0TokenTooLong": "Sign-in token must be at most 2048 characters"
+    "auth0TokenTooLong": "Sign-in token must be at most 2048 characters",
+    "pageInvalid": "Page must be a number of at least 1",
+    "perPageInvalid": "Items per page must be between 1 and 100",
+    "statusInvalid": "Invalid order status",
+    "channelInvalid": "Invalid payment channel",
+    "dateInvalid": "Invalid date format",
+    "sortInvalid": "Invalid sort field",
+    "orderInvalid": "Invalid sort direction",
+    "productTypeInvalid": "Invalid product type",
+    "booleanInvalid": "Value must be a boolean",
+    "remarkTooLong": "Remark must be at most 255 characters"
   },
   "errors": {
     "AUTH_INVALID_CREDENTIALS": "Invalid username or password",

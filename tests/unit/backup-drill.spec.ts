@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { existsSync, unlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
@@ -17,6 +17,12 @@ import {
 
 const LOCAL_SOURCE = 'postgres://backup_user:s3cret-pass@localhost:5432/afdian'
 const LOCAL_TARGET = 'postgres://restore_user:other-pass@localhost:5432/afdian_drill'
+const REMOTE_SOURCE = 'postgres://backup_user:s3cret-pass@db.example.com:5432/afdian?sslmode=require'
+const REMOTE_TARGET = 'postgres://restore_user:other-pass@db.example.com:5432/afdian_drill?sslmode=require'
+
+function isPrecheck(args: string[]) {
+    return args.some((arg) => String(arg).includes('pg_tables'))
+}
 
 function makeTempSqlPath(name: string) {
     return path.join(os.tmpdir(), `afdian-${name}-${process.pid}-${Date.now()}.sql`)
@@ -52,6 +58,11 @@ describe('数据库备份/恢复/校验演练命令封装', () => {
         expect(() => parseDatabaseUrl('mysql://u:p@localhost/db')).toThrow(/仅支持 postgres/)
         expect(() => parseDatabaseUrl('not-a-url')).toThrow(/格式不合法/)
         expect(() => parseDatabaseUrl('postgres://localhost')).toThrow(/主机与数据库名/)
+        expect(() => parseDatabaseUrl('postgres://u:p@localhost/app%3Fdb')).toThrow(/数据库名不合法/)
+        expect(() => parseDatabaseUrl('postgres://u:p@localhost/postgresql%3A%2F%2Fevil')).toThrow(/数据库名不合法/)
+        expect(() => parseDatabaseUrl('postgres://u:p@localhost/db?sslmode=invalid')).toThrow(/不支持的 sslmode/)
+        expect(() => parseDatabaseUrl('postgres://u:p@db.example.com/db')).toThrow(/必须显式设置 sslmode/)
+        expect(parseDatabaseUrl(REMOTE_SOURCE)).toMatchObject({ isLoopback: false, sslMode: 'require' })
     })
 
     it('脱敏输出不包含密码', () => {
@@ -64,8 +75,8 @@ describe('数据库备份/恢复/校验演练命令封装', () => {
         expect(assertSafeDatabaseUrl(LOCAL_SOURCE).host).toBe('localhost')
         expect(assertSafeDatabaseUrl('postgres://u:p@127.0.0.1:5432/db').host).toBe('127.0.0.1')
         expect(assertSafeDatabaseUrl('postgres://u:p@[::1]:5432/db').host).toBe('[::1]')
-        expect(() => assertSafeDatabaseUrl('postgres://u:p@db.example.com:5432/app')).toThrow(/默认只允许 loopback/)
-        expect(assertSafeDatabaseUrl('postgres://u:p@db.example.com:5432/app', { allowRemote: true }).host).toBe('db.example.com')
+        expect(() => assertSafeDatabaseUrl(REMOTE_SOURCE)).toThrow(/默认只允许 loopback/)
+        expect(assertSafeDatabaseUrl(REMOTE_SOURCE, { allowRemote: true }).host).toBe('db.example.com')
     })
 
     it('构造 pg_dump/psql 命令时密码只走环境变量', () => {
@@ -75,7 +86,8 @@ describe('数据库备份/恢复/校验演练命令封装', () => {
             '--format=plain', '--no-owner', '--no-privileges', '--file', '/tmp/backup.sql',
             '--host', 'localhost', '--port', '5432', '--dbname', 'afdian', '--username', 'backup_user',
         ])
-        expect(backup.env).toEqual({ PGPASSWORD: 's3cret-pass' })
+        expect(backup.env.PGPASSWORD).toBe('s3cret-pass')
+        expect(backup.env.PGSSLMODE).toBeUndefined()
         expect(backup.display).not.toContain('s3cret-pass')
         expect(backup.display).toContain('PGPASSWORD=<redacted>')
 
@@ -83,18 +95,26 @@ describe('数据库备份/恢复/校验演练命令封装', () => {
         expect(restore.command).toBe('psql')
         expect(restore.args).toContain('--set=ON_ERROR_STOP=1')
         expect(restore.args).toContain('/tmp/backup.sql')
-        expect(restore.env).toEqual({ PGPASSWORD: 'other-pass' })
+        expect(restore.env.PGPASSWORD).toBe('other-pass')
         expect(restore.display).not.toContain('other-pass')
 
         const verify = buildVerifyCommand({ databaseUrl: LOCAL_TARGET })
         expect(verify.args).toEqual(expect.arrayContaining(['--command', 'SELECT 1']))
-        expect(verify.env).toEqual({ PGPASSWORD: 'other-pass' })
+        expect(verify.env.PGPASSWORD).toBe('other-pass')
         expect(buildBackupCommand({ databaseUrl: LOCAL_SOURCE, outputPath: '/tmp/x.sql' }).env.PGPASSWORD).toBe('s3cret-pass')
-        expect(buildRestoreCommand({ databaseUrl: 'postgres://u@localhost/db', inputPath: '/tmp/x.sql' }).env).toEqual({})
+        const noPassword = buildRestoreCommand({ databaseUrl: 'postgres://u@localhost/db', inputPath: '/tmp/x.sql' })
+        expect(noPassword.env.PGPASSWORD).toBe('')
+        expect(noPassword.env.PGSSLMODE).toBeUndefined()
+        const remote = buildVerifyCommand({ databaseUrl: REMOTE_TARGET })
+        expect(remote.env.PGSSLMODE).toBe('require')
     })
 
     it('源与目标库相同会被拒绝，drill 计划按 backup→restore→verify 生成且 dry-run 不执行', () => {
         expect(() => buildDrillPlan({ sourceDatabaseUrl: LOCAL_SOURCE, targetDatabaseUrl: LOCAL_SOURCE })).toThrow(/不能与源数据库相同/)
+        expect(() => buildDrillPlan({
+            sourceDatabaseUrl: LOCAL_SOURCE,
+            targetDatabaseUrl: 'postgres://u:p@127.0.0.1:5432/afdian',
+        })).toThrow(/不能与源数据库相同/)
         const spawnImpl = vi.fn()
         const result = runBackupDrill({
             sourceDatabaseUrl: LOCAL_SOURCE,
@@ -104,20 +124,24 @@ describe('数据库备份/恢复/校验演练命令封装', () => {
             spawnImpl,
         })
         expect(result.executed).toBe(false)
-        expect(result.plan.steps.map((step: any) => step.name)).toEqual(['backup', 'restore', 'verify'])
+        expect(result.plan.steps.map((step: any) => step.name)).toEqual(['precheck', 'backup', 'restore', 'verify'])
         expect(result.plan.steps.every((step: any) => !step.display.includes('s3cret-pass') && !step.display.includes('other-pass'))).toBe(true)
+        expect(result.plan.steps.every((step: any) => !('env' in step))).toBe(true)
+        expect(JSON.stringify(result.plan)).not.toContain('s3cret-pass')
+        expect(JSON.stringify(result.plan)).not.toContain('other-pass')
         expect(spawnImpl).not.toHaveBeenCalled()
     })
 
-    it('真实演练需要 --yes 与输出路径，并按顺序执行三步', () => {
+    it('真实演练需要 --yes 与输出路径，按 precheck→backup→restore→verify 执行并设 0600 权限', () => {
         const outputPath = makeTempSqlPath('drill-ok')
+        cleanup(outputPath)
         try {
             expect(() => runBackupDrill({
                 sourceDatabaseUrl: LOCAL_SOURCE,
                 targetDatabaseUrl: LOCAL_TARGET,
                 outputPath,
                 spawnImpl: vi.fn(),
-            })).toThrow(/需确认识别 --yes|需确认目标为空库并传入 --yes/)
+            })).toThrow(/需确认目标为空库并传入 --yes/)
 
             expect(() => runBackupDrill({
                 sourceDatabaseUrl: LOCAL_SOURCE,
@@ -126,9 +150,12 @@ describe('数据库备份/恢复/校验演练命令封装', () => {
                 spawnImpl: vi.fn(),
             })).toThrow(/需要 --output/)
 
-            const calls: Array<{ command: string, args: string[], env: Record<string, string> }> = []
-            const spawnImpl = vi.fn((command: string, args: string[], options: { env: Record<string, string> }) => {
-                calls.push({ command, args, env: options.env })
+            const calls: Array<{ command: string, args: string[], env: Record<string, string>, options: any }> = []
+            const spawnImpl = vi.fn((command: string, args: string[], spawnOptions: any) => {
+                calls.push({ command, args, env: spawnOptions.env, options: spawnOptions })
+                if (isPrecheck(args)) {
+                    return { status: 0, stdout: '0\n', stderr: '' }
+                }
                 if (command === 'pg_dump') {
                     writeFileSync(outputPath, '-- backup content\n')
                 }
@@ -140,65 +167,198 @@ describe('数据库备份/恢复/校验演练命令封装', () => {
                 outputPath,
                 yes: true,
                 spawnImpl,
+                timeoutMs: 1234,
             })
             expect(result.executed).toBe(true)
-            expect(calls.map((call) => call.command)).toEqual(['pg_dump', 'psql', 'psql'])
-            expect(calls[0]?.env.PGPASSWORD).toBe('s3cret-pass')
-            expect(calls[1]?.env.PGPASSWORD).toBe('other-pass')
-            expect(calls[1]?.args).toContain(outputPath)
-            expect(calls[2]?.args).toEqual(expect.arrayContaining(['--command', 'SELECT 1']))
+            expect(calls.map((call) => call.command)).toEqual(['psql', 'pg_dump', 'psql', 'psql'])
+            expect(isPrecheck(calls[0]!.args)).toBe(true)
+            expect(calls[1]!.env.PGPASSWORD).toBe('s3cret-pass')
+            expect(calls[2]!.env.PGPASSWORD).toBe('other-pass')
+            expect(calls[2]!.args).toContain(outputPath)
+            expect(calls[3]!.args).toEqual(expect.arrayContaining(['--command', 'SELECT 1']))
+            expect(calls[0]!.options).toMatchObject({ timeout: 1234, killSignal: 'SIGKILL', maxBuffer: expect.any(Number) })
+            expect(statSync(outputPath).mode & 0o777).toBe(0o600)
+            expect(readFileSync(outputPath, 'utf8')).toContain('backup content')
         } finally {
             cleanup(outputPath)
         }
     })
 
-    it('命令失败/备份缺失/空备份文件时中止且不泄露密码', () => {
-        const missingPath = makeTempSqlPath('missing')
+    it('不继承父进程凭据环境变量，且拒绝非空目标库/已存在输出路径/缺失或空备份', () => {
+        const outputPath = makeTempSqlPath('drill-env')
+        cleanup(outputPath)
+        const previousPassword = process.env.PGPASSWORD
+        const previousSsl = process.env.PGSSLMODE
+        process.env.PGPASSWORD = 'PARENT_SECRET_PASSWORD'
+        process.env.PGSSLMODE = 'disable'
+        try {
+            const capturedEnvs: Array<Record<string, string>> = []
+            const spawnImpl = vi.fn((command: string, args: string[], spawnOptions: { env: Record<string, string> }) => {
+                capturedEnvs.push(spawnOptions.env)
+                if (isPrecheck(args)) {
+                    return { status: 0, stdout: '0', stderr: '' }
+                }
+                if (command === 'pg_dump') {
+                    writeFileSync(outputPath, '-- backup content\n')
+                }
+                return { status: 0, stdout: '', stderr: '' }
+            })
+            runBackupDrill({
+                sourceDatabaseUrl: 'postgres://backup_user@localhost:5432/afdian',
+                targetDatabaseUrl: 'postgres://restore_user@localhost:5432/afdian_drill',
+                outputPath,
+                yes: true,
+                spawnImpl,
+            })
+            expect(capturedEnvs).toHaveLength(4)
+            for (const env of capturedEnvs) {
+                expect(env.PGPASSWORD).toBe('')
+                expect(env.PGSSLMODE).toBeUndefined()
+            }
+            expect(capturedEnvs[1]!.PGPASSWORD).not.toBe('PARENT_SECRET_PASSWORD')
+        } finally {
+            cleanup(outputPath)
+            if (previousPassword === undefined) {
+                delete process.env.PGPASSWORD
+            } else {
+                process.env.PGPASSWORD = previousPassword
+            }
+            if (previousSsl === undefined) {
+                delete process.env.PGSSLMODE
+            } else {
+                process.env.PGSSLMODE = previousSsl
+            }
+        }
+
+        const existingPath = makeTempSqlPath('drill-existing')
+        writeFileSync(existingPath, 'existing')
+        try {
+            expect(() => runBackupDrill({
+                sourceDatabaseUrl: LOCAL_SOURCE,
+                targetDatabaseUrl: LOCAL_TARGET,
+                outputPath: existingPath,
+                yes: true,
+                spawnImpl: vi.fn(),
+            })).toThrow(/拒绝覆盖/)
+        } finally {
+            cleanup(existingPath)
+        }
+
+        const notEmptyPath = makeTempSqlPath('drill-not-empty')
+        cleanup(notEmptyPath)
+        const precheckFailSpawn = vi.fn((_command: string, args: string[]) => {
+            if (isPrecheck(args)) {
+                return { status: 0, stdout: '3', stderr: '' }
+            }
+            return { status: 0, stdout: '', stderr: '' }
+        })
+        expect(() => runBackupDrill({
+            sourceDatabaseUrl: LOCAL_SOURCE,
+            targetDatabaseUrl: LOCAL_TARGET,
+            outputPath: notEmptyPath,
+            yes: true,
+            spawnImpl: precheckFailSpawn,
+        })).toThrow(/目标数据库不是空库/)
+        expect(precheckFailSpawn).toHaveBeenCalledTimes(1)
+
+        const missingPath = makeTempSqlPath('drill-missing')
         cleanup(missingPath)
         expect(() => runBackupDrill({
             sourceDatabaseUrl: LOCAL_SOURCE,
             targetDatabaseUrl: LOCAL_TARGET,
             outputPath: missingPath,
             yes: true,
-            spawnImpl: vi.fn(() => ({ status: 0, stdout: '', stderr: '' })),
-        })).toThrow(/备份文件未生成/)
+            spawnImpl: vi.fn((_command: string, args: string[]) => {
+                if (isPrecheck(args)) {
+                    return { status: 0, stdout: '0', stderr: '' }
+                }
+                return { status: 0, stdout: '', stderr: '' }
+            }),
+        })).toThrow(/备份文件未生成或为符号链接/)
 
-        const emptyPath = makeTempSqlPath('empty')
+        const emptyPath = makeTempSqlPath('drill-empty')
+        cleanup(emptyPath)
         try {
-            writeFileSync(emptyPath, '')
             expect(() => runBackupDrill({
                 sourceDatabaseUrl: LOCAL_SOURCE,
                 targetDatabaseUrl: LOCAL_TARGET,
                 outputPath: emptyPath,
                 yes: true,
-                spawnImpl: vi.fn(() => ({ status: 0, stdout: '', stderr: '' })),
+                spawnImpl: vi.fn((command: string, args: string[]) => {
+                    if (isPrecheck(args)) {
+                        return { status: 0, stdout: '0', stderr: '' }
+                    }
+                    if (command === 'pg_dump') {
+                        writeFileSync(emptyPath, '')
+                    }
+                    return { status: 0, stdout: '', stderr: '' }
+                }),
             })).toThrow(/备份文件为空/)
         } finally {
             cleanup(emptyPath)
         }
+    })
 
+    it('命令失败时中止后续步骤、清理备份且错误消息不泄露密码', () => {
+        const failPath = makeTempSqlPath('drill-fail')
+        cleanup(failPath)
+        const spawnFail = vi.fn((command: string, args: string[]) => {
+            if (isPrecheck(args)) {
+                return { status: 0, stdout: '0', stderr: '' }
+            }
+            if (command === 'pg_dump') {
+                writeFileSync(failPath, '-- partial backup')
+                return { status: 1, stdout: '', stderr: 'bad password s3cret-pass' }
+            }
+            return { status: 0, stdout: '', stderr: '' }
+        })
+        expect(() => runBackupDrill({
+            sourceDatabaseUrl: LOCAL_SOURCE,
+            targetDatabaseUrl: LOCAL_TARGET,
+            outputPath: failPath,
+            yes: true,
+            spawnImpl: spawnFail,
+        })).toThrow(/backup 执行失败/)
+        expect(existsSync(failPath)).toBe(false)
+        expect(spawnFail).toHaveBeenCalledTimes(2)
+
+        const errorPath = makeTempSqlPath('drill-error')
+        cleanup(errorPath)
         try {
-            expect(() => runBackupDrill({
+            runBackupDrill({
                 sourceDatabaseUrl: LOCAL_SOURCE,
                 targetDatabaseUrl: LOCAL_TARGET,
-                outputPath: makeTempSqlPath('fail'),
+                outputPath: errorPath,
                 yes: true,
-                spawnImpl: vi.fn(() => ({ status: 1, stdout: '', stderr: 'bad' })),
-            })).toThrow(/backup 执行失败/)
-            try {
-                runBackupDrill({
-                    sourceDatabaseUrl: LOCAL_SOURCE,
-                    targetDatabaseUrl: LOCAL_TARGET,
-                    outputPath: makeTempSqlPath('fail2'),
-                    yes: true,
-                    spawnImpl: vi.fn(() => ({ error: new Error('spawn failed'), status: null })),
-                })
-            } catch (error: any) {
-                expect(error.message).toContain('backup 执行失败')
-                expect(error.message).not.toContain('s3cret-pass')
-            }
-        } finally {
-            // 无需清理不存在的输出
+                spawnImpl: vi.fn(() => ({ error: new Error('spawn failed postgres://u:pw@localhost/db'), status: null })),
+            })
+            expect.unreachable('should throw')
+        } catch (error: any) {
+            expect(error.message).toContain('precheck 执行失败')
+            expect(error.message).not.toContain('pw')
         }
+
+        const restoreFailPath = makeTempSqlPath('drill-restore-fail')
+        cleanup(restoreFailPath)
+        const restoreFailSpawn = vi.fn((command: string, args: string[]) => {
+            if (isPrecheck(args)) {
+                return { status: 0, stdout: '0', stderr: '' }
+            }
+            if (command === 'pg_dump') {
+                writeFileSync(restoreFailPath, '-- backup content')
+                return { status: 0, stdout: '', stderr: '' }
+            }
+            return { status: 1, stdout: '', stderr: 'restore failed' }
+        })
+        expect(() => runBackupDrill({
+            sourceDatabaseUrl: LOCAL_SOURCE,
+            targetDatabaseUrl: LOCAL_TARGET,
+            outputPath: restoreFailPath,
+            yes: true,
+            spawnImpl: restoreFailSpawn,
+        })).toThrow(/restore 执行失败/)
+        expect(existsSync(restoreFailPath)).toBe(false)
+        expect(restoreFailSpawn).toHaveBeenCalledTimes(3)
     })
+
 })

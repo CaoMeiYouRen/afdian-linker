@@ -37,6 +37,9 @@ export async function loadMigrations(registry = MIGRATIONS, baseDir = __dirname)
             throw new Error(`迁移 id 缺失或重复：${entry?.id}`)
         }
         ids.add(entry.id)
+        if (typeof entry.sqlFile !== 'string' || !entry.sqlFile || typeof entry.downSql !== 'string' || !entry.downSql.trim()) {
+            throw new Error(`迁移 ${entry.id} 缺少 sqlFile 或 downSql`)
+        }
         const sql = await readFile(path.join(baseDir, entry.sqlFile), 'utf8')
         migrations.push({
             ...entry,
@@ -49,7 +52,7 @@ export async function loadMigrations(registry = MIGRATIONS, baseDir = __dirname)
 }
 
 function isMissingTableError(error) {
-    return error?.code === '42P01' || /does not exist/i.test(String(error?.message || ''))
+    return error?.code === '42P01'
 }
 
 async function queryRows(client, sql, params) {
@@ -176,17 +179,21 @@ export async function runMigrations({ client, databaseUrl, migrations, tableName
             try {
                 await db.query('SELECT pg_advisory_xact_lock(hashtext($1))', [table])
                 const existing = await queryRows(db, `SELECT checksum FROM "${table}" WHERE id = $1`, [migration.id])
+                let didApply = false
                 if (existing.length === 0) {
                     await db.query(migration.sql)
                     await db.query(
                         `INSERT INTO "${table}" (id, checksum, execution_ms) VALUES ($1, $2, $3)`,
                         [migration.id, migration.checksum, Date.now() - startedAt],
                     )
+                    didApply = true
                 } else if (existing[0].checksum !== migration.checksum) {
                     throw new Error('并发应用时检测到校验和不匹配')
                 }
                 await db.query('COMMIT')
-                applied.push(migration.id)
+                if (didApply) {
+                    applied.push(migration.id)
+                }
             } catch (error) {
                 await db.query('ROLLBACK').catch(() => undefined)
                 throw new Error(`迁移 ${migration.id} 执行失败：${error?.message || error}`)
@@ -205,6 +212,9 @@ export async function rollbackMigrations({ client, databaseUrl, migrations, tabl
         if (targetId) {
             if (!byId.has(targetId)) {
                 throw new Error(`回滚目标迁移不存在：${targetId}`)
+            }
+            if (!appliedIds.includes(targetId)) {
+                throw new Error(`回滚目标迁移未应用：${targetId}`)
             }
             return appliedIds.filter((id) => id.localeCompare(targetId) > 0).reverse()
         }
@@ -314,7 +324,7 @@ export async function baselineMigrations({ client, databaseUrl, migrations, tabl
 }
 
 export function parseCliArgs(argv) {
-    const flags = { dryRun: false, yes: false, steps: undefined, to: undefined, databaseUrl: undefined, allowRemote: false, output: undefined, source: undefined, target: undefined }
+    const flags = { dryRun: false, yes: false, steps: undefined, to: undefined, ids: undefined }
     const positionals = []
     for (const arg of argv) {
         if (arg === '--') {
@@ -328,12 +338,10 @@ export function parseCliArgs(argv) {
             flags.steps = arg.slice('--steps='.length)
         } else if (arg.startsWith('--to=')) {
             flags.to = arg.slice('--to='.length)
-        } else if (arg.startsWith('--database-url=')) {
-            flags.databaseUrl = arg.slice('--database-url='.length)
         } else if (arg.startsWith('--ids=')) {
             flags.ids = arg.slice('--ids='.length).split(',').map((value) => value.trim()).filter(Boolean)
         } else if (arg.startsWith('--')) {
-            throw new Error(`不支持的参数：${arg}`)
+            throw new Error(`不支持的参数：${arg.split('=', 1)[0]}`)
         } else {
             positionals.push(arg)
         }
@@ -357,11 +365,11 @@ function printStatus(status) {
 
 export async function runCli(argv = process.argv.slice(2)) {
     const { command, positionals, flags } = parseCliArgs(argv)
-    const databaseUrl = flags.databaseUrl || process.env.DATABASE_URL
+    const databaseUrl = process.env.DATABASE_URL
     const migrations = await loadMigrations()
     const tableName = resolveMigrationTable()
     if (!command || !['status', 'up', 'down', 'baseline'].includes(command)) {
-        throw new Error('用法：migrate.mjs <status|up|down|baseline> [--dry-run] [--yes] [--steps=1] [--to=<id>] [--ids=a,b|id...] [--database-url=...]')
+        throw new Error('用法：migrate.mjs <status|up|down|baseline> [--dry-run] [--yes] [--steps=1] [--to=<id>] [--ids=a,b|id...]（数据库连接串请通过 DATABASE_URL 环境变量提供）')
     }
     if (command === 'status') {
         const status = await getMigrationStatus({ databaseUrl, migrations, tableName, allowMissing: true })

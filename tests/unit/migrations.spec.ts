@@ -89,6 +89,7 @@ describe('版本化数据库迁移 runner', () => {
         const sql = await readFile(path.resolve(process.cwd(), 'scripts/migrations/2026-12-22-t1-better-auth.sql'), 'utf8')
         expect(t1?.checksum).toBe(createHash('sha256').update(sql).digest('hex'))
         expect(t1?.downSql).toContain('DROP TABLE IF EXISTS afdian_audit_log')
+        await expect(loadMigrations([{ id: 'bad', description: 'bad', sqlFile: '2026-12-22-t1-better-auth.sql', downSql: '' }])).rejects.toThrow(/缺少 sqlFile 或 downSql/)
     })
 
     it('校验迁移表前缀并支持自定义前缀', () => {
@@ -200,10 +201,16 @@ describe('版本化数据库迁移 runner', () => {
         await expect(baselineMigrations({ client, migrations: syntheticMigrations, tableName: 'migrations', ids: ['404'] })).rejects.toThrow(/未知的迁移 id/)
     })
 
-    it('CLI 参数解析支持分隔符与校验非法参数', () => {
+    it('CLI 参数解析支持分隔符、拒绝未知参数且不回显敏感值', () => {
         expect(parseCliArgs(['up', '--dry-run', '--'])).toMatchObject({ command: 'up', flags: { dryRun: true } })
         expect(parseCliArgs(['down', '--steps=2', '--yes'])).toMatchObject({ command: 'down', flags: { steps: '2', yes: true } })
         expect(parseCliArgs(['baseline', '001-a', '--ids=001-b']).flags.ids).toEqual(['001-b'])
-        expect(() => parseCliArgs(['up', '--unknown'])).toThrow(/不支持的参数/)
+        expect(() => parseCliArgs(['up', '--unknown'])).toThrow(/不支持的参数：--unknown/)
+        try {
+            parseCliArgs(['up', '--database_url=postgres://user:topsecret@localhost/db'])
+        } catch (error: any) {
+            expect(error.message).toContain('--database_url')
+            expect(error.message).not.toContain('topsecret')
+        }
     })
 })

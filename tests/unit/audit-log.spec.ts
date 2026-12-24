@@ -35,6 +35,10 @@ describe('审计日志基线：脱敏与字段裁剪', () => {
             nested: { secretValue: 'hidden', list: Array.from({ length: 60 }, (_, index) => index) },
             longText: 'x'.repeat(600),
             deep: { a: { b: { c: { d: { e: 1 } } } } },
+            bypass: 'kept',
+            passed: true,
+            invalidDate: new Date('invalid'),
+            manyKeys: Object.fromEntries(Array.from({ length: 60 }, (_, index) => [`k${index}`, index])),
         })
         expect(sanitized).toMatchObject({
             planId: 'plan-1',
@@ -45,7 +49,11 @@ describe('审计日志基线：脱敏与字段裁剪', () => {
             headers: { cookie: '[redacted]', authorization: '[redacted]', 'user-agent': 'test', safe: 'ok' },
             nested: { secretValue: '[redacted]' },
             deep: { a: { b: { c: '[truncated]' } } },
+            bypass: 'kept',
+            passed: true,
+            invalidDate: '[invalid-date]',
         })
+        expect(Object.keys((sanitized as any)?.manyKeys || {})).toHaveLength(50)
         expect((sanitized as any)?.nested?.list).toHaveLength(50)
         expect(String(sanitized?.longText)).toHaveLength(513)
         expect(JSON.stringify(sanitized)).not.toContain('secret-password')

@@ -18,8 +18,8 @@
 | 编号 | 事项 | 裁定日期 | 状态 | 说明 | 文档 |
 |:---|:---|:---|:---|:---|:---|
 | CAND-2026-12-20-CAOMEI-UI | 迁移到 caomei-ui 组件库 | 2026-12-20 用户裁定 | 已启动阶段 0（非候选池） | 按方案 B 渐进迁移；最终移除 Vuetify 与 PrimeVue；暗色/i18n 后置；阶段 0 仅方案/视觉基线/AI 基建 | [todo.md](./todo.md)、[实施方案](./2026-12-20-caomei-ui-migration-plan.md) |
-| CAND-2026-12-22-T1 | T1 安全加固与账号治理（含 better-auth 引入） | 2026-12-22 用户裁定 | 已完成（T2 已完成；T3/T4 待后续） | T1a 订单/认证/会话/边界加固 + T1b better-auth 接入/迁移/角色封禁审计；当时未改 AGENTS.md/.env | [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)、[todo.md](./todo.md) |
-| CAND-2026-12-23-T2 | T2 工程与发布治理（轻量并行） | 2026-12-23 用户裁定 | 已完成（T3/T4 待后续） | CI 接入 pnpm test；AGENTS/docs 同步并新增 docs/tech-stack.md；release 无新 tag 不重建/覆盖 latest；Docker Hub README 同步策略统一；清理 minimumReleaseAgeExclude 与 @typescript-eslint 双实例；可选加固按取舍跳过 | [T2 实施方案](./2026-12-23-t2-engineering-release-plan.md)、[todo.md](./todo.md) |
+| CAND-2026-12-22-T1 | T1 安全加固与账号治理（含 better-auth 引入） | 2026-12-22 用户裁定 | 已完成（T2 已完成；T3/T4 已完成） | T1a 订单/认证/会话/边界加固 + T1b better-auth 接入/迁移/角色封禁审计；当时未改 AGENTS.md/.env | [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)、[todo.md](./todo.md) |
+| CAND-2026-12-23-T2 | T2 工程与发布治理（轻量并行） | 2026-12-23 用户裁定 | 已完成（T3/T4 已完成） | CI 接入 pnpm test；AGENTS/docs 同步并新增 docs/tech-stack.md；release 无新 tag 不重建/覆盖 latest；Docker Hub README 同步策略统一；清理 minimumReleaseAgeExclude 与 @typescript-eslint 双实例；可选加固按取舍跳过 | [T2 实施方案](./2026-12-23-t2-engineering-release-plan.md)、[todo.md](./todo.md) |
 
 ## 待用户裁定（better-auth 候选）
 

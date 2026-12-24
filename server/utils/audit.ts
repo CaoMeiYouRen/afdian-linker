@@ -9,9 +9,10 @@ export interface AuditRecordInput {
     metadata?: Record<string, unknown> | null
 }
 
-const SENSITIVE_KEY_PATTERN = /pass(?:word|wd)?|secret|token|cookie|authorization|api[-_]?key|session|credential/i
+const SENSITIVE_KEY_PATTERN = /password|passwd|secret|token|cookie|authorization|auth[-_]?header|api[-_]?key|session|credential|jwt|private[-_]?key|^pwd$/i
 const MAX_METADATA_DEPTH = 4
 const MAX_METADATA_ITEMS = 50
+const MAX_METADATA_KEYS = 50
 const MAX_METADATA_STRING = 512
 
 function sanitizeAuditValue(value: unknown, depth: number): unknown {
@@ -25,7 +26,7 @@ function sanitizeAuditValue(value: unknown, depth: number): unknown {
         return value
     }
     if (value instanceof Date) {
-        return value.toISOString()
+        return Number.isNaN(value.getTime()) ? '[invalid-date]' : value.toISOString()
     }
     if (depth >= MAX_METADATA_DEPTH) {
         return '[truncated]'
@@ -34,8 +35,9 @@ function sanitizeAuditValue(value: unknown, depth: number): unknown {
         return value.slice(0, MAX_METADATA_ITEMS).map((item) => sanitizeAuditValue(item, depth + 1))
     }
     if (typeof value === 'object') {
-        const output: Record<string, unknown> = {}
-        for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+        const output: Record<string, unknown> = Object.create(null)
+        const entries = Object.entries(value as Record<string, unknown>).slice(0, MAX_METADATA_KEYS)
+        for (const [key, child] of entries) {
             if (SENSITIVE_KEY_PATTERN.test(key)) {
                 output[key] = '[redacted]'
             } else {

@@ -14,11 +14,11 @@
 | 客户端公共产物（不含 `.map`） | ≤ 4 MiB | 983,055 bytes | `.output/public` 总大小 |
 | 最大 JS chunk | ≤ 600 KiB | 480,525 bytes | `_nuxt/*.js` 单文件（当前最大为 caomei-ui/应用公共块） |
 | 最大 CSS chunk | ≤ 80 KiB | 50,185 bytes | `_nuxt/*.css` 单文件 |
-| 公开 API p95（`/api/health`、`/api/auth/oauth-config`、`/api/auth/auth0-connections`） | ≤ 250 ms | 4.6–8.8 ms | 本地生产构建 19 次采样 p95 |
-| 公开页面 TTFB | ≤ 800 ms | `/login`、`/about` | 浏览器 navigation timing |
-| 页面 DOMContentLoaded | ≤ 2500 ms | 实测通过 | `/login`、`/about` |
-| 页面 load | ≤ 3500 ms | `/login` 820 ms、`/about` 253 ms | 本地 Chromium，mock API |
-| 页面 JS/CSS transfer | ≤ 2 MiB | 实测通过 | performance resource transferSize |
+| 公开 API p95（`/api/health`、`/api/auth/oauth-config`、`/api/auth/auth0-connections`） | ≤ 250 ms | 3.1–15.2 ms | 本地生产构建 19 次采样 p95（脚本断言 HTTP 200 与 body.statusCode=200；不同采样使用独立 X-Forwarded-For 避免本地限流） |
+| 公开页面 TTFB | ≤ 800 ms | `/login` 619 ms、`/about` 75 ms | 浏览器 navigation timing（响应状态 200 校验） |
+| 页面 DOMContentLoaded | ≤ 2500 ms | `/login` 861 ms、`/about` 267 ms | `/login`、`/about` |
+| 页面 load | ≤ 3500 ms | `/login` 864 ms、`/about` 267 ms | 本地 Chromium，mock API，校验无 pageerror/console error |
+| 页面 JS/CSS transfer | ≤ 2 MiB | `/login` 676,136 B、`/about` 644,769 B | performance resource transferSize |
 
 - 预算调整规则：只有经过归因与审查后才可放宽；不要把基线直接更新为超预算值。CI 不执行浏览器性能脚本；后续若需接入 CI/外部观测，需另行裁定成本与环境。
 
@@ -38,14 +38,14 @@
 - 已覆盖的管理员敏感操作（2026-12-24）：
   - `user.role.update`（角色变更）
   - `user.ban` / `user.unban`（封禁/解封，含 reason/expiresAt）
-  - `plan.create` / `plan.update` / `plan.delete`（方案新增/修改字段列表/删除）
+  - `plan.create` / `plan.update` / `plan.delete`（方案新增/删除；`plan.update` 的 `changedFields` 记录请求提交的字段名列表，非差异计算）
   - `order.expire`（批量过期订单，含 count）
   - `order.sync`（爱发电同步，含 page/per_page/count）
   - `verification_code.cleanup`（无效验证码清理，含 count）
 - 日志脱敏（强制，代码级）：
   - `metadata` 递归清洗：键名匹配 `pass/password/passwd|secret|token|cookie|authorization|api-key/api_key|session|credential` 时替换为 `[redacted]`；字符串截断 512 字符；数组最多 50 项；嵌套深度上限 4；`Date` 转 ISO；未知对象形状标记。
   - `action` 截断 100 字符；`userAgent` 截断 512 字符；IP 取 `x-forwarded-for` 首段或 `x-real-ip`。
-  - `recordAuditLog` 不记录请求体原文、密码、token、Cookie、Authorization 或内部异常对象；审计写入失败保持既有异常处理边界。
+  - `recordAuditLog` 不记录请求体原文、密码、token、Cookie、Authorization 或内部异常对象；管理员写操作审计为 **fail-closed**（与既有角色/封禁一致）：操作成功后若审计写入失败，请求会失败，客户端可重试；若后续改为 best-effort 需单独裁定。
 - 测试基线：`tests/unit/audit-log.spec.ts`（脱敏/截断/深度/数组/IP/UA/空 event）；`tests/unit/admin-governance.spec.ts`、`tests/unit/admin-api-i18n.spec.ts`、`tests/integration/order-lifecycle.spec.ts`、`tests/unit/boundary-api-i18n.spec.ts` 断言关键操作调用审计。
 
 ## 4. 运维日志与安全约定

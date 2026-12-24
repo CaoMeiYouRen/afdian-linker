@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -52,9 +53,15 @@ function resolveBrowserExecutable() {
         return bundled
     }
     const cacheDir = path.join(os.homedir(), '.cache/ms-playwright')
-    const candidate = existsSync(cacheDir) ? path.join(cacheDir, 'chromium-1259/chrome-linux64/chrome') : ''
-    if (candidate && existsSync(candidate)) {
-        return candidate
+    if (existsSync(cacheDir)) {
+        const candidate = readdirSync(cacheDir)
+            .filter((name) => /^chromium-\d+$/.test(name))
+            .sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]))
+            .map((name) => path.join(cacheDir, name, 'chrome-linux64/chrome'))
+            .find((file) => existsSync(file))
+        if (candidate) {
+            return candidate
+        }
     }
     throw new Error('未找到 Chromium 可执行文件；请设置 VISUAL_CHROMIUM_EXECUTABLE')
 }
@@ -84,12 +91,17 @@ function measureOutputBudgets() {
 async function measureApiBudgets() {
     const endpoints = ['/api/health', '/api/auth/oauth-config', '/api/auth/auth0-connections']
     const results = []
-    for (const endpoint of endpoints) {
+    for (const [endpointIndex, endpoint] of endpoints.entries()) {
         const durations = []
+        let lastStatus = 0
         for (let index = 0; index < 21; index += 1) {
             const started = performance.now()
-            const response = await fetch(`${baseURL}${endpoint}`)
-            await response.text()
+            const response = await fetch(`${baseURL}${endpoint}`, { headers: { 'x-forwarded-for': `10.0.${endpointIndex + 1}.${index + 1}` } })
+            const body = await response.json().catch(() => null)
+            lastStatus = response.status
+            if (!response.ok || (body && body.statusCode !== undefined && body.statusCode !== 200)) {
+                throw new Error(`API 性能预算目标异常：${endpoint} status=${response.status} bodyStatus=${body?.statusCode}`)
+            }
             const elapsed = performance.now() - started
             if (index >= 2) {
                 durations.push(elapsed)
@@ -98,6 +110,7 @@ async function measureApiBudgets() {
         const p95 = percentile(durations, 0.95)
         results.push({
             endpoint,
+            status: lastStatus,
             samples: durations.length,
             avgMs: Number((durations.reduce((sum, item) => sum + item, 0) / durations.length).toFixed(1)),
             p95Ms: p95,
@@ -113,13 +126,26 @@ async function measurePageBudgets(browser) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'light', locale: 'zh-CN', reducedMotion: 'reduce' })
     await context.addCookies([{ name: 'afdian_theme', value: 'light', url: baseURL }, { name: 'afdian_locale', value: 'zh-CN', url: baseURL }])
     const page = await context.newPage()
+    const pageErrors = []
+    page.on('pageerror', (error) => pageErrors.push(error.message))
+    page.on('console', (message) => {
+        if (message.type() === 'error') {
+            pageErrors.push(`console:${message.text()}`)
+        }
+    })
     await page.route('**/api/**', async (route) => {
         await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ statusCode: 200, data: null }) })
     })
     const results = []
     for (const route of ['/login', '/about']) {
-        await page.goto(`${baseURL}${route}`, { waitUntil: 'load', timeout: 20000 })
+        const response = await page.goto(`${baseURL}${route}`, { waitUntil: 'load', timeout: 20000 })
+        if (!response || !response.ok()) {
+            throw new Error(`页面性能预算目标异常：${route} status=${response?.status()}`)
+        }
         await page.waitForTimeout(300)
+        if (pageErrors.length) {
+            throw new Error(`页面性能预算目标存在浏览器错误：${route} ${pageErrors.join(' | ')}`)
+        }
         const metrics = await page.evaluate(() => {
             const nav = performance.getEntriesByType('navigation')[0]
             const resources = performance.getEntriesByType('resource').filter((entry) => /\.(js|css)(\?|$)/.test(entry.name))
@@ -133,6 +159,7 @@ async function measurePageBudgets(browser) {
         })
         results.push({
             route,
+            responseStatus: response.status(),
             ...metrics,
             budgets: { ttfbMs: BUDGETS.pageTtfbMs, dclMs: BUDGETS.pageDclMs, loadMs: BUDGETS.pageLoadMs, resourceBytes: BUDGETS.pageResourceBytes },
             pass: metrics.ttfbMs <= BUDGETS.pageTtfbMs
@@ -164,15 +191,20 @@ async function run() {
         throw new Error('未找到 .output/server/index.mjs，请先运行 pnpm build')
     }
     const output = measureOutputBudgets()
+    const localSecret = randomBytes(32).toString('hex')
     const server = spawn(process.execPath, ['.output/server/index.mjs'], {
         cwd: rootDir,
         env: {
-            ...process.env,
+            PATH: process.env.PATH || '',
+            HOME: process.env.HOME || '',
+            LANG: process.env.LANG || 'C.UTF-8',
             PORT: String(port),
             HOST: '127.0.0.1',
             NODE_ENV: 'production',
-            JWT_SECRET: 'perf-budget-secret-0123456789abcdef',
+            JWT_SECRET: localSecret,
+            BETTER_AUTH_SECRET: localSecret,
             BASE_URL: baseURL,
+            TRUST_PROXY: 'true',
         },
         stdio: ['ignore', 'pipe', 'pipe'],
     })
@@ -221,7 +253,9 @@ async function run() {
     process.stdout.write(`PASS performance budget (public=${output.checks[0].actual} bytes, api=${api.length}, pages=${pages.length})\n`)
 }
 
-run().catch((error) => {
-    process.stderr.write(`${error?.stack || error}\n`)
-    process.exit(1)
-})
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    run().catch((error) => {
+        process.stderr.write(`${error?.stack || error}\n`)
+        process.exit(1)
+    })
+}

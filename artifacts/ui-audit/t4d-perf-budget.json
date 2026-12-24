@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-12-24T14:09:16.550Z",
+  "budgets": {
+    "publicBytes": 4194304,
+    "maxJsChunkBytes": 614400,
+    "maxCssChunkBytes": 81920,
+    "apiP95Ms": 250,
+    "pageTtfbMs": 800,
+    "pageDclMs": 2500,
+    "pageLoadMs": 3500,
+    "pageResourceBytes": 2097152
+  },
+  "output": {
+    "checks": [
+      {
+        "name": "publicBytes",
+        "actual": 983055,
+        "budget": 4194304,
+        "unit": "bytes",
+        "pass": true
+      },
+      {
+        "name": "maxJsChunkBytes",
+        "actual": 480525,
+        "budget": 614400,
+        "unit": "bytes",
+        "pass": true,
+        "file": ".output/public/_nuxt/8B4N5IbP.js"
+      },
+      {
+        "name": "maxCssChunkBytes",
+        "actual": 50185,
+        "budget": 81920,
+        "unit": "bytes",
+        "pass": true,
+        "file": ".output/public/_nuxt/entry.BZBPiQ3K.css"
+      }
+    ],
+    "fileCount": 102,
+    "jsChunkCount": 61,
+    "cssChunkCount": 37
+  },
+  "api": [
+    {
+      "endpoint": "/api/health",
+      "samples": 19,
+      "avgMs": 3.2,
+      "p95Ms": 4.6,
+      "maxMs": 4.6,
+      "budgetP95Ms": 250,
+      "pass": true
+    },
+    {
+      "endpoint": "/api/auth/oauth-config",
+      "samples": 19,
+      "avgMs": 2.7,
+      "p95Ms": 5.2,
+      "maxMs": 5.2,
+      "budgetP95Ms": 250,
+      "pass": true
+    },
+    {
+      "endpoint": "/api/auth/auth0-connections",
+      "samples": 19,
+      "avgMs": 3.6,
+      "p95Ms": 8.8,
+      "maxMs": 8.8,
+      "budgetP95Ms": 250,
+      "pass": true
+    }
+  ],
+  "pages": [
+    {
+      "route": "/login",
+      "ttfbMs": 555,
+      "dclMs": 816,
+      "loadMs": 820,
+      "resourceBytes": 676136,
+      "resourceCount": 39,
+      "budgets": {
+        "ttfbMs": 800,
+        "dclMs": 2500,
+        "loadMs": 3500,
+        "resourceBytes": 2097152
+      },
+      "pass": true
+    },
+    {
+      "route": "/about",
+      "ttfbMs": 78,
+      "dclMs": 253,
+      "loadMs": 253,
+      "resourceBytes": 644769,
+      "resourceCount": 25,
+      "budgets": {
+        "ttfbMs": 800,
+        "dclMs": 2500,
+        "loadMs": 3500,
+        "resourceBytes": 2097152
+      },
+      "pass": true
+    }
+  ],
+  "passed": true,
+  "failed": []
+}

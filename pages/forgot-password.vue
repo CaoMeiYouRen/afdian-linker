@@ -84,6 +84,7 @@ const email = ref('')
 const loading = ref(false)
 const toast = useCaomeiToast()
 const { t } = useI18n()
+usePageSeo('forgotPassword')
 const localePath = useLocalePath()
 
 function validateEmail(value: unknown) {

@@ -20,6 +20,7 @@ definePageMeta({
 
 const route = useRoute()
 const { t } = useI18n()
+usePageSeo('emailVerify')
 const localePath = useLocalePath()
 const status = route.query.status === 'success' ? 'success' : 'fail'
 const message = route.query.message as string || ''

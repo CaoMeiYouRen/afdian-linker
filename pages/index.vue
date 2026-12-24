@@ -142,7 +142,7 @@ const handleCheckoutPage = () => {
 }
 
 .welcome-name {
-    color: var(--caomei-color-primary);
+    color: var(--caomei-color-primary-text);
     font-weight: 700;
 }
 

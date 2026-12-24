@@ -160,6 +160,7 @@ import { enableAuth0 } from '@/plugins/auth0.client'
 const userStore = useUserStore()
 const toast = useCaomeiToast()
 const { t } = useI18n()
+usePageSeo('login')
 const localePath = useLocalePath()
 
 const form = reactive({

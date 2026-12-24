@@ -98,6 +98,7 @@ import { KeyRound } from '@lucide/vue'
 const route = useRoute()
 const toast = useCaomeiToast()
 const { t } = useI18n()
+usePageSeo('resetPassword')
 const localePath = useLocalePath()
 const loading = ref(false)
 const form = reactive({ password: '', confirm: '' })

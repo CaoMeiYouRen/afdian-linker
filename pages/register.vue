@@ -214,6 +214,7 @@ import { Mail, User, UserPlus, UserRound } from '@lucide/vue'
 
 const toast = useCaomeiToast()
 const { t } = useI18n()
+usePageSeo('register')
 const localePath = useLocalePath()
 const form = reactive({
     username: '',

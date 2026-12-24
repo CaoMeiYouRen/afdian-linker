@@ -161,6 +161,7 @@ const form = reactive({
 const loading = ref(false)
 const toast = useCaomeiToast()
 const { t } = useI18n()
+usePageSeo('changePassword')
 const localePath = useLocalePath()
 
 function validateOldPassword(value: unknown) {

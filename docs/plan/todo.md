@@ -1,10 +1,10 @@
 # afdian-linker 规划待办（当前阶段与切片）
 
 > 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2、S3、S4、S5 与 S6 均已完成，**caomei-ui 迁移已收口**；Docker 原生多架构与工具链首批升级已推送。
-> **T1 安全加固与账号治理（2026-12-22 用户裁定）与 T2 工程与发布治理（2026-12-23 用户裁定）已完成**；用户裁定顺序为 T1→T2→T3→T4，**T3 暗色/i18n 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行）；T3 Phase D 暗色模式（D1–D4）与 i18n I1–I8b 已全部完成（T3 收口；en 人工审校与 T4 后续项已登记），T4 待后续推进**。
+> **T1 安全加固与账号治理（2026-12-22 用户裁定）与 T2 工程与发布治理（2026-12-23 用户裁定）已完成**；用户裁定顺序为 T1→T2→T3→T4，**T3 暗色/i18n 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行）；T3 Phase D 暗色模式（D1–D4）与 i18n I1–I8b 已全部完成（T3 收口；en 人工审校与 T4 后续项已登记）；**T4 已于 2026-12-24 获用户授权启动，按切片推进（T4a 首切片进行中）****。
 > 详情见 [T1 方案](./2026-12-22-t1-security-better-auth-plan.md)、[T2 方案](./2026-12-23-t2-engineering-release-plan.md)、[技术栈文档](../tech-stack.md)。
 > 当前用户裁定：按方案 B 渐进迁移到 caomei-ui，最终移除 Vuetify 与 PrimeVue（已完成收口）；暗色/i18n 后置。
-> 下一阶段规划草案见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已实施，T3 方案 [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md) 已确认，Phase D 暗色模式与 i18n I1–I8b 已全部完成（T3 收口），T4 待后续裁定。
+> 下一阶段规划草案见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已实施，T3 方案 [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md) 已确认，Phase D 暗色模式与 i18n I1–I8b 已全部完成（T3 收口）；T4 已于 2026-12-24 获用户授权启动，方案见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)，按切片推进。
 
 ## 已完成切片
 
@@ -147,13 +147,24 @@
 - [x] I8b 收口：脚本 `--locale=en` 支持 `/en` 路由/`afdian_locale` cookie/英文等待文本与 `--cases` 精确用例；新增 6 张 en 浅色基线（login/home/checkout/orders/profile/admin-orders，连续两次 6/6 PASS、diffPixels=0，zh 36 张保持 18/18 PASS）；真实浏览器审计桌面/移动（artifacts/ui-audit/i8b-en-light-visual-audit.* + 6 截图）；`eslint.config.js` 对生成文件 `server/utils/i18n-messages.ts` 定向关闭 `max-lines`；同步 `tests/visual/README.md`/tech-stack/plan 索引与草案；新增 [i18n 英文审校清单](../i18n-translation-review.md)
 - [ ] 残余/后续（不阻塞 T3 收口）：en-US 翻译初稿人工审校与术语确认；`en` × 暗色与完整 18 页 en 矩阵、浅色渠道/浅色 accent 对比度治理（T4）；I6 遗留 `errors.VALIDATION_ERROR` 映射与畸形 payload 校验细化；`/en` 前缀到服务端 `lang` 边界文档化
 
-## 下一阶段规划（T1/T2 已完成，T3 Phase D 与 i18n I1–I8b 已完成，T4 待后续）
+## 当前阶段 — T4 数据迁移/测试/可访问性基线（2026-12-24 用户授权启动，横切）
 
-- 现状/遗留/安全与体验盘点、T1–T4 候选、推荐组合与待裁定事项见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已完成；T3 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行），Phase D 暗色模式与 i18n I1–I8b 已全部完成（见 [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)），en 人工审校已登记清单，T4（数据迁移/测试/可访问性基线）待后续。
+状态：**已启动（P 登记完成，按切片推进）**；用户 2026-12-24 授权开始推进 T4；方案见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)。不自动发布/发包，不改 `AGENTS.md`（除非另行授权），不连接/修改生产数据库，不操作 GitHub PR/issue。
+
+- [ ] T4a 版本化迁移与备份/恢复/回滚演练（首切片，进行中）：版本化迁移 runner（`status/up/down/baseline`、`--dry-run`、`--yes`、checksum 漂移检测、advisory lock、逐迁移事务）、`backup-drill.mjs` 安全命令封装（loopback 默认、远端需 `--allow-remote --yes`、密码环境变量脱敏）、自动化单测；不连接真实数据库
+- [ ] T4b 认证/订单 API 集成测试与关键 E2E（范围/验收/依赖见 T4 方案）
+- [ ] T4c axe/WCAG 自动化、移动/平板交互、en×暗色与完整 en 视觉/对比度矩阵
+- [ ] T4d 性能预算与观测/审计日志基线
+- 待用户裁定：生产 DB 备份/变更窗口（真实恢复演练）、CI 浏览器/axe 资源与新增依赖、CI 集成测试 Postgres service、性能/观测工具与是否引入外部服务、用户 locale 偏好字段迁移等（见 T4 方案 §3）
+
+## 下一阶段规划（T1/T2/T3 已完成；T4 已授权启动并按切片推进）
+
+- 现状/遗留/安全与体验盘点、T1–T4 候选、推荐组合与待裁定事项见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已完成；T3 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行），Phase D 暗色模式与 i18n I1–I8b 已全部完成（见 [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)），en 人工审校已登记清单；T4（数据迁移/测试/可访问性基线）已于 2026-12-24 获用户授权启动，方案见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)。
 
 ## 跳过/待用户确认
 
-- 暗色主题 / i18n（T3）：用户 2026-12-23 已确认方案（先暗色后 i18n，其余 10 项按草案推荐）；Phase D 暗色模式与 i18n I1–I8b 已全部完成（T3 收口）；en-US 译文人工审校见 [i18n 英文审校清单](../i18n-translation-review.md)，`en` × 暗色/完整 en 矩阵与对比度等留 T4；详见 [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)。
+- 暗色主题 / i18n（T3）：用户 2026-12-23 已确认方案（先暗色后 i18n，其余 10 项按草案推荐）；Phase D 暗色模式与 i18n I1–I8b 已全部完成（T3 收口）；en-US 译文人工审校见 [i18n 英文审校清单](../i18n-translation-review.md)；`en` × 暗色/完整 en 矩阵与对比度等纳入 T4（见 [T4 方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)）。
+- 性能/观测工具与 CI 浏览器/axe 依赖、生产数据库备份/变更窗口、用户 locale 偏好字段等：待用户在 T4 各切片前按需裁定，见 [T4 方案 §3](./2026-12-24-t4-testing-a11y-baseline-plan.md)。
 - Docker 基础镜像固定 tag/digest、非 root USER、HEALTHCHECK、test/todo workflow Actions 完整 SHA 钉定：T2 评估为低优先可选加固，本轮未实施（Docker Hub Registry 本环境不可达，无法验证 tag/多架构 digest）；保留风险记录，后续需要时再评估。
 - Release/npm 发布：不手动触发 Release/npm 发布（Release 由工作流定时/手动触发其自身流程）；不合并/关闭 PR/issue。
 

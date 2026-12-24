@@ -9,8 +9,9 @@
 | 编号 | 候选 | 来源/日期 | 状态 | 说明 | 文档 |
 |:---|:---|:---|:---|:---|:---|
 | CAND-2026-12-20-BETTER-AUTH | 评估迁移到 better-auth 用户/会话/权限体系 | 用户 2026-12-20 指示 + 只读调研 | 已并入 T1b（2026-12-22 用户裁定引入 better-auth） | 用户 2026-12-22 明确要求 actual 引入 better-auth；已按 T1b 完成接入（username/bcrypt/邮箱验证/DB session/admin 局部治理/迁移脚本），未做 2FA/细粒度 RBAC/OAuth 多身份 | [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md) |
-| CAND-2026-12-22-NEXT-STAGE | 下一阶段规划候选（T1 安全加固与账号治理 / T2 工程与发布治理 / T3 暗色与 i18n / T4 数据测试与可访问性横切） | 用户 2026-12-22 指示 + 项目只读盘点 | T1/T2 已裁定并完成；T3 方案已确认且 Phase D 暗色模式已完成；i18n I1–I8/T4 待后续推进 | 用户裁定按 T1→T2→T3→T4 顺序；T1b 实际引入 better-auth、T2 工程与发布治理、T3 Phase D 暗色模式均已完成；i18n I1–I8 与 T4 待后续 | [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)、[T2 实施方案](./2026-12-23-t2-engineering-release-plan.md)、[T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)、[候选草案](./drafts/2026-12-22-next-stage-planning.md) |
-| CAND-2026-12-23-T3 | T3 暗色模式与 i18n 实施方案草案 | 用户 2026-12-23 指示开始规划 + 只读盘点 | 用户 2026-12-23 已确认方案（先暗色后 i18n，其余 10 项按推荐）；Phase D 暗色模式 D1–D4 已完成并推送（`2a2de8b`），i18n I1–I8 由后续任务执行 | 推荐先暗色后 i18n；暗色 4–6 人日、i18n 11–17 人日、合计 15–23 人日；Phase D 验收见 todo.md/T3 草案 §3/§5/§6 | [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md) |
+| CAND-2026-12-22-NEXT-STAGE | 下一阶段规划候选（T1 安全加固与账号治理 / T2 工程与发布治理 / T3 暗色与 i18n / T4 数据测试与可访问性横切） | 用户 2026-12-22 指示 + 项目只读盘点 | T1/T2 已裁定并完成；T3 Phase D 与 i18n I1–I8b 已完成（T3 收口）；T4 已于 2026-12-24 获用户授权启动，按切片推进（[T4 方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)） | 用户裁定按 T1→T2→T3→T4 顺序；T1b 实际引入 better-auth、T2 工程与发布治理、T3 Phase D 与 i18n I1–I8b 均已完成；T4 已于 2026-12-24 启动（T4a 首切片进行中） | [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)、[T2 实施方案](./2026-12-23-t2-engineering-release-plan.md)、[T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)、[候选草案](./drafts/2026-12-22-next-stage-planning.md) |
+| CAND-2026-12-23-T3 | T3 暗色模式与 i18n 实施方案草案 | 用户 2026-12-23 指示开始规划 + 只读盘点 | 用户 2026-12-23 已确认方案（先暗色后 i18n，其余 10 项按推荐）；Phase D 与 i18n I1–I8b 已全部完成并推送（T3 收口） | 推荐先暗色后 i18n；暗色 4–6 人日、i18n 11–17 人日、合计 15–23 人日；验收见 todo.md/T3 草案 | [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md) |
+| CAND-2026-12-24-T4 | T4 数据迁移/测试/可访问性基线（横切） | 用户 2026-12-24 授权启动 | 已启动（T4a 首切片进行中） | 切片：T4a 版本化迁移与备份/恢复/回滚演练；T4b API 集成测试/关键 E2E；T4c axe/WCAG/移动平板/en×暗色视觉与对比度；T4d 性能预算与观测/审计日志基线；估算 5–10 人日；生产 DB 备份/变更窗口、CI 浏览器/axe 依赖等待裁定 | [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)、[todo.md](./todo.md) |
 
 ## 已裁定进入阶段执行
 
@@ -36,9 +37,9 @@
 2. T1a 范围与兼容策略（已完成）：服务端订单方案/金额/渠道校验、统一认证防枚举/时序、默认强制邮箱验证且可配置过渡、全写接口同源校验均已在 T1 落地。
 3. 会话吊销与账号架构（已裁定并完成）：采用 better-auth 数据库会话 + 账号/验证/审计表，迁移与回滚脚本已交付；2FA/细粒度 RBAC/OAuth 多身份/用户删除仍为后续候选。
 4. 安全治理能力范围（部分完成）：角色/封禁/审计已落地；2FA、细粒度 RBAC、OAuth 多身份/解绑/合并、用户删除待后续需要时评估。
-5. 暗色/i18n 范围（T3 方案已确认；Phase D 暗色模式已完成；i18n I1–I8 后续）：T3 草案见 [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md)，测试与视觉基线已补齐暗色部分，i18n 后续按 I 批次执行。
+5. 暗色/i18n 范围（T3 已完成）：Phase D 与 i18n I1–I8b 已全部完成并推送（T3 收口），详见 [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md) 与 [i18n 英文审校清单](../i18n-translation-review.md)；残余 `en`×暗色/对比度等纳入 T4。
 6. Docker 发布策略（部分完成）：release 定时无新 tag 不重建/覆盖 latest、Docker Hub README 仅在 docker.yml 同步已完成；基础镜像固定 digest、非 root、HEALTHCHECK 作为可选加固暂缓（见 T2 方案）。
-7. 授权与推进方式（已完成）：`AGENTS.md` 与 docs 指针已在 T2 同步；后续 T3 i18n（I1–I8）与 T4 待用户确定范围后排期。
+7. 授权与推进方式（T3 已完成，T4 已启动）：`AGENTS.md` 与 docs 指针已在 T2 同步；T3 已完成；T4 已于 2026-12-24 获授权启动，按 [T4 方案](./2026-12-24-t4-testing-a11y-baseline-plan.md) 切片推进。
 
 ## 相关链接
 

@@ -1,0 +1,40 @@
+# afdian-linker T4 数据迁移/测试/可访问性基线实施方案
+
+> 日期：2026-12-24
+> 状态：**用户 2026-12-24 授权开始推进 T4（横切阶段，原估 5–10 人日）；T4 已启动，按切片独立验收；不自动发布/发包，不改 AGENTS.md（除非另行授权）**
+> 基线：`origin/master` `b99516e`（T1/T2/T3 及 i18n I1–I8b 已完成，工作区干净）
+> 关联：[todo.md](./todo.md)、[backlog.md](./backlog.md)、[规划索引](./README.md)、[下一阶段规划候选草案](./drafts/2026-12-22-next-stage-planning.md)、[T1 方案](./2026-12-22-t1-security-better-auth-plan.md)、[T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)、[视觉基线说明](../../tests/visual/README.md)
+
+## 1. 目标与边界
+
+- **目标**：补齐 T4 横切质量基线——版本化数据库迁移与备份/恢复/回滚演练；认证/订单 API 集成测试与关键 E2E；axe/WCAG 自动化、移动/平板交互与完整 `en × 暗色` 视觉/对比度矩阵；性能预算与观测/审计日志基线。
+- **边界**：不修改 `AGENTS.md`（需授权）；不操作 GitHub PR/issue；不连接或修改生产数据库/部署环境，不做生产 schema 数据变更；不自动发布/发包；不新增依赖前先确认（axe/浏览器等服务可能需用户裁定）；每切片独立 Review Gate（安全相关加 security-guardian 检查）、中文 Conventional Commits、推送并监控 CI。
+- **回滚与风险控制**：迁移类改动只做本地/dry-run/假客户端测试，生产执行需用户另行授权备份与变更窗口；测试/门禁新增先保持低维护成本，可按提交回退。
+
+## 2. 切片拆分与验收
+
+| 切片 | 范围 | 验收 | 依赖/风险 | 估算 |
+|:---|:---|:---|:---|:---|
+| **T4a 版本化迁移与备份/恢复/回滚演练**（首个安全切片） | 新增 `scripts/migrations/versions.mjs` 版本注册（复用现有 T1 SQL 为 `001-t1-better-auth`）、`scripts/migrations/migrate.mjs`（`status`/`up`/`down`/`baseline`，`--dry-run`，真实执行需 `--yes`；`afdian_schema_migrations` 记录、checksum 防漂移、advisory lock、逐迁移事务）、`scripts/migrations/backup-drill.mjs`（pg_dump/psql 命令封装：默认只允许 loopback，远端需 `--allow-remote --yes`，密码仅走环境变量并脱敏，源/目标库不得相同，drill 步骤 backup→restore→verify）；补自动化单测（假 pg 客户端覆盖 up/幂等/drift/unknown/down/baseline/失败回滚/锁、backup-drill 安全校验/脱敏/步骤）；更新 `package.json` 脚本与运维说明 | `pnpm db:migrate -- --dry-run` 输出迁移计划；单测覆盖 dry-run/事务回滚/校验和/回滚/基线/备份命令安全；现有 `db:migrate:t1` 行为与 T1 单测不回归；未连接任何真实数据库；Review Gate + security-guardian 通过 | 风险：与现有手工/同步 schema 冲突（通过 baseline 与 dry-run 缓解）、误操作生产（默认 loopback/`--yes`/不自动执行）、pg_dump 缺失（清晰报错）；回滚：新脚本独立提交，可删除/回退，不改旧 T1 脚本 | 1.0–1.5 人日（首切片先完成 runner + 命令封装 + 单测；真实 DB 备份/恢复演练需用户提供窗口与环境） |
+| **T4b 认证/订单 API 集成测试与关键 E2E** | 补齐登录/注册/登出/改密/订单创建/订单权限/Admin 权限/Webhook 等真实路由与数据库层集成测试；关键 E2E（认证、下单、后台治理）纳入可复现脚本；评估测试 DB 容器/CI 服务 | 恶意与正常路径覆盖并进 CI；无生产依赖；测试稳定可重复 | 需裁定 CI 是否加 Postgres service/浏览器成本；测试维护成本 | 1.5–2.5 人日 |
+| **T4c axe/WCAG、移动/平板交互、完整 en×暗色视觉/对比度矩阵** | 引入 axe/WCAG 自动化（需确认依赖/CI 资源）、移动/平板交互探针；补齐 en×暗色与完整 en 18 页矩阵、浅色渠道/accent 对比度治理与阈值 | 可复现日志/阈值；关键页面无障碍/响应式/暗色通过；对比度残余清零或登记 | 需裁定新依赖（如 @axe-core/playwright）与 CI 浏览器开销；视觉基线更新纪律 | 1.5–3.0 人日 |
+| **T4d 性能预算与观测/审计日志基线** | 定义关键页面/API 性能预算与采集方式（本地/CI 可复现）、观测指标与审计日志基线（admin 审计覆盖、日志脱敏） | 基线报告与阈值；审计关键操作可追踪；不泄露敏感信息 | 需裁定 APM/观测工具与是否引入外部付费服务；避免过度工程 | 1.0–2.0 人日 |
+
+- **估算汇总**：T4 合计 5–10 人日（与原规划一致），逐切片独立评审与验收。
+- **当前进度**：T4a 首切片先完成无需生产 DB/外部付费服务的可验证部分（版本化 runner + 备份/恢复/回滚演练命令封装 + 自动化测试）；真实生产备份/恢复演练需用户确认备份/变更窗口后另开任务。
+
+## 3. 待用户裁定项
+
+1. **生产数据库备份/变更窗口**：是否安排 staging/生产的一次真实备份→迁移→回滚→恢复演练（需停机/维护窗口、备份保存位置与责任人）？在授权前不连接生产 DB、不执行真实迁移。
+2. **CI 浏览器与 axe 资源开销**：是否允许 CI 安装 Playwright Chromium 并将其纳入门禁（或仅本地/夜间运行）？是否允许新增 `@axe-core/playwright` 等 devDependency（需先确认版本与资源成本）？
+3. **集成测试数据库**：是否在 CI 增加 Postgres service container 运行迁移/API 集成测试，或保持 fake/mock + 本地可选真实 DB？
+4. **性能与观测工具**：性能预算采用 Lighthouse/自定义指标/仅构建体积与响应时间基线？是否需要外部 APM/日志服务（付费/隐私评估）或仅本地日志/审计基线？
+5. **用户 locale 偏好字段**：是否将语言偏好持久化到用户表（需迁移）？当前仅 cookie/URL 前缀，T3 已收口默认不强制。
+6. **其他**：是否需要 2FA/细粒度 RBAC/OAuth 多身份/用户删除（T1 遗留候选）在本阶段一并评估？`AGENTS.md` 如需同步 T4 状态需另行授权。
+
+## 4. 首切片（T4a）安全约束
+
+- CLI 默认 `--dry-run` 可查看计划；`up`/`down`/`baseline` 实际执行必须显式 `--yes`，并明确 `DATABASE_URL` 来源；不打印连接密码。
+- 回滚/迁移每个步骤在事务中执行；advisory lock 防止并发迁移；已应用迁移 checksum 漂移或存在未知已应用记录时 fail-closed。
+- 旧 `scripts/migrations/migrate-t1-better-auth.mjs` 与 `pnpm db:migrate:t1` 保留兼容；已执行过 T1 脚本的库使用 `baseline 001-t1-better-auth --yes` 登记，不重复执行 SQL。
+- `backup-drill.mjs` 默认仅允许 loopback 数据库；远端/生产目标必须 `--allow-remote --yes`；源与目标数据库必须不同；密码仅通过 `PGPASSWORD` 环境变量传递，日志/计划中脱敏。

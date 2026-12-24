@@ -1,9 +1,9 @@
 // @vitest-environment node
 
-import { existsSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmdirSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { describe, expect, it, vi } from 'vitest'
+import { afterAll, describe, expect, it, vi } from 'vitest'
 import {
     assertSafeDatabaseUrl,
     buildBackupCommand,
@@ -21,11 +21,22 @@ const REMOTE_SOURCE = 'postgres://backup_user:s3cret-pass@db.example.com:5432/af
 const REMOTE_TARGET = 'postgres://restore_user:other-pass@db.example.com:5432/afdian_drill?sslmode=require'
 
 function isPrecheck(args: string[]) {
-    return args.some((arg) => String(arg).includes('pg_tables'))
+    return args.some((arg) => String(arg).includes('pg_class'))
 }
 
+const PRIVATE_DIR = mkdtempSync(path.join(os.tmpdir(), 'afdian-drill-'))
+chmodSync(PRIVATE_DIR, 0o700)
+
+afterAll(() => {
+    try {
+        rmdirSync(PRIVATE_DIR)
+    } catch {
+        // 目录非空或已清理时忽略
+    }
+})
+
 function makeTempSqlPath(name: string) {
-    return path.join(os.tmpdir(), `afdian-${name}-${process.pid}-${Date.now()}.sql`)
+    return path.join(PRIVATE_DIR, `afdian-${name}-${process.pid}-${Date.now()}.sql`)
 }
 
 function cleanup(filePath: string) {
@@ -62,6 +73,7 @@ describe('数据库备份/恢复/校验演练命令封装', () => {
         expect(() => parseDatabaseUrl('postgres://u:p@localhost/postgresql%3A%2F%2Fevil')).toThrow(/数据库名不合法/)
         expect(() => parseDatabaseUrl('postgres://u:p@localhost/db?sslmode=invalid')).toThrow(/不支持的 sslmode/)
         expect(() => parseDatabaseUrl('postgres://u:p@db.example.com/db')).toThrow(/必须显式设置 sslmode/)
+        expect(() => parseDatabaseUrl('postgres://u:p@db.example.com/db?sslmode=disable')).toThrow(/sslmode 必须为 require/)
         expect(parseDatabaseUrl(REMOTE_SOURCE)).toMatchObject({ isLoopback: false, sslMode: 'require' })
     })
 
@@ -96,6 +108,7 @@ describe('数据库备份/恢复/校验演练命令封装', () => {
         expect(restore.args).toContain('--set=ON_ERROR_STOP=1')
         expect(restore.args).toContain('/tmp/backup.sql')
         expect(restore.env.PGPASSWORD).toBe('other-pass')
+        expect(restore.env.PGPASSFILE).toBe('/dev/null')
         expect(restore.display).not.toContain('other-pass')
 
         const verify = buildVerifyCommand({ databaseUrl: LOCAL_TARGET })
@@ -244,6 +257,15 @@ describe('数据库备份/恢复/校验演练命令封装', () => {
             cleanup(existingPath)
         }
 
+        const nonPrivatePath = path.join(os.tmpdir(), `afdian-nonprivate-${process.pid}.sql`)
+        expect(() => runBackupDrill({
+            sourceDatabaseUrl: LOCAL_SOURCE,
+            targetDatabaseUrl: LOCAL_TARGET,
+            outputPath: nonPrivatePath,
+            yes: true,
+            spawnImpl: vi.fn(),
+        })).toThrow(/必须为私有目录/)
+
         const notEmptyPath = makeTempSqlPath('drill-not-empty')
         cleanup(notEmptyPath)
         const precheckFailSpawn = vi.fn((_command: string, args: string[]) => {
@@ -274,7 +296,7 @@ describe('数据库备份/恢复/校验演练命令封装', () => {
                 }
                 return { status: 0, stdout: '', stderr: '' }
             }),
-        })).toThrow(/备份文件未生成或为符号链接/)
+        })).toThrow(/备份文件未生成/)
 
         const emptyPath = makeTempSqlPath('drill-empty')
         cleanup(emptyPath)
@@ -357,8 +379,29 @@ describe('数据库备份/恢复/校验演练命令封装', () => {
             yes: true,
             spawnImpl: restoreFailSpawn,
         })).toThrow(/restore 执行失败/)
-        expect(existsSync(restoreFailPath)).toBe(false)
+        expect(existsSync(restoreFailPath)).toBe(true)
+        expect(statSync(restoreFailPath).mode & 0o777).toBe(0o600)
         expect(restoreFailSpawn).toHaveBeenCalledTimes(3)
+        cleanup(restoreFailPath)
+
+        const danglingLink = makeTempSqlPath('drill-dangling-link')
+        const danglingTarget = makeTempSqlPath('drill-dangling-target')
+        cleanup(danglingLink)
+        cleanup(danglingTarget)
+        symlinkSync(danglingTarget, danglingLink)
+        try {
+            expect(() => runBackupDrill({
+                sourceDatabaseUrl: LOCAL_SOURCE,
+                targetDatabaseUrl: LOCAL_TARGET,
+                outputPath: danglingLink,
+                yes: true,
+                spawnImpl: vi.fn(),
+            })).toThrow(/已存在（含符号链接）/)
+            expect(existsSync(danglingTarget)).toBe(false)
+        } finally {
+            cleanup(danglingLink)
+            cleanup(danglingTarget)
+        }
     })
 
 })

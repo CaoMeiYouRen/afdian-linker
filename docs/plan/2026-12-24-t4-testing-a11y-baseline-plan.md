@@ -37,7 +37,7 @@
 - CLI 默认 `--dry-run` 可查看计划；`up`/`down`/`baseline` 实际执行必须显式 `--yes`，并明确 `DATABASE_URL` 来源；不打印连接密码。
 - 回滚/迁移每个步骤在事务中执行；advisory lock 防止并发迁移；已应用迁移 checksum 漂移或存在未知已应用记录时 fail-closed。
 - 旧 `scripts/migrations/migrate-t1-better-auth.mjs` 与 `pnpm db:migrate:t1` 保留兼容；已执行过 T1 脚本的库使用 `baseline 001-t1-better-auth --yes` 登记，不重复执行 SQL。
-- `backup-drill.mjs` 默认仅允许 loopback 数据库；远端/生产目标必须 `--allow-remote --yes` 且显式 `sslmode=require/verify-*`；源与目标数据库必须不同（loopback 别名 `localhost/127.0.0.1/::1` 归一化）；密码仅通过子进程最小环境 `PGPASSWORD` 传递（不继承父进程 PGPASSWORD/PGSSLMODE），日志/计划/错误输出脱敏；真实演练先检查目标库为空，再 backup（备份文件不存在才创建、0600 权限、超时/最大输出限制、失败清理）→restore→verify。
+- `backup-drill.mjs` 默认仅允许 loopback 数据库；远端/生产目标必须 `--allow-remote --yes` 且显式 `sslmode=require/verify-*`；源与目标数据库必须不同（loopback 别名 `localhost/127.0.0.1/::1` 归一化）；密码仅通过子进程最小环境 `PGPASSWORD` 传递（不继承父进程 PGPASSWORD/PGSSLMODE），日志/计划/错误输出脱敏；真实演练先检查目标库为空（`pg_class` 非系统对象计数，覆盖表/视图/物化视图/序列/外部表），输出目录必须为私有 `0700` 目录且备份路径不存在（含悬空符号链接一律拒绝）；再 backup（创建后 `chmod 0600`、超时/最大输出限制、失败清理半成品；restore/verify 失败保留已完成备份供排查）→restore→verify；子进程最小环境禁用 `~/.pgpass`（`PGPASSFILE=/dev/null`）。
 
 ## 5. T4a 首切片完成记录（2026-12-24）
 
@@ -57,4 +57,5 @@
   - W3 备份文件安全：拒绝覆盖已存在路径/符号链接；备份文件成功后 `chmod 0600` 并校验非空；`spawnSync` 设置超时/`SIGKILL`/maxBuffer；失败清理半成品文件。
   - W4 计划/环境：计划对象不返回真实 env/密码；子进程使用最小环境且显式清空 PGPASSWORD/PGSSLMODE，不继承父进程凭据。
   - W5 URL 注入面：拒绝 dbname 含 `:/=?&#`/控制字符/空白/conninfo 形态；sslmode 白名单，远端强制 `require/verify-ca/verify-full`。
+- Security Guardian 二次复评残余（R1–R5）已修复：悬空符号链接/TOCTOU（`lstat` 拒绝任意已有条目 + 输出目录强制私有 0700）、目标 precheck 扩展到非表对象、migrate CLI 错误统一脱敏并移除陈旧 `--database-url` 提示、禁用 `.pgpass` 隐式凭据、远端主机尾点归一化；残余 TOCTOU 通过私有目录 + 用户确认新建空库进一步降低。
 - 真实数据库演练准入条件：上述项已完成；仍需用户裁定备份/变更窗口与目标空库后另开任务执行真实演练。未执行任何真实数据库连接/备份/恢复。

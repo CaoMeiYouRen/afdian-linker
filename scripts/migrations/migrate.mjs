@@ -105,7 +105,7 @@ async function withClient({ client, databaseUrl }, callback) {
         return callback(client)
     }
     if (!databaseUrl) {
-        throw new Error('缺少 DATABASE_URL；可使用 --dry-run 查看计划或传入 --database-url')
+        throw new Error('缺少 DATABASE_URL；可使用 --dry-run 查看计划或通过环境变量提供数据库连接串')
     }
     const ownClient = new Client({ connectionString: databaseUrl })
     await ownClient.connect()
@@ -421,9 +421,15 @@ export async function runCli(argv = process.argv.slice(2)) {
     }
 }
 
+function redactSecrets(text) {
+    return String(text)
+        .replace(/(postgres(?:ql)?:\/\/[^:\s/@]*:)([^@\s/]+)(@)/gi, '$1<redacted>$3')
+        .replace(/(password=)([^&\s]+)/gi, '$1<redacted>')
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     runCli().catch((error) => {
-        process.stderr.write(`${error?.message || error}\n`)
+        process.stderr.write(`${redactSecrets(error?.message || error)}\n`)
         process.exit(1)
     })
 }

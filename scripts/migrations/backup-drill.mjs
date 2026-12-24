@@ -22,7 +22,7 @@ function hasControlChars(value) {
 
 export function redactSecrets(text) {
     return String(text)
-        .replace(/(postgres(?:ql)?:\/\/[^:\s/@]+:)([^@\s/]+)(@)/gi, '$1<redacted>$3')
+        .replace(/(postgres(?:ql)?:\/\/[^:\s/@]*:)([^@\s/]+)(@)/gi, '$1<redacted>$3')
         .replace(/(password=)([^&\s]+)/gi, '$1<redacted>')
 }
 
@@ -92,8 +92,9 @@ function buildMinimalEnv(parsed) {
         HOME: process.env.HOME || '',
         LANG: process.env.LANG || 'C.UTF-8',
     }
-    // 始终显式设置/清空凭据相关环境变量，不继承父进程的 PGPASSWORD/PGSSLMODE
+    // 始终显式设置/清空凭据相关环境变量，不继承父进程的 PGPASSWORD/PGSSLMODE；禁用 ~/.pgpass 隐式凭据
     env.PGPASSWORD = parsed.password || ''
+    env.PGPASSFILE = '/dev/null'
     if (parsed.sslMode) {
         env.PGSSLMODE = parsed.sslMode
     }
@@ -159,7 +160,7 @@ export function buildTargetEmptyCheckCommand({ databaseUrl, psqlPath = 'psql' } 
         '--tuples-only',
         '--no-align',
         '--command',
-        'SELECT count(*) FROM pg_tables WHERE schemaname NOT IN (\'pg_catalog\', \'information_schema\')',
+        'SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname NOT IN (\'pg_catalog\', \'information_schema\', \'pg_toast\') AND c.relkind IN (\'r\', \'p\', \'v\', \'m\', \'S\', \'f\')',
     ]
     return {
         command: psqlPath,
@@ -170,7 +171,7 @@ export function buildTargetEmptyCheckCommand({ databaseUrl, psqlPath = 'psql' } 
 }
 
 function sourceTargetKey(parsed) {
-    const host = parsed.isLoopback ? 'loopback' : parsed.host.toLowerCase()
+    const host = parsed.isLoopback ? 'loopback' : parsed.host.toLowerCase().replace(/\.$/, '')
     return `${host}:${parsed.port}/${parsed.database}`
 }
 
@@ -228,8 +229,25 @@ export function runBackupDrill(options = {}) {
     if (!outputPath) {
         throw new Error('真实演练需要 --output 指定备份文件路径')
     }
-    if (existsImpl(outputPath)) {
-        throw new Error(`备份输出路径已存在，拒绝覆盖：${outputPath}`)
+    const outputDir = path.dirname(outputPath)
+    try {
+        const dirStat = statImpl(outputDir)
+        if (!dirStat.isDirectory() || (dirStat.mode & 0o077) !== 0) {
+            throw new Error(`备份输出目录必须为私有目录（chmod 0700）：${outputDir}`)
+        }
+    } catch (error) {
+        if (error?.code === 'ENOENT') {
+            throw new Error(`备份输出目录不存在：${outputDir}`)
+        }
+        throw error
+    }
+    try {
+        lstatImpl(outputPath)
+        throw new Error(`备份输出路径已存在（含符号链接），拒绝覆盖：${outputPath}`)
+    } catch (error) {
+        if (error?.code !== 'ENOENT') {
+            throw error
+        }
     }
     // 内部执行步骤携带真实环境变量，不随 plan 返回，避免序列化泄漏密码
     const internalSteps = [
@@ -259,8 +277,14 @@ export function runBackupDrill(options = {}) {
                 throw new Error('目标数据库不是空库，拒绝恢复；请准备独立空目标库')
             }
             if (step.name === 'backup') {
-                if (!existsImpl(plan.outputPath) || lstatImpl(plan.outputPath).isSymbolicLink()) {
-                    throw new Error(`备份文件未生成或为符号链接：${plan.outputPath}`)
+                let fileStat
+                try {
+                    fileStat = lstatImpl(plan.outputPath)
+                } catch {
+                    throw new Error(`备份文件未生成：${plan.outputPath}`)
+                }
+                if (fileStat.isSymbolicLink() || !fileStat.isFile()) {
+                    throw new Error(`备份文件不是普通文件：${plan.outputPath}`)
                 }
                 chmodImpl(plan.outputPath, 0o600)
                 if (statImpl(plan.outputPath).size <= 0) {
@@ -271,9 +295,12 @@ export function runBackupDrill(options = {}) {
         }
         return { executed: true, plan }
     } catch (error) {
-        if (backupCreated || existsImpl(plan.outputPath)) {
+        if (!backupCreated) {
             try {
-                unlinkImpl(plan.outputPath)
+                if (existsImpl(plan.outputPath)) {
+                    lstatImpl(plan.outputPath)
+                    unlinkImpl(plan.outputPath)
+                }
             } catch {
                 // 清理失败不影响原始错误
             }

@@ -54,4 +54,8 @@ async function handleLocaleChange(value: CaomeiLocale) {
 .language-switcher {
     flex-shrink: 0;
 }
+
+.language-switcher :deep(.caomei-language-switcher__current) {
+    color: var(--caomei-color-primary-foreground);
+}
 </style>

@@ -108,6 +108,7 @@ export default defineNuxtConfig({
     },
     app: {
         head: {
+            title: '爱发电助手',
             script: [
                 {
                     // 首屏主题引导：hydration 前根据 cookie 应用根元素 class / data-scheme，避免暗色闪烁

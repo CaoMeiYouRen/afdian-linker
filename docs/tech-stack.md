@@ -42,7 +42,8 @@
 | 测试 | Vitest 5.1.2、@vitest/coverage-v8 5.1.2、happy-dom 21.0.4 | `pnpm test` / `pnpm test:coverage`；CI Test/Docker/Release 质量门运行 `pnpm test` |
 | Lint | ESLint 10.17.0、eslint-config-cmyr 3.0.0、@nuxt/eslint 1.17.0、eslint-plugin-vue 10.14.0 | 共享配置复用；`pnpm run lint` |
 | 样式检查 | Stylelint 18.2.0、stylelint-config-cmyr 1.1.0 | `pnpm run lint:css` |
-| 视觉基线 | Playwright-core 1.66.1（Chromium 1259 本地缓存） | `pnpm test:visual` / `pnpm test:visual:update`；本地执行，不纳入 CI（见 T2 方案） |
+| 视觉基线 | Playwright-core 1.66.1（Chromium 1259 本地缓存） | `pnpm test:visual` / `pnpm test:visual:update`；本地执行，不纳入 CI（见 T2 方案）；T4c 补齐 zh/en × light/dark 4 矩阵 72 张基线 |
+| 无障碍审计 | axe-core 4.14.1（MPL-2.0，devDependency） | `pnpm test:a11y`（需先 `pnpm build`，本地 Playwright 注入执行 68 次 WCAG 2.2 A/AA 扫描与对比度/响应式审计）；不纳入 CI、不打入运行时产物 |
 | 提交与发布 | semantic-release 26.0.2、semantic-release-cmyr-config 1.1.1、commitlint-config-cmyr 1.0.1、commitizen 6.1.0、husky 9.0.11、lint-staged 17.7.0 | Conventional Commits；Release 由 `.github/workflows/release.yml` 手动/定时触发 |
 | 监控 | @sentry/nuxt 10.73.0 | @sentry/nuxt 11 暂缓 |
 

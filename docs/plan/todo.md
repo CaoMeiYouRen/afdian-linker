@@ -149,11 +149,11 @@
 
 ## 当前阶段 — T4 数据迁移/测试/可访问性基线（2026-12-24 用户授权启动，横切）
 
-状态：**已启动（T4a、T4b 已完成，T4c–T4d 待后续；真实 DB 演练与 CI 资源/新增依赖待用户裁定）**；用户 2026-12-24 授权开始推进 T4；方案见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)。不自动发布/发包，不改 `AGENTS.md`（除非另行授权），不连接/修改生产数据库，不操作 GitHub PR/issue。
+状态：**已启动（T4a、T4b、T4c 已完成，T4d 待后续；真实 DB 演练与 CI 资源待用户裁定）**；用户 2026-12-24 授权开始推进 T4；方案见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)。不自动发布/发包，不改 `AGENTS.md`（除非另行授权），不连接/修改生产数据库，不操作 GitHub PR/issue。
 
 - [x] T4a 版本化迁移与备份/恢复/回滚演练（首切片已完成）：`scripts/migrations/{versions,migrate,backup-drill}.mjs`（`status/up/down/baseline`、`--dry-run`、`--yes`、checksum 漂移/未知迁移 fail-closed、advisory lock、逐迁移事务；backup-drill loopback 默认/远端 `--allow-remote --yes`/密码环境变量脱敏/源目标隔离）、`package.json` 脚本兼容保留 `db:migrate:t1`；单测 32 文件/177 例通过；安全加固（凭据仅环境变量/错误脱敏、loopback 别名归一化、目标空库校验、备份 0600/超时/失败清理、计划对象不携带密码、dbname/sslmode 校验）；dry-run/无 `--yes` 拒绝/远端拒绝日志与命令见 [T4 方案 §5](./2026-12-24-t4-testing-a11y-baseline-plan.md)；未连接真实数据库
 - [x] T4b 认证/订单 API 集成测试与关键 E2E（合成 fixture/假 DB，不连生产）：`tests/helpers/memory-db.ts`、`tests/integration/auth-security.spec.ts`、`tests/integration/order-lifecycle.spec.ts`、`tests/e2e/auth-order-flows.spec.ts`；覆盖注册/登录/枚举/封禁/改密/重置/登出/限流、订单创建篡改/隔离/公共 API/Webhook/同步/超时订单、中间件→路由 E2E；测试 35 文件/190 例通过；详见 [T4 方案 §7](./2026-12-24-t4-testing-a11y-baseline-plan.md)
-- [ ] T4c axe/WCAG 自动化、移动/平板交互、en×暗色与完整 en 视觉/对比度矩阵
+- [x] T4c axe/WCAG 自动化、移动/平板交互、en×暗色与完整 en 视觉/对比度矩阵：新增 `scripts/testing/a11y-audit.mjs` + `test:a11y`（axe-core@4.14.1 devDependency，本地运行；68 次 axe 扫描 0 violations、对比度矩阵最小 4.60、mobile 390/tablet 768 交互与无溢出/无错误）、`tests/unit/contrast.spec.ts` 对比度门禁；修复语言切换器/欢迎用户名/成功警告实心色/浅色渠道色/密码按钮 24px 目标并补页面标题；完整 zh/en × light/dark 72 张视觉基线连续两次 18/18 PASS；证据 `artifacts/ui-audit/t4c-a11y-responsive-audit.md/.json` + 截图；详见 [T4 方案 §8](./2026-12-24-t4-testing-a11y-baseline-plan.md)
 - [ ] T4d 性能预算与观测/审计日志基线
 - 待用户裁定：生产 DB 备份/变更窗口（真实恢复演练）、CI 浏览器/axe 资源与新增依赖、CI 集成测试 Postgres service、性能/观测工具与是否引入外部服务、用户 locale 偏好字段迁移等（见 T4 方案 §3）
 

@@ -27,7 +27,7 @@
     node scripts/testing/visual-baseline.mjs --theme=dark --update
     ```
 
-- 基线文件：`tests/visual/__screenshots__/*.png`（浅色）与 `tests/visual/__screenshots__/*-dark.png`（暗色；`--theme=dark` 时自动追加以 `-dark`）；`--locale=<locale>` 支持 `zh-CN`/`en`（非 `zh-CN` 时文件名加语言简称，如 `-en`，并使用 `/en` 路由、`afdian_locale` cookie 与英文等待文本）；`--cases=<a,b>` 可按精确用例名选择捕获；失败时的实际截图写入 `test-results/visual/*.actual.png`。
+- 基线文件：`tests/visual/__screenshots__/*.png`（zh 浅色）、`*-dark.png`（zh 暗色）、`*-en.png`（en 浅色）、`*-en-dark.png`（en 暗色），共 72 张（18 页 × 4 矩阵）；`--locale=<locale>` 支持 `zh-CN`/`en`（非 `zh-CN` 时文件名加语言简称，如 `-en`，并使用 `/en` 路由、`afdian_locale` cookie 与英文等待文本）；`--cases=<a,b>` 可按精确用例名选择捕获；失败时的实际截图写入 `test-results/visual/*.actual.png`。
 - 主题验收：脚本启动时会以 `auto` 模式分别在系统浅色/深色上下文断言 `--caomei-color-primary`（#1976d2 / #60a5fa）、`--caomei-color-primary-foreground`、`--caomei-radius-md`=4px、`--caomei-font-sans` 含 Roboto，确保品牌 token 在 auto 浅/暗场景都生效。
 - 脚本通过 `playwright-core` 启动真实 Chromium；不会安装依赖。若默认 Chromium 不可用，可设置 `VISUAL_CHROMIUM_EXECUTABLE` 指向 Chromium/Chrome 可执行文件；`VISUAL_PORT` 可覆盖默认端口 `3103`。
 
@@ -183,3 +183,10 @@
 - 归因：英文文案、locale-aware 日期/货币/订单状态显示与语言切换器在英文路由下的预期渲染；基线首次建立（无旧 en 基线可 diff）。更新后连续两次 `--locale=en --cases=...` 比对 6/6 PASS、`diffPixels=0`（日志 `/tmp/opencode/i8b-en-compare1.log`、`i8b-en-compare2.log`）；zh 浅/暗 36 张复跑保持 18/18 PASS、0 diff。
 - 真实浏览器审计（生产 `.output`、桌面 1440×900 + 移动 390×844，`/tmp/opencode/i8b-audit.log`）：6 个英文页面文案、无横向溢出、无 pageerror/console error；证据 `artifacts/ui-audit/i8b-en-light-visual-audit.md/.json` 与 `screenshots/i8b-*-en.png`。
 - en 暗色与完整 en 18 页矩阵按 T3 边界留 T4；英文翻译人工审校清单见 [docs/i18n-translation-review.md](../../docs/i18n-translation-review.md)。
+
+
+## T4c 完整视觉矩阵与无障碍/响应式（2026-12-24）
+
+- 矩阵：zh-CN/en × light/dark × 18 页，共 72 张基线；T4c 新增 12 张 en 浅色（补齐 18 页）与 18 张 en 暗色，并对 42 张既有 zh 浅/暗基线做归因更新（语言切换器当前项使用主色前景色、欢迎用户名主色文本色、成功/警告实心 token 调深 #2e7d32/#b45309、浅色渠道品牌色统一 AA 对比、密码显隐按钮点击目标 16→24px）；阈值未放宽。
+- 验证：`zh-light`、`zh-dark`、`en-light`、`en-dark` 四组各连续两次 18/18 PASS、diffPixels=0（日志 `/tmp/opencode/t4c-vis-*-pass1/2.log`）。
+- 无障碍/响应式：`pnpm test:a11y`（`scripts/testing/a11y-audit.mjs`，需先 `pnpm build`，本地执行）完成 68 次 axe WCAG 2.2 A/AA 扫描（0 violations）、token 对比度矩阵（最小 4.60）与 mobile 390×844/tablet 768×1024 交互/无溢出/无浏览器错误验证；证据 `artifacts/ui-audit/t4c-a11y-responsive-audit.md/.json` 与 `screenshots/t4c-*.png`；CI 门禁为 `tests/unit/contrast.spec.ts`。

@@ -1,7 +1,7 @@
 # afdian-linker T4 数据迁移/测试/可访问性基线实施方案
 
 > 日期：2026-12-24
-> 状态：**用户 2026-12-24 授权开始推进 T4（横切阶段，原估 5–10 人日）；T4 已启动，按切片独立验收；不自动发布/发包，不改 AGENTS.md（除非另行授权）**
+> 状态：**用户 2026-12-24 授权开始推进 T4（横切阶段，原估 5–10 人日）；T4 已启动，按切片独立验收；T4a 首切片已完成（不连接真实数据库），T4b–T4d 与真实 DB 演练待后续/裁定；不自动发布/发包，不改 AGENTS.md（除非另行授权）**
 > 基线：`origin/master` `b99516e`（T1/T2/T3 及 i18n I1–I8b 已完成，工作区干净）
 > 关联：[todo.md](./todo.md)、[backlog.md](./backlog.md)、[规划索引](./README.md)、[下一阶段规划候选草案](./drafts/2026-12-22-next-stage-planning.md)、[T1 方案](./2026-12-22-t1-security-better-auth-plan.md)、[T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)、[视觉基线说明](../../tests/visual/README.md)
 
@@ -15,13 +15,13 @@
 
 | 切片 | 范围 | 验收 | 依赖/风险 | 估算 |
 |:---|:---|:---|:---|:---|
-| **T4a 版本化迁移与备份/恢复/回滚演练**（首个安全切片） | 新增 `scripts/migrations/versions.mjs` 版本注册（复用现有 T1 SQL 为 `001-t1-better-auth`）、`scripts/migrations/migrate.mjs`（`status`/`up`/`down`/`baseline`，`--dry-run`，真实执行需 `--yes`；`afdian_schema_migrations` 记录、checksum 防漂移、advisory lock、逐迁移事务）、`scripts/migrations/backup-drill.mjs`（pg_dump/psql 命令封装：默认只允许 loopback，远端需 `--allow-remote --yes`，密码仅走环境变量并脱敏，源/目标库不得相同，drill 步骤 backup→restore→verify）；补自动化单测（假 pg 客户端覆盖 up/幂等/drift/unknown/down/baseline/失败回滚/锁、backup-drill 安全校验/脱敏/步骤）；更新 `package.json` 脚本与运维说明 | `pnpm db:migrate -- --dry-run` 输出迁移计划；单测覆盖 dry-run/事务回滚/校验和/回滚/基线/备份命令安全；现有 `db:migrate:t1` 行为与 T1 单测不回归；未连接任何真实数据库；Review Gate + security-guardian 通过 | 风险：与现有手工/同步 schema 冲突（通过 baseline 与 dry-run 缓解）、误操作生产（默认 loopback/`--yes`/不自动执行）、pg_dump 缺失（清晰报错）；回滚：新脚本独立提交，可删除/回退，不改旧 T1 脚本 | 1.0–1.5 人日（首切片先完成 runner + 命令封装 + 单测；真实 DB 备份/恢复演练需用户提供窗口与环境） |
+| **T4a 版本化迁移与备份/恢复/回滚演练**（首个安全切片，已完成本地实现/单测/dry-run） | 新增 `scripts/migrations/versions.mjs` 版本注册（复用现有 T1 SQL 为 `001-t1-better-auth`）、`scripts/migrations/migrate.mjs`（`status`/`up`/`down`/`baseline`，`--dry-run`，真实执行需 `--yes`；`afdian_schema_migrations` 记录、checksum 防漂移、advisory lock、逐迁移事务）、`scripts/migrations/backup-drill.mjs`（pg_dump/psql 命令封装：默认只允许 loopback，远端需 `--allow-remote --yes`，密码仅走环境变量并脱敏，源/目标库不得相同，drill 步骤 backup→restore→verify）；补自动化单测（假 pg 客户端覆盖 up/幂等/drift/unknown/down/baseline/失败回滚/锁、backup-drill 安全校验/脱敏/步骤）；更新 `package.json` 脚本与运维说明 | `pnpm db:migrate up --dry-run` 输出迁移计划（`down`/`baseline`/`status` 同理；真实执行需 `--yes`）；单测覆盖 dry-run/事务回滚/校验和/回滚/基线/备份命令安全；现有 `db:migrate:t1` 行为与 T1 单测不回归；未连接任何真实数据库；Review Gate + security-guardian 通过 | 风险：与现有手工/同步 schema 冲突（通过 baseline 与 dry-run 缓解）、误操作生产（默认 loopback/`--yes`/不自动执行）、pg_dump 缺失（清晰报错）；回滚：新脚本独立提交，可删除/回退，不改旧 T1 脚本 | 1.0–1.5 人日（首切片先完成 runner + 命令封装 + 单测；真实 DB 备份/恢复演练需用户提供窗口与环境） |
 | **T4b 认证/订单 API 集成测试与关键 E2E** | 补齐登录/注册/登出/改密/订单创建/订单权限/Admin 权限/Webhook 等真实路由与数据库层集成测试；关键 E2E（认证、下单、后台治理）纳入可复现脚本；评估测试 DB 容器/CI 服务 | 恶意与正常路径覆盖并进 CI；无生产依赖；测试稳定可重复 | 需裁定 CI 是否加 Postgres service/浏览器成本；测试维护成本 | 1.5–2.5 人日 |
 | **T4c axe/WCAG、移动/平板交互、完整 en×暗色视觉/对比度矩阵** | 引入 axe/WCAG 自动化（需确认依赖/CI 资源）、移动/平板交互探针；补齐 en×暗色与完整 en 18 页矩阵、浅色渠道/accent 对比度治理与阈值 | 可复现日志/阈值；关键页面无障碍/响应式/暗色通过；对比度残余清零或登记 | 需裁定新依赖（如 @axe-core/playwright）与 CI 浏览器开销；视觉基线更新纪律 | 1.5–3.0 人日 |
 | **T4d 性能预算与观测/审计日志基线** | 定义关键页面/API 性能预算与采集方式（本地/CI 可复现）、观测指标与审计日志基线（admin 审计覆盖、日志脱敏） | 基线报告与阈值；审计关键操作可追踪；不泄露敏感信息 | 需裁定 APM/观测工具与是否引入外部付费服务；避免过度工程 | 1.0–2.0 人日 |
 
 - **估算汇总**：T4 合计 5–10 人日（与原规划一致），逐切片独立评审与验收。
-- **当前进度**：T4a 首切片先完成无需生产 DB/外部付费服务的可验证部分（版本化 runner + 备份/恢复/回滚演练命令封装 + 自动化测试）；真实生产备份/恢复演练需用户确认备份/变更窗口后另开任务。
+- **当前进度**：T4a 首切片已完成无需生产 DB/外部付费服务的可验证部分（版本化 runner + 备份/恢复/回滚演练命令封装 + 自动化测试 + dry-run 验证）；真实生产/staging 备份/恢复演练需用户确认备份/变更窗口后另开任务。
 
 ## 3. 待用户裁定项
 
@@ -38,3 +38,11 @@
 - 回滚/迁移每个步骤在事务中执行；advisory lock 防止并发迁移；已应用迁移 checksum 漂移或存在未知已应用记录时 fail-closed。
 - 旧 `scripts/migrations/migrate-t1-better-auth.mjs` 与 `pnpm db:migrate:t1` 保留兼容；已执行过 T1 脚本的库使用 `baseline 001-t1-better-auth --yes` 登记，不重复执行 SQL。
 - `backup-drill.mjs` 默认仅允许 loopback 数据库；远端/生产目标必须 `--allow-remote --yes`；源与目标数据库必须不同；密码仅通过 `PGPASSWORD` 环境变量传递，日志/计划中脱敏。
+
+## 5. T4a 首切片完成记录（2026-12-24）
+
+- 新增 `scripts/migrations/versions.mjs`（`001-t1-better-auth` 复用既有 T1 SQL 与 down SQL）、`scripts/migrations/migrate.mjs`（`status/up/down/baseline`、`--dry-run`、`--yes`、`afdian_schema_migrations`、checksum 漂移/未知迁移 fail-closed、advisory lock、逐迁移事务回滚、`baseline` 仅登记）、`scripts/migrations/backup-drill.mjs`（loopback 默认、远端需 `--allow-remote --yes`、密码环境变量/脱敏、源目标隔离、backup→restore→verify 步骤）。
+- `package.json` 增加 `db:migrate`、`db:migrate:status`、`db:backup:drill`；保留 `db:migrate:t1` 兼容。
+- 自动化测试：`tests/unit/migrations.spec.ts`（注册/校验和、前缀校验、dry-run、事务/幂等、失败回滚、drift/unknown、缺失迁移表状态、down 步数/目标、baseline、CLI 参数）与 `tests/unit/backup-drill.spec.ts`（URL/脱敏/loopback/命令构造/源目标隔离/--yes/执行顺序/失败与备份校验）。
+- 验证命令与证据：`pnpm db:migrate up --dry-run`、`down --dry-run`、`baseline 001-t1-better-auth --dry-run`、`pnpm db:migrate up`（无 `--yes` 应拒绝）、`pnpm db:backup:drill --source=... --target=... --dry-run`（含远端主机拒绝）；日志 `/tmp/opencode/t4-migrate-dry.log`、`t4-migrate-down-dry.log`、`t4-migrate-base-dry.log`、`t4-migrate-noyes.log`、`t4-drill-dry.log`、`t4-drill-remote.log`；单测 32 文件/176 例通过。
+- 未执行：任何真实数据库连接、真实 pg_dump/psql 备份/恢复、生产/测试库迁移；真实演练需用户确认备份/变更窗口与目标库。

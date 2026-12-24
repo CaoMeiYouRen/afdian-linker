@@ -149,9 +149,9 @@
 
 ## 当前阶段 — T4 数据迁移/测试/可访问性基线（2026-12-24 用户授权启动，横切）
 
-状态：**已启动（P 登记完成，按切片推进）**；用户 2026-12-24 授权开始推进 T4；方案见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)。不自动发布/发包，不改 `AGENTS.md`（除非另行授权），不连接/修改生产数据库，不操作 GitHub PR/issue。
+状态：**已启动（T4a 首切片已完成，T4b–T4d 待后续；真实 DB 演练待用户裁定）**；用户 2026-12-24 授权开始推进 T4；方案见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)。不自动发布/发包，不改 `AGENTS.md`（除非另行授权），不连接/修改生产数据库，不操作 GitHub PR/issue。
 
-- [ ] T4a 版本化迁移与备份/恢复/回滚演练（首切片，进行中）：版本化迁移 runner（`status/up/down/baseline`、`--dry-run`、`--yes`、checksum 漂移检测、advisory lock、逐迁移事务）、`backup-drill.mjs` 安全命令封装（loopback 默认、远端需 `--allow-remote --yes`、密码环境变量脱敏）、自动化单测；不连接真实数据库
+- [x] T4a 版本化迁移与备份/恢复/回滚演练（首切片已完成）：`scripts/migrations/{versions,migrate,backup-drill}.mjs`（`status/up/down/baseline`、`--dry-run`、`--yes`、checksum 漂移/未知迁移 fail-closed、advisory lock、逐迁移事务；backup-drill loopback 默认/远端 `--allow-remote --yes`/密码环境变量脱敏/源目标隔离）、`package.json` 脚本兼容保留 `db:migrate:t1`；单测 32 文件/176 例通过；dry-run/无 `--yes` 拒绝/远端拒绝日志与命令见 [T4 方案 §5](./2026-12-24-t4-testing-a11y-baseline-plan.md)；未连接真实数据库
 - [ ] T4b 认证/订单 API 集成测试与关键 E2E（范围/验收/依赖见 T4 方案）
 - [ ] T4c axe/WCAG 自动化、移动/平板交互、en×暗色与完整 en 视觉/对比度矩阵
 - [ ] T4d 性能预算与观测/审计日志基线

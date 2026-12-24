@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryDb } from '../helpers/memory-db'
 
 const mocks = vi.hoisted(() => ({
@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
     ip: '10.0.1.1',
     apiKey: 'test-key',
     query: {} as Record<string, unknown>,
+    ipCounter: 0,
 }))
 
 vi.mock('h3', () => ({
@@ -119,6 +120,7 @@ function makeEvent(options: { path: string, method?: string, headers?: Record<st
 }
 
 async function runPipeline(event: any, handler: (event: any) => any) {
+    await limitMiddleware(event)
     await sameOriginMiddleware(event)
     const redirect: any = await authMiddleware(event)
     if (redirect) {
@@ -130,7 +132,9 @@ async function runPipeline(event: any, handler: (event: any) => any) {
 describe('认证/订单关键 E2E 流程（中间件→假 DB→路由）', () => {
     beforeEach(() => {
         vi.clearAllMocks()
-        mocks.ip = `10.0.1.${Math.floor(Math.random() * 200) + 1}`
+        vi.stubEnv('REDIS_URL', '')
+        mocks.ipCounter += 1
+        mocks.ip = `10.0.1.${mocks.ipCounter}`
         mocks.apiKey = 'test-key'
         mocks.db.current = createMemoryDb({
             users: [
@@ -243,7 +247,7 @@ describe('认证/订单关键 E2E 流程（中间件→假 DB→路由）', () =
         const orderA = [...mocks.db.current.state.orders.values()].find((order: any) => order.userId === 'user-a')
         expect(orderA).toMatchObject({ amount: '10.00', paymentChannel: 'afdian', planId: PLAN_ID, status: 'PENDING' })
 
-        mocks.db.current.query = { userId: 'user-b' }
+        mocks.query = { userId: 'user-b', page: '1' }
         const list: any = await runPipeline(
             makeEvent({ path: '/api/orders', headers: { cookie: 'afdian_session=user-a' } }),
             ordersListHandler,
@@ -296,6 +300,10 @@ describe('认证/订单关键 E2E 流程（中间件→假 DB→路由）', () =
         )
         expect(publicDetail.data.order.id).toBe('order-b')
         expect(publicDetail.data.order).not.toHaveProperty('rawData')
+    })
+
+    afterEach(() => {
+        vi.unstubAllEnvs()
     })
 })
 

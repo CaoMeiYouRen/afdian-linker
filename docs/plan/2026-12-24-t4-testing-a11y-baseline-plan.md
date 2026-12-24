@@ -67,6 +67,6 @@
 - 新增集成测试（合成 fixture/假 better-auth/假 DB，无生产或外部凭据）：
   - `tests/integration/auth-security.spec.ts`：注册→重复注册防枚举→邮箱验证→登录成功/错误凭据一致 401→封禁账号 403+吊销会话；登录后改密缺当前密码/当前密码错误/弱密码校验/成功并验证旧密码失效新密码可登录；重置密码有效/失效 token/弱密码、旧登录态接口（无会话 401、有会话隐藏密码）；登出跨站拒绝与成功本地化；登录接口真实限流 11 次触发 429 `RATE_LIMITED`。
   - `tests/integration/order-lifecycle.spec.ts`：订单创建服务端方案派生忽略篡改、拒绝停用方案/非法渠道/非法 UUID/跨站与未登录且不落库；用户订单列表/详情隔离与管理员跨用户查看且用户字段脱敏；公共 API Key 校验与白名单字段隐藏 PII；管理员超时订单处理只过期旧待支付；Webhook token fail-closed/幂等入库/本地化通知；同步接口管理员权限与错误回退。
-  - `tests/e2e/auth-order-flows.spec.ts`：关键 E2E 全链路（真实 `1-same-origin`/`auth`/`0-limit` 中间件 → 会话解析 → 路由）：未登录/封禁/跨站/非管理员拒绝与页面重定向；中间件限流 429；已登录下单→列表隔离→详情越权 404→管理员查看→公共 API 白名单；不打印 token/secret。
+  - `tests/e2e/auth-order-flows.spec.ts`：关键 E2E 全链路（真实 `0-limit`/`1-same-origin`/`auth` 中间件 → 会话解析 → 路由）：未登录/封禁/跨站/非管理员拒绝与页面重定向；中间件限流 429；已登录下单→列表隔离→详情越权 404→管理员查看→公共 API 白名单；不打印 token/secret；内存 DB 为 TypeORM 非等价子集（事务回滚/select:false/唯一约束/gte|not 等不模拟，未支持 FindOperator 显式抛错），相关语义需真实 Postgres service 覆盖；测试显式禁用 `REDIS_URL` 使用内存限流 store。
 - 验证：`pnpm run typecheck`、`pnpm run lint`（0 error 0 warning）、`pnpm run lint:css`、`pnpm test`（35 文件/190 例）、`pnpm build` 通过；无可见 UI 改动，无需真实浏览器/视觉重跑；未连接真实数据库/外部服务；原 `db:migrate:t1` 与既有测试保持通过。
 - 未做/待裁定：真实 Postgres service container（CI 资源裁定）、Playwright/浏览器版 E2E 纳入 CI（浏览器安装成本裁定）、axe/WCAG 依赖（T4c）、性能观测工具（T4d）。

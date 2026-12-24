@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryDb } from '../helpers/memory-db'
 
 const mocks = vi.hoisted(() => ({
@@ -108,6 +108,7 @@ describe('认证安全集成流程', () => {
         mocks.accounts.clear()
         mocks.activeUserId.value = ''
         mocks.resetUserId.value = ''
+        vi.stubEnv('REDIS_URL', '')
         mocks.db.current = createMemoryDb({ users: [] })
         mocks.signUpEmail.mockImplementation(async ({ body }: any) => {
             const users = [...mocks.db.current.state.users.values()]
@@ -338,6 +339,7 @@ describe('认证安全集成流程', () => {
             username: 'alice',
             nickname: 'Alice',
             email: 'alice@example.com',
+            password: 'synthetic-password-hash',
             emailVerified: true,
             initialPassword: true,
             role: 'USER',
@@ -381,6 +383,7 @@ describe('认证安全集成流程', () => {
         expect(verified.statusCode).toBe(200)
         expect(verified.message).toBe('Signed in successfully')
         expect(verified.data).not.toHaveProperty('password')
+        expect(JSON.stringify(verified.data)).not.toContain('synthetic-password-hash')
     })
 
     it('登出同源校验与成功响应本地化', async () => {
@@ -419,5 +422,9 @@ describe('认证安全集成流程', () => {
             message: 'Too many requests, please try again later',
             data: { code: 'RATE_LIMITED' },
         })
+    })
+
+    afterEach(() => {
+        vi.unstubAllEnvs()
     })
 })

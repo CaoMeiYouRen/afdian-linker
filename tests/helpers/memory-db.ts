@@ -1,5 +1,8 @@
 /**
  * 测试用内存 TypeORM 仓储替身：只实现认证/订单路由使用的查询能力，不连接真实数据库。
+ * 注意：这是 TypeORM 的非等价子集——不支持事务回滚/快照、select:false、唯一约束、
+ * gte/lte/not 等未列出的 FindOperator；返回行引用而非新实体。依赖这些语义的路径
+ * 必须由真实 Postgres service 集成测试覆盖（见 T4 方案待裁定项）。
  */
 type Row = Record<string, any>
 type WhereClause = Record<string, any>
@@ -11,6 +14,9 @@ function matchCondition(actual: any, condition: any): boolean {
         }
         if (condition.type === 'lessThan') {
             return new Date(actual).getTime() < new Date(condition.value).getTime()
+        }
+        if (condition.type) {
+            throw new Error(`内存数据库不支持 FindOperator：${condition.type}`)
         }
     }
     return actual === condition

@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
     requireAdmin: vi.fn(),
     verifyApiKey: vi.fn(),
     push: vi.fn(async () => undefined),
+    audit: vi.fn(async () => undefined),
     generatePayUrl: vi.fn(async (order: any) => `https://pay.example/${order.customOrderId}`),
     queryOrder: vi.fn(),
     runtime: { current: { apiKeys: 'test-key', webhookToken: 'secret-token' } as { apiKeys: string, webhookToken?: string } },
@@ -55,6 +56,10 @@ vi.mock('@/server/utils/channels', () => ({
 
 vi.mock('@/server/utils/push', () => ({
     batchPushAllInOne: mocks.push,
+}))
+
+vi.mock('@/server/utils/audit', () => ({
+    recordAuditLog: mocks.audit,
 }))
 
 vi.mock('@/server/utils/afdian', () => ({
@@ -340,6 +345,11 @@ describe('订单/方案/公共/后台/Webhook 集成流程', () => {
         expect(mocks.db.current.state.orders.get('old-pending').status).toBe('EXPIRED')
         expect(mocks.db.current.state.orders.get('recent-pending').status).toBe('PENDING')
         expect(mocks.db.current.state.orders.get('old-paid').status).toBe('PAID')
+        expect(mocks.audit).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+            action: 'order.expire',
+            actorId: 'admin-1',
+            metadata: { count: 1 },
+        }))
         await expect(adminExpireHandler(makeEvent({ auth: { id: 'user-a', role: 'USER' } }))).rejects.toMatchObject({ statusCode: 403 })
     })
 
@@ -408,6 +418,11 @@ describe('订单/方案/公共/后台/Webhook 集成流程', () => {
             status: 'PAID',
             amount: 10,
         })
+        expect(mocks.audit).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+            action: 'order.sync',
+            actorId: 'admin-1',
+            metadata: expect.objectContaining({ page: 1, per_page: 50, count: 1 }),
+        }))
 
         await expect(syncHandler(makeEvent({ auth: { id: 'user-a', role: 'USER' }, body: {} }))).rejects.toMatchObject({ statusCode: 403 })
         mocks.queryOrder.mockResolvedValueOnce({ ec: 500, em: '' })

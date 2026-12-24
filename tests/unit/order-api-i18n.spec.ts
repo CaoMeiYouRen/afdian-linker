@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => {
         getHeader: vi.fn(() => 'key'),
         getRouterParam: vi.fn((): string | undefined => 'order-1'),
         syncAfdianOrders: vi.fn(),
+        audit: vi.fn(async () => undefined),
     }
 })
 
@@ -43,6 +44,10 @@ vi.mock('@/server/utils/request', () => ({
 
 vi.mock('@/server/utils/orders/sync-afdian', () => ({
     syncAfdianOrders: mocks.syncAfdianOrders,
+}))
+
+vi.mock('@/server/utils/audit', () => ({
+    recordAuditLog: mocks.audit,
 }))
 
 vi.mock('@/server/entities/order', () => ({

@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => {
         requireAdmin: vi.fn(async () => ({ id: 'admin-1', role: 'ADMIN' })),
         getQuery: vi.fn((): Record<string, unknown> => ({})),
         getRouterParam: vi.fn((): string | undefined => 'plan-1'),
+        audit: vi.fn(async () => undefined),
     }
 })
 
@@ -50,6 +51,10 @@ vi.mock('@/server/utils/database', () => ({
 
 vi.mock('@/server/utils/request', () => ({
     assertSameOrigin: vi.fn(),
+}))
+
+vi.mock('@/server/utils/audit', () => ({
+    recordAuditLog: mocks.audit,
 }))
 
 vi.mock('@/server/entities/plan', () => ({
@@ -142,6 +147,11 @@ describe('后台方案/用户/验证码 API 本地化', () => {
             amount: '10.00',
         }))
         expect(mocks.requireAdmin).toHaveBeenCalled()
+        expect(mocks.audit).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+            action: 'plan.create',
+            actorId: 'admin-1',
+            metadata: expect.objectContaining({ planId: 'plan-new', title: 'Monthly' }),
+        }))
 
         await expect(planUpdateHandler(makeEvent({ body: { amount: -1 }, headers: { 'accept-language': 'en' } }))).rejects.toMatchObject({
             statusCode: 400,
@@ -157,6 +167,10 @@ describe('后台方案/用户/验证码 API 本地化', () => {
         const updated = await planUpdateHandler(makeEvent({ body: { title: 'New' } }))
         expect(updated.statusCode).toBe(200)
         expect(mocks.planRepo.save).toHaveBeenCalledWith(expect.objectContaining({ id: 'plan-1', title: 'New' }))
+        expect(mocks.audit).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+            action: 'plan.update',
+            metadata: expect.objectContaining({ planId: 'plan-1', changedFields: ['title'] }),
+        }))
     })
 
     it('后台方案删除错误与成功消息本地化', async () => {
@@ -176,6 +190,10 @@ describe('后台方案/用户/验证码 API 本地化', () => {
         mocks.planRepo.findOneBy.mockResolvedValueOnce({ id: 'plan-1', title: 'Old' })
         const zh = await planDeleteHandler(makeEvent())
         expect(zh.message).toBe('方案删除成功')
+        expect(mocks.audit).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+            action: 'plan.delete',
+            metadata: expect.objectContaining({ planId: 'plan-1' }),
+        }))
     })
 
     it('后台用户列表与验证码列表校验错误本地化', async () => {

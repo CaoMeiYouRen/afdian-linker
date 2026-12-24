@@ -27,6 +27,7 @@ const mocks = vi.hoisted(() => {
         requireAdmin: vi.fn(async () => ({ id: 'admin-1', role: 'ADMIN' })),
         syncAfdianOrders: vi.fn(async () => ({ statusCode: 200, message: 'ok', data: { orders: [], count: 0 } })),
         getQuery: vi.fn((): Record<string, unknown> => ({})),
+        audit: vi.fn(async () => undefined),
     }
 })
 
@@ -55,6 +56,10 @@ vi.mock('@/server/utils/auth', () => ({
 
 vi.mock('@/server/utils/orders/sync-afdian', () => ({
     syncAfdianOrders: mocks.syncAfdianOrders,
+}))
+
+vi.mock('@/server/utils/audit', () => ({
+    recordAuditLog: mocks.audit,
 }))
 
 vi.mock('@/server/entities/verification-code', () => ({
@@ -182,6 +187,11 @@ describe('边界中间件/健康检查/清理日志/审计/限流本地化', () 
         expect(cleanedEn.data).toEqual({ count: 2 })
         expect(cleanedEn.message).toBe('Deleted 2 invalid verification codes')
         expect(mocks.requireAdmin).toHaveBeenCalled()
+        expect(mocks.audit).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+            action: 'verification_code.cleanup',
+            actorId: 'admin-1',
+            metadata: { count: 2 },
+        }))
 
         mocks.codeRepo.find.mockResolvedValueOnce([])
         const cleanedZh = await cleanupHandler(makeEvent())

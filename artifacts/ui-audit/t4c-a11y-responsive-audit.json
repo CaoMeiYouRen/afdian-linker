@@ -1,0 +1,812 @@
+{
+  "generatedAt": "2026-12-24T13:39:05.292Z",
+  "axe": [
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/login",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/register",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/forgot-password",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/reset-password?token=audit-token",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/about",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/checkout",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/profile",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/orders",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/orders/order-1",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/about",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/admin/orders",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/admin/plans",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/admin/users",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/admin/verification-codes",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/admin/webhook-logs",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "zh",
+      "route": "/orders#dialog",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/login",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/register",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/forgot-password",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/reset-password?token=audit-token",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/about",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/en",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/en/checkout",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/en/profile",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/en/orders",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/en/orders/order-1",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/en/about",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/en/admin/orders",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/en/admin/plans",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/en/admin/users",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/en/admin/verification-codes",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/en/admin/webhook-logs",
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "route": "/en/orders#dialog",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/login",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/register",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/forgot-password",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/reset-password?token=audit-token",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/about",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/checkout",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/profile",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/orders",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/orders/order-1",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/about",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/admin/orders",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/admin/plans",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/admin/users",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/admin/verification-codes",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/admin/webhook-logs",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "route": "/orders#dialog",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/login",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/register",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/forgot-password",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/reset-password?token=audit-token",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/about",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/en",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/en/checkout",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/en/profile",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/en/orders",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/en/orders/order-1",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/en/about",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/en/admin/orders",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/en/admin/plans",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/en/admin/users",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/en/admin/verification-codes",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/en/admin/webhook-logs",
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "route": "/en/orders#dialog",
+      "violations": []
+    }
+  ],
+  "tokenContrast": [
+    {
+      "theme": "light",
+      "locale": "zh",
+      "pairs": [
+        {
+          "name": "text/bg",
+          "ratio": 17.4,
+          "fg": "var(--caomei-color-text)",
+          "bg": "var(--caomei-color-bg)"
+        },
+        {
+          "name": "primary-text/bg",
+          "ratio": 5.75,
+          "fg": "var(--caomei-color-primary-text)",
+          "bg": "var(--caomei-color-bg)"
+        },
+        {
+          "name": "primary-foreground/primary",
+          "ratio": 4.6,
+          "fg": "var(--caomei-color-primary-foreground)",
+          "bg": "var(--caomei-color-primary)"
+        },
+        {
+          "name": "primary-solid/on-solid",
+          "ratio": 4.6,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--caomei-color-primary-solid)"
+        },
+        {
+          "name": "success-solid/on-solid",
+          "ratio": 5.13,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--caomei-color-success-solid)"
+        },
+        {
+          "name": "warning-solid/on-solid",
+          "ratio": 5.02,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--caomei-color-warning-solid)"
+        },
+        {
+          "name": "danger-solid/on-solid",
+          "ratio": 7.33,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--caomei-color-danger-solid)"
+        },
+        {
+          "name": "channel-alipay/on-solid",
+          "ratio": 6.16,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-alipay)"
+        },
+        {
+          "name": "channel-wechat/on-solid",
+          "ratio": 5.54,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-wechat)"
+        },
+        {
+          "name": "channel-stripe/on-solid",
+          "ratio": 6.29,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-stripe)"
+        },
+        {
+          "name": "channel-paypal/on-solid",
+          "ratio": 8.4,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-paypal)"
+        },
+        {
+          "name": "channel-applepay/on-solid",
+          "ratio": 21,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-applepay)"
+        },
+        {
+          "name": "channel-afdian/on-solid",
+          "ratio": 4.81,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-afdian)"
+        },
+        {
+          "name": "channel-patreon/on-solid",
+          "ratio": 5.71,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-patreon)"
+        }
+      ]
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "pairs": [
+        {
+          "name": "text/bg",
+          "ratio": 17.4,
+          "fg": "var(--caomei-color-text)",
+          "bg": "var(--caomei-color-bg)"
+        },
+        {
+          "name": "primary-text/bg",
+          "ratio": 5.75,
+          "fg": "var(--caomei-color-primary-text)",
+          "bg": "var(--caomei-color-bg)"
+        },
+        {
+          "name": "primary-foreground/primary",
+          "ratio": 4.6,
+          "fg": "var(--caomei-color-primary-foreground)",
+          "bg": "var(--caomei-color-primary)"
+        },
+        {
+          "name": "primary-solid/on-solid",
+          "ratio": 4.6,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--caomei-color-primary-solid)"
+        },
+        {
+          "name": "success-solid/on-solid",
+          "ratio": 5.13,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--caomei-color-success-solid)"
+        },
+        {
+          "name": "warning-solid/on-solid",
+          "ratio": 5.02,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--caomei-color-warning-solid)"
+        },
+        {
+          "name": "danger-solid/on-solid",
+          "ratio": 7.33,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--caomei-color-danger-solid)"
+        },
+        {
+          "name": "channel-alipay/on-solid",
+          "ratio": 6.16,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-alipay)"
+        },
+        {
+          "name": "channel-wechat/on-solid",
+          "ratio": 5.54,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-wechat)"
+        },
+        {
+          "name": "channel-stripe/on-solid",
+          "ratio": 6.29,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-stripe)"
+        },
+        {
+          "name": "channel-paypal/on-solid",
+          "ratio": 8.4,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-paypal)"
+        },
+        {
+          "name": "channel-applepay/on-solid",
+          "ratio": 21,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-applepay)"
+        },
+        {
+          "name": "channel-afdian/on-solid",
+          "ratio": 4.81,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-afdian)"
+        },
+        {
+          "name": "channel-patreon/on-solid",
+          "ratio": 5.71,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-patreon)"
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "locale": "zh",
+      "pairs": [
+        {
+          "name": "text/bg",
+          "ratio": 18.04,
+          "fg": "var(--caomei-color-text)",
+          "bg": "var(--caomei-color-bg)"
+        },
+        {
+          "name": "primary-text/bg",
+          "ratio": 10.9,
+          "fg": "var(--caomei-color-primary-text)",
+          "bg": "var(--caomei-color-bg)"
+        },
+        {
+          "name": "primary-foreground/primary",
+          "ratio": 7.73,
+          "fg": "var(--caomei-color-primary-foreground)",
+          "bg": "var(--caomei-color-primary)"
+        },
+        {
+          "name": "primary-solid/on-solid",
+          "ratio": 4.6,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--caomei-color-primary-solid)"
+        },
+        {
+          "name": "success-solid/on-solid",
+          "ratio": 5.13,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--caomei-color-success-solid)"
+        },
+        {
+          "name": "warning-solid/on-solid",
+          "ratio": 5.02,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--caomei-color-warning-solid)"
+        },
+        {
+          "name": "danger-solid/on-solid",
+          "ratio": 7.33,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--caomei-color-danger-solid)"
+        },
+        {
+          "name": "channel-alipay/on-solid",
+          "ratio": 6.16,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-alipay)"
+        },
+        {
+          "name": "channel-wechat/on-solid",
+          "ratio": 5.54,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-wechat)"
+        },
+        {
+          "name": "channel-stripe/on-solid",
+          "ratio": 6.29,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-stripe)"
+        },
+        {
+          "name": "channel-paypal/on-solid",
+          "ratio": 8.4,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-paypal)"
+        },
+        {
+          "name": "channel-applepay/on-solid",
+          "ratio": 11.35,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-applepay)"
+        },
+        {
+          "name": "channel-afdian/on-solid",
+          "ratio": 4.81,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-afdian)"
+        },
+        {
+          "name": "channel-patreon/on-solid",
+          "ratio": 5.71,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-patreon)"
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "pairs": [
+        {
+          "name": "text/bg",
+          "ratio": 18.04,
+          "fg": "var(--caomei-color-text)",
+          "bg": "var(--caomei-color-bg)"
+        },
+        {
+          "name": "primary-text/bg",
+          "ratio": 10.9,
+          "fg": "var(--caomei-color-primary-text)",
+          "bg": "var(--caomei-color-bg)"
+        },
+        {
+          "name": "primary-foreground/primary",
+          "ratio": 7.73,
+          "fg": "var(--caomei-color-primary-foreground)",
+          "bg": "var(--caomei-color-primary)"
+        },
+        {
+          "name": "primary-solid/on-solid",
+          "ratio": 4.6,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--caomei-color-primary-solid)"
+        },
+        {
+          "name": "success-solid/on-solid",
+          "ratio": 5.13,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--caomei-color-success-solid)"
+        },
+        {
+          "name": "warning-solid/on-solid",
+          "ratio": 5.02,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--caomei-color-warning-solid)"
+        },
+        {
+          "name": "danger-solid/on-solid",
+          "ratio": 7.33,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--caomei-color-danger-solid)"
+        },
+        {
+          "name": "channel-alipay/on-solid",
+          "ratio": 6.16,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-alipay)"
+        },
+        {
+          "name": "channel-wechat/on-solid",
+          "ratio": 5.54,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-wechat)"
+        },
+        {
+          "name": "channel-stripe/on-solid",
+          "ratio": 6.29,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-stripe)"
+        },
+        {
+          "name": "channel-paypal/on-solid",
+          "ratio": 8.4,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-paypal)"
+        },
+        {
+          "name": "channel-applepay/on-solid",
+          "ratio": 11.35,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-applepay)"
+        },
+        {
+          "name": "channel-afdian/on-solid",
+          "ratio": 4.81,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-afdian)"
+        },
+        {
+          "name": "channel-patreon/on-solid",
+          "ratio": 5.71,
+          "fg": "var(--caomei-color-on-solid)",
+          "bg": "var(--app-channel-patreon)"
+        }
+      ]
+    }
+  ],
+  "responsive": [
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "locale": "zh-CN",
+      "routes": [
+        "/login",
+        "/",
+        "/checkout",
+        "/orders",
+        "/profile",
+        "/admin/orders"
+      ],
+      "passed": true
+    },
+    {
+      "name": "tablet",
+      "width": 768,
+      "height": 1024,
+      "theme": "dark",
+      "locale": "en",
+      "routes": [
+        "/login",
+        "/",
+        "/checkout",
+        "/orders",
+        "/profile",
+        "/admin/orders"
+      ],
+      "passed": true
+    }
+  ],
+  "violations": 0,
+  "contrastFailures": [],
+  "pageErrors": []
+}

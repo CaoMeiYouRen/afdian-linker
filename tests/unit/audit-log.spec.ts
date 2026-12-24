@@ -39,6 +39,14 @@ describe('审计日志基线：脱敏与字段裁剪', () => {
             passed: true,
             invalidDate: new Date('invalid'),
             manyKeys: Object.fromEntries(Array.from({ length: 60 }, (_, index) => [`k${index}`, index])),
+            authHeader: 'Bearer value',
+            jwt: 'jwt-value',
+            privateKey: 'pem',
+            pwd: 'pwd-value',
+            newPwd: 'new-pwd-value',
+            pwdHash: 'hash-value',
+            passphrase: 'pass-phrase',
+            userPass: 'user-pass',
         })
         expect(sanitized).toMatchObject({
             planId: 'plan-1',
@@ -52,6 +60,14 @@ describe('审计日志基线：脱敏与字段裁剪', () => {
             bypass: 'kept',
             passed: true,
             invalidDate: '[invalid-date]',
+            authHeader: '[redacted]',
+            jwt: '[redacted]',
+            privateKey: '[redacted]',
+            pwd: '[redacted]',
+            newPwd: '[redacted]',
+            pwdHash: '[redacted]',
+            passphrase: '[redacted]',
+            userPass: '[redacted]',
         })
         expect(Object.keys((sanitized as any)?.manyKeys || {})).toHaveLength(50)
         expect((sanitized as any)?.nested?.list).toHaveLength(50)

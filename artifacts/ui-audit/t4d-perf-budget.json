@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T14:17:58.459Z",
+  "generatedAt": "2026-12-24T14:29:16.159Z",
   "budgets": {
     "publicBytes": 4194304,
     "maxJsChunkBytes": 614400,
@@ -45,9 +45,9 @@
       "endpoint": "/api/health",
       "status": 200,
       "samples": 19,
-      "avgMs": 4.2,
-      "p95Ms": 15.2,
-      "maxMs": 15.2,
+      "avgMs": 4.1,
+      "p95Ms": 15.7,
+      "maxMs": 15.7,
       "budgetP95Ms": 250,
       "pass": true
     },
@@ -55,7 +55,7 @@
       "endpoint": "/api/auth/oauth-config",
       "status": 200,
       "samples": 19,
-      "avgMs": 2.5,
+      "avgMs": 2.6,
       "p95Ms": 3.1,
       "maxMs": 3.1,
       "budgetP95Ms": 250,
@@ -65,9 +65,9 @@
       "endpoint": "/api/auth/auth0-connections",
       "status": 200,
       "samples": 19,
-      "avgMs": 3.3,
-      "p95Ms": 8.8,
-      "maxMs": 8.8,
+      "avgMs": 2.7,
+      "p95Ms": 8.9,
+      "maxMs": 8.9,
       "budgetP95Ms": 250,
       "pass": true
     }
@@ -76,9 +76,9 @@
     {
       "route": "/login",
       "responseStatus": 200,
-      "ttfbMs": 619,
-      "dclMs": 861,
-      "loadMs": 864,
+      "ttfbMs": 481,
+      "dclMs": 688,
+      "loadMs": 690,
       "resourceBytes": 676136,
       "resourceCount": 39,
       "budgets": {
@@ -92,9 +92,9 @@
     {
       "route": "/about",
       "responseStatus": 200,
-      "ttfbMs": 75,
-      "dclMs": 267,
-      "loadMs": 267,
+      "ttfbMs": 69,
+      "dclMs": 264,
+      "loadMs": 265,
       "resourceBytes": 644769,
       "resourceCount": 25,
       "budgets": {

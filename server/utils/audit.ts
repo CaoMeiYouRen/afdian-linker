@@ -9,7 +9,8 @@ export interface AuditRecordInput {
     metadata?: Record<string, unknown> | null
 }
 
-const SENSITIVE_KEY_PATTERN = /password|passwd|secret|token|cookie|authorization|auth[-_]?header|api[-_]?key|session|credential|jwt|private[-_]?key|^pwd$/i
+const SENSITIVE_KEY_PATTERN = /pass(?:word|wd|phrase)?|pwd|secret|token|cookie|authorization|auth[-_]?header|api[-_]?key|session|credential|jwt|private[-_]?key/i
+const NON_SENSITIVE_KEY_PATTERN = /^(?:bypass|bypassed|passed|passenger|compass|passive|ispassed)$/i
 const MAX_METADATA_DEPTH = 4
 const MAX_METADATA_ITEMS = 50
 const MAX_METADATA_KEYS = 50
@@ -36,9 +37,17 @@ function sanitizeAuditValue(value: unknown, depth: number): unknown {
     }
     if (typeof value === 'object') {
         const output: Record<string, unknown> = Object.create(null)
-        const entries = Object.entries(value as Record<string, unknown>).slice(0, MAX_METADATA_KEYS)
-        for (const [key, child] of entries) {
-            if (SENSITIVE_KEY_PATTERN.test(key)) {
+        let keyCount = 0
+        for (const key in value as Record<string, unknown>) {
+            if (!Object.prototype.hasOwnProperty.call(value, key)) {
+                continue
+            }
+            if (keyCount >= MAX_METADATA_KEYS) {
+                break
+            }
+            keyCount += 1
+            const child = (value as Record<string, unknown>)[key]
+            if (SENSITIVE_KEY_PATTERN.test(key) && !NON_SENSITIVE_KEY_PATTERN.test(key)) {
                 output[key] = '[redacted]'
             } else {
                 output[key] = sanitizeAuditValue(child, depth + 1)

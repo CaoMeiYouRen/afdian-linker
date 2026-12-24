@@ -78,12 +78,12 @@
 - 修复可达性缺陷：语言切换器当前项改用主色前景色（消除 3.78/2.33 对比失败）；欢迎用户名改用 `--caomei-color-primary-text`；成功/警告实心 token 调深为 `#2e7d32`/`#b45309`（白字 ≥4.5:1）；浅色渠道品牌色统一到与暗色一致的 AA 对比值；登录/注册/重置密码的密码显隐按钮点击目标 16px→24px（WCAG 2.2 target-size）；为认证/公共/回调页补齐 `usePageSeo` 与默认标题。
 - 证据：`artifacts/ui-audit/t4c-a11y-responsive-audit.md/.json` 与 `screenshots/t4c-mobile-checkout-zh.png`、`t4c-tablet-orders-en-dark.png`；axe violations=0、contrastFailures=0、pageErrors=0、最小对比 4.60；`tests/unit/contrast.spec.ts` 在 CI 校验渠道/实心色 token 与 CSS 契约。
 - 视觉矩阵：新增 12 张 en 浅色（补齐 18 页）与 18 张 en 暗色基线，并对 36 张 zh 浅/暗 + 6 张既有 en 浅色基线做对比度/点击目标/标题变更归因更新；共 18×4=72 张基线，zh/en × light/dark 连续两次各 18/18 PASS、diffPixels=0（日志 `/tmp/opencode/t4c-vis-*-pass1/2.log`）；阈值未放宽；`tests/visual/README.md` 已记录。
-- 决策/残余：按用户指示采用推荐默认（本地 axe 自动化、4 矩阵基线、对比度修复、axe-core 最小 devDependency），未把浏览器/axe 加入 CI（CI 成本待后续需要时再裁定）；T4d（性能预算与观测/审计基线）与真实 DB 演练待后续；人类审校/真实生产窗口/真实发版仍不在自动化范围。
+- 决策/残余：按用户指示采用推荐默认（本地 axe 自动化、4 矩阵基线、对比度修复、axe-core 最小 devDependency），未把浏览器/axe 加入 CI（CI 成本待后续需要时再裁定）；T4d（性能预算与观测/审计基线）已在 §9 完成；真实 DB 演练、人类审校/真实生产窗口/真实发版仍不在自动化范围。
 
 
 ## 9. T4d 性能预算与观测/审计日志基线完成记录（2026-12-24）
 
-- 性能基线：新增 `scripts/testing/perf-budget.mjs` 与 `package.json` `test:perf`（需先 `pnpm build`，本地 Chromium，不加入 CI）；预算与实测：public 983,055 B ≤ 4 MiB、最大 JS 480,525 B ≤ 600 KiB、最大 CSS 50,185 B ≤ 80 KiB、公开 API p95 4.6–8.8 ms ≤ 250 ms、`/login` load 820 ms / `/about` 253 ms ≤ 3500 ms；输出 `artifacts/ui-audit/t4d-perf-budget.json` 与 `t4d-baseline-audit.md`（日志 `/tmp/opencode/t4d-perf1.log`）。
+- 性能基线：新增 `scripts/testing/perf-budget.mjs` 与 `package.json` `test:perf`（需先 `pnpm build`，本地 Chromium，不加入 CI）；预算与实测：public 983,055 B ≤ 4 MiB、最大 JS 480,525 B ≤ 600 KiB、最大 CSS 50,185 B ≤ 80 KiB、公开 API p95 3.1–15.7 ms ≤ 250 ms、`/login` load 690 ms / `/about` 265 ms ≤ 3500 ms；输出 `artifacts/ui-audit/t4d-perf-budget.json` 与 `t4d-baseline-audit.md`（日志 `/tmp/opencode/t4d-perf4.log`）。
 - 观测/审计基线：新增 `docs/operations-observability.md`（性能预算表与复现、`/api/health`/限流/迁移状态观测、审计覆盖清单、日志脱敏与运维约定、外部 APM/保留周期残余）；`server/utils/audit.ts` 新增递归 `sanitizeAuditMetadata`（敏感键 redacted、字符串 512/数组 50/深度 4 截断）与 action/UA 截断；管理员方案 create/update/delete、超时订单、验证码清理、爱发电同步补充 `recordAuditLog`（角色/封禁原有审计保留）。
 - 测试：新增 `tests/unit/audit-log.spec.ts` 并更新 admin-api-i18n/order-lifecycle/boundary-api-i18n/order-api-i18n 断言；`pnpm test` 37 文件/194 例通过；lint/typecheck/build 通过。
 - 决策：按用户“全部剩余非人工审查切片一次性推进”采用默认——本地性能预算/axe 脚本、审计写入 + 脱敏、文档基线，不引入外部付费服务/APM，不将浏览器脚本纳入 CI。T4 至此全部切片完成；剩余人工/生产项：真实 DB 备份→迁移→回滚→恢复演练窗口与目标空库、真实发版、外部 APM/日志/告警/保留周期策略、用户 locale 偏好字段迁移、2FA/RBAC/OAuth 多身份等 T1 遗留候选。

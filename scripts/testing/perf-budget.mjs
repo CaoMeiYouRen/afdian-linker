@@ -99,7 +99,7 @@ async function measureApiBudgets() {
             const response = await fetch(`${baseURL}${endpoint}`, { headers: { 'x-forwarded-for': `10.0.${endpointIndex + 1}.${index + 1}` } })
             const body = await response.json().catch(() => null)
             lastStatus = response.status
-            if (!response.ok || (body && body.statusCode !== undefined && body.statusCode !== 200)) {
+            if (!response.ok || body?.statusCode !== 200) {
                 throw new Error(`API 性能预算目标异常：${endpoint} status=${response.status} bodyStatus=${body?.statusCode}`)
             }
             const elapsed = performance.now() - started
@@ -208,7 +208,11 @@ async function run() {
         },
         stdio: ['ignore', 'pipe', 'pipe'],
     })
-    server.stderr.on('data', () => undefined)
+    let stderrTail = ''
+    server.stderr.on('data', (chunk) => {
+        stderrTail = `${stderrTail}${String(chunk)}`.slice(-1500)
+    })
+    const sanitizeStderr = () => stderrTail.split(localSecret).join('[redacted]')
     let browser
     let api = []
     let pages = []
@@ -217,6 +221,12 @@ async function run() {
         api = await measureApiBudgets()
         browser = await chromium.launch({ executablePath: resolveBrowserExecutable(), headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] })
         pages = await measurePageBudgets(browser)
+    } catch (error) {
+        const detail = sanitizeStderr()
+        if (detail) {
+            throw new Error(`${error?.message || error}\nserver stderr tail:\n${detail}`)
+        }
+        throw error
     } finally {
         if (browser) {
             await browser.close().catch(() => undefined)

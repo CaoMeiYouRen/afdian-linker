@@ -4,6 +4,7 @@ import { Plan } from '@/server/entities/plan'
 import { createApiResponse } from '@/server/types/api'
 import { assertSameOrigin } from '@/server/utils/request'
 import { createLocalizedValidationError } from '@/server/utils/i18n'
+import { recordAuditLog } from '@/server/utils/audit'
 
 const planSchema = z.object({
     paymentChannel: z.string({ error: 'validation.invalidInput' }).default('afdian').optional(),
@@ -22,7 +23,7 @@ const planSchema = z.object({
 
 export default defineEventHandler(async (event) => {
     assertSameOrigin(event)
-    await requireAdmin(event)
+    const actor = await requireAdmin(event)
     try {
         const body = await readBody(event)
         const data = await planSchema.parseAsync(body)
@@ -35,6 +36,11 @@ export default defineEventHandler(async (event) => {
             discount: data.discount?.toFixed(2),
         })
         await planRepository.save(plan)
+        await recordAuditLog(event, {
+            action: 'plan.create',
+            actorId: actor.id,
+            metadata: { planId: plan.id, title: plan.title, paymentChannel: plan.paymentChannel, amount: plan.amount },
+        })
         return createApiResponse(plan)
     } catch (error) {
         if (error instanceof z.ZodError) {

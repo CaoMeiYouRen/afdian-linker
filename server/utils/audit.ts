@@ -9,6 +9,51 @@ export interface AuditRecordInput {
     metadata?: Record<string, unknown> | null
 }
 
+const SENSITIVE_KEY_PATTERN = /pass(?:word|wd)?|secret|token|cookie|authorization|api[-_]?key|session|credential/i
+const MAX_METADATA_DEPTH = 4
+const MAX_METADATA_ITEMS = 50
+const MAX_METADATA_STRING = 512
+
+function sanitizeAuditValue(value: unknown, depth: number): unknown {
+    if (value === null || value === undefined) {
+        return value ?? null
+    }
+    if (typeof value === 'string') {
+        return value.length > MAX_METADATA_STRING ? `${value.slice(0, MAX_METADATA_STRING)}…` : value
+    }
+    if (typeof value === 'number' || typeof value === 'boolean') {
+        return value
+    }
+    if (value instanceof Date) {
+        return value.toISOString()
+    }
+    if (depth >= MAX_METADATA_DEPTH) {
+        return '[truncated]'
+    }
+    if (Array.isArray(value)) {
+        return value.slice(0, MAX_METADATA_ITEMS).map((item) => sanitizeAuditValue(item, depth + 1))
+    }
+    if (typeof value === 'object') {
+        const output: Record<string, unknown> = {}
+        for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+            if (SENSITIVE_KEY_PATTERN.test(key)) {
+                output[key] = '[redacted]'
+            } else {
+                output[key] = sanitizeAuditValue(child, depth + 1)
+            }
+        }
+        return output
+    }
+    return '[unsupported]'
+}
+
+export function sanitizeAuditMetadata(metadata?: Record<string, unknown> | null): Record<string, unknown> | null {
+    if (!metadata) {
+        return null
+    }
+    return sanitizeAuditValue(metadata, 0) as Record<string, unknown>
+}
+
 export async function recordAuditLog(event: H3Event | null | undefined, input: AuditRecordInput): Promise<void> {
     const dataSource = await getDataSource()
     const repo = dataSource.getRepository(AuditLog)
@@ -21,8 +66,8 @@ export async function recordAuditLog(event: H3Event | null | undefined, input: A
     await repo.save(repo.create({
         actorId: input.actorId ?? null,
         targetUserId: input.targetUserId ?? null,
-        action: input.action,
-        metadata: input.metadata ?? null,
+        action: String(input.action || '').slice(0, 100),
+        metadata: sanitizeAuditMetadata(input.metadata),
         ipAddress,
         userAgent,
     }))

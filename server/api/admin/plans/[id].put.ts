@@ -4,6 +4,7 @@ import { Plan } from '@/server/entities/plan'
 import { createApiResponse } from '@/server/types/api'
 import { assertSameOrigin } from '@/server/utils/request'
 import { createLocalizedError, createLocalizedValidationError } from '@/server/utils/i18n'
+import { recordAuditLog } from '@/server/utils/audit'
 
 const planSchema = z.object({
     paymentChannel: z.string({ error: 'validation.invalidInput' }).default('afdian').optional(),
@@ -25,10 +26,11 @@ const planSchema = z.object({
 
 export default defineEventHandler(async (event) => {
     assertSameOrigin(event)
-    await requireAdmin(event)
+    const actor = await requireAdmin(event)
     try {
         const planId = getRouterParam(event, 'id')
-        const data = await planSchema.parseAsync(await readBody(event))
+        const rawBody = await readBody(event)
+        const data = await planSchema.parseAsync(rawBody)
         const dataSource = await getDataSource()
         const planRepository = dataSource.getRepository(Plan)
         const plan = await planRepository.findOneBy({ id: planId })
@@ -41,6 +43,11 @@ export default defineEventHandler(async (event) => {
             amount: data.amount?.toFixed(2),
             showAmount: data.showAmount?.toFixed(2),
             discount: data.discount?.toFixed(2),
+        })
+        await recordAuditLog(event, {
+            action: 'plan.update',
+            actorId: actor.id,
+            metadata: { planId: plan.id, changedFields: rawBody && typeof rawBody === 'object' ? Object.keys(rawBody) : Object.keys(data) },
         })
         return createApiResponse(plan)
     } catch (error) {

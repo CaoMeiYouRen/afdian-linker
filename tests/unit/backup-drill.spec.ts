@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { chmodSync, existsSync, mkdtempSync, readFileSync, rmdirSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { afterAll, describe, expect, it, vi } from 'vitest'
@@ -12,6 +12,7 @@ import {
     buildVerifyCommand,
     parseDatabaseUrl,
     redactDatabaseUrl,
+    redactSecrets,
     runBackupDrill,
 } from '../../scripts/migrations/backup-drill.mjs'
 
@@ -74,6 +75,8 @@ describe('数据库备份/恢复/校验演练命令封装', () => {
         expect(() => parseDatabaseUrl('postgres://u:p@localhost/db?sslmode=invalid')).toThrow(/不支持的 sslmode/)
         expect(() => parseDatabaseUrl('postgres://u:p@db.example.com/db')).toThrow(/必须显式设置 sslmode/)
         expect(() => parseDatabaseUrl('postgres://u:p@db.example.com/db?sslmode=disable')).toThrow(/sslmode 必须为 require/)
+        expect(parseDatabaseUrl('postgres://u:p@localhost.:5432/app').isLoopback).toBe(true)
+        expect(parseDatabaseUrl('postgres://u:p@db.example.com.:5432/app?sslmode=require').host).toBe('db.example.com')
         expect(parseDatabaseUrl(REMOTE_SOURCE)).toMatchObject({ isLoopback: false, sslMode: 'require' })
     })
 
@@ -81,6 +84,9 @@ describe('数据库备份/恢复/校验演练命令封装', () => {
         const redacted = redactDatabaseUrl(LOCAL_SOURCE)
         expect(redacted).toBe('localhost:5432/afdian (backup_user@)')
         expect(redacted).not.toContain('s3cret-pass')
+        expect(redactSecrets('postgres://u:p@ss@host/db password=abc')).toBe('postgres://<redacted>@host/db password=<redacted>')
+        expect(redactSecrets('postgres://:pass@host/db')).toBe('postgres://<redacted>@host/db')
+        expect(redactSecrets('postgresql://u:enc%40pass@host/db?password=secret')).toBe('postgresql://<redacted>@host/db?password=<redacted>')
     })
 
     it('默认只允许 loopback，远端需显式 allowRemote', () => {
@@ -127,6 +133,10 @@ describe('数据库备份/恢复/校验演练命令封装', () => {
         expect(() => buildDrillPlan({
             sourceDatabaseUrl: LOCAL_SOURCE,
             targetDatabaseUrl: 'postgres://u:p@127.0.0.1:5432/afdian',
+        })).toThrow(/不能与源数据库相同/)
+        expect(() => buildDrillPlan({
+            sourceDatabaseUrl: LOCAL_SOURCE,
+            targetDatabaseUrl: 'postgres://u:p@localhost.:5432/afdian',
         })).toThrow(/不能与源数据库相同/)
         const spawnImpl = vi.fn()
         const result = runBackupDrill({
@@ -257,14 +267,20 @@ describe('数据库备份/恢复/校验演练命令封装', () => {
             cleanup(existingPath)
         }
 
-        const nonPrivatePath = path.join(os.tmpdir(), `afdian-nonprivate-${process.pid}.sql`)
-        expect(() => runBackupDrill({
-            sourceDatabaseUrl: LOCAL_SOURCE,
-            targetDatabaseUrl: LOCAL_TARGET,
-            outputPath: nonPrivatePath,
-            yes: true,
-            spawnImpl: vi.fn(),
-        })).toThrow(/必须为私有目录/)
+        const nonPrivateDir = path.join(PRIVATE_DIR, 'non-private-dir')
+        mkdirSync(nonPrivateDir, { recursive: true })
+        chmodSync(nonPrivateDir, 0o755)
+        try {
+            expect(() => runBackupDrill({
+                sourceDatabaseUrl: LOCAL_SOURCE,
+                targetDatabaseUrl: LOCAL_TARGET,
+                outputPath: path.join(nonPrivateDir, 'backup.sql'),
+                yes: true,
+                spawnImpl: vi.fn(),
+            })).toThrow(/必须为私有目录/)
+        } finally {
+            rmdirSync(nonPrivateDir)
+        }
 
         const notEmptyPath = makeTempSqlPath('drill-not-empty')
         cleanup(notEmptyPath)

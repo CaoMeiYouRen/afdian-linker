@@ -22,7 +22,7 @@ function hasControlChars(value) {
 
 export function redactSecrets(text) {
     return String(text)
-        .replace(/(postgres(?:ql)?:\/\/[^:\s/@]*:)([^@\s/]+)(@)/gi, '$1<redacted>$3')
+        .replace(/(postgres(?:ql)?:\/\/)[^/\s]*@/gi, '$1<redacted>@')
         .replace(/(password=)([^&\s]+)/gi, '$1<redacted>')
 }
 
@@ -39,8 +39,9 @@ export function parseDatabaseUrl(rawUrl) {
     if (url.protocol !== 'postgres:' && url.protocol !== 'postgresql:') {
         throw new Error('仅支持 postgres:// 或 postgresql:// 连接 URL')
     }
+    const host = url.hostname.replace(/\.$/, '')
     const database = decodeURIComponent(url.pathname.replace(/^\//, ''))
-    if (!url.hostname || !database) {
+    if (!host || !database) {
         throw new Error('数据库连接 URL 需要包含主机与数据库名')
     }
     if (/[\s=&?#\\/]|:\/\//.test(database) || hasControlChars(database) || database.startsWith('-')) {
@@ -54,7 +55,7 @@ export function parseDatabaseUrl(rawUrl) {
     if (hasControlChars(username) || /\s/.test(username)) {
         throw new Error('数据库用户名不合法')
     }
-    const isLoopback = LOOPBACK_HOSTS.has(url.hostname)
+    const isLoopback = LOOPBACK_HOSTS.has(host)
     if (!isLoopback && sslMode && !REMOTE_STRICT_SSL_MODES.has(sslMode)) {
         throw new Error('远端数据库的 sslmode 必须为 require/verify-ca/verify-full')
     }
@@ -62,7 +63,7 @@ export function parseDatabaseUrl(rawUrl) {
         throw new Error('远端数据库必须显式设置 sslmode=require 或 verify-ca/verify-full')
     }
     return {
-        host: url.hostname,
+        host,
         port: url.port || '5432',
         username,
         password: decodeURIComponent(url.password || ''),
@@ -171,7 +172,7 @@ export function buildTargetEmptyCheckCommand({ databaseUrl, psqlPath = 'psql' } 
 }
 
 function sourceTargetKey(parsed) {
-    const host = parsed.isLoopback ? 'loopback' : parsed.host.toLowerCase().replace(/\.$/, '')
+    const host = parsed.isLoopback ? 'loopback' : parsed.host.toLowerCase()
     return `${host}:${parsed.port}/${parsed.database}`
 }
 

@@ -1,10 +1,10 @@
 # afdian-linker 规划待办（当前阶段与切片）
 
 > 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2、S3、S4、S5 与 S6 均已完成，**caomei-ui 迁移已收口**；Docker 原生多架构与工具链首批升级已推送。
-> **T1 安全加固与账号治理（2026-12-22 用户裁定）与 T2 工程与发布治理（2026-12-23 用户裁定）已完成**；用户裁定顺序为 T1→T2→T3→T4，**T3 暗色/i18n 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行）；T3 Phase D 暗色模式（D1–D4）与 i18n I1–I8b 已全部完成（T3 收口；en 人工审校与 T4 后续项已登记）；**T4 已于 2026-12-24 获用户授权启动，按切片推进（T4a、T4b 已完成，T4c–T4d 待后续）****。
+> **T1 安全加固与账号治理（2026-12-22 用户裁定）与 T2 工程与发布治理（2026-12-23 用户裁定）已完成**；用户裁定顺序为 T1→T2→T3→T4，**T3 暗色/i18n 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行）；T3 Phase D 暗色模式（D1–D4）与 i18n I1–I8b 已全部完成（T3 收口；en 人工审校已登记）；**T4 已于 2026-12-24 获用户授权启动并完成全部切片（T4a/T4b/T4c/T4d 已完成，T4 收口；生产 DB 窗口/发版/外部观测服务等人工项保留）****。
 > 详情见 [T1 方案](./2026-12-22-t1-security-better-auth-plan.md)、[T2 方案](./2026-12-23-t2-engineering-release-plan.md)、[技术栈文档](../tech-stack.md)。
 > 当前用户裁定：按方案 B 渐进迁移到 caomei-ui，最终移除 Vuetify 与 PrimeVue（已完成收口）；暗色/i18n 后置。
-> 下一阶段规划草案见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已实施，T3 方案 [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md) 已确认，Phase D 暗色模式与 i18n I1–I8b 已全部完成（T3 收口）；T4 已于 2026-12-24 获用户授权启动，方案见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)，按切片推进。
+> 下一阶段规划草案见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已实施，T3 方案 [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md) 已确认，Phase D 暗色模式与 i18n I1–I8b 已全部完成（T3 收口）；T4 已于 2026-12-24 获用户授权启动并完成 T4a–T4d（T4 收口），方案见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)。
 
 ## 已完成切片
 
@@ -149,17 +149,17 @@
 
 ## 当前阶段 — T4 数据迁移/测试/可访问性基线（2026-12-24 用户授权启动，横切）
 
-状态：**已启动（T4a、T4b、T4c 已完成，T4d 待后续；真实 DB 演练与 CI 资源待用户裁定）**；用户 2026-12-24 授权开始推进 T4；方案见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)。不自动发布/发包，不改 `AGENTS.md`（除非另行授权），不连接/修改生产数据库，不操作 GitHub PR/issue。
+状态：**已完成（T4a、T4b、T4c、T4d 全部完成，T4 收口；生产 DB 变更窗口/演练、真实发版、外部 APM/日志服务、用户 locale 字段等人工/后续项保留）**；用户 2026-12-24 授权开始推进 T4；方案见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)。不自动发布/发包，不改 `AGENTS.md`（除非另行授权），不连接/修改生产数据库，不操作 GitHub PR/issue。
 
 - [x] T4a 版本化迁移与备份/恢复/回滚演练（首切片已完成）：`scripts/migrations/{versions,migrate,backup-drill}.mjs`（`status/up/down/baseline`、`--dry-run`、`--yes`、checksum 漂移/未知迁移 fail-closed、advisory lock、逐迁移事务；backup-drill loopback 默认/远端 `--allow-remote --yes`/密码环境变量脱敏/源目标隔离）、`package.json` 脚本兼容保留 `db:migrate:t1`；单测 32 文件/177 例通过；安全加固（凭据仅环境变量/错误脱敏、loopback 别名归一化、目标空库校验、备份 0600/超时/失败清理、计划对象不携带密码、dbname/sslmode 校验）；dry-run/无 `--yes` 拒绝/远端拒绝日志与命令见 [T4 方案 §5](./2026-12-24-t4-testing-a11y-baseline-plan.md)；未连接真实数据库
 - [x] T4b 认证/订单 API 集成测试与关键 E2E（合成 fixture/假 DB，不连生产）：`tests/helpers/memory-db.ts`、`tests/integration/auth-security.spec.ts`、`tests/integration/order-lifecycle.spec.ts`、`tests/e2e/auth-order-flows.spec.ts`；覆盖注册/登录/枚举/封禁/改密/重置/登出/限流、订单创建篡改/隔离/公共 API/Webhook/同步/超时订单、中间件→路由 E2E；测试 35 文件/190 例通过；详见 [T4 方案 §7](./2026-12-24-t4-testing-a11y-baseline-plan.md)
 - [x] T4c axe/WCAG 自动化、移动/平板交互、en×暗色与完整 en 视觉/对比度矩阵：新增 `scripts/testing/a11y-audit.mjs` + `test:a11y`（axe-core@4.14.1 devDependency，本地运行；68 次 axe 扫描 0 violations、对比度矩阵最小 4.60、mobile 390/tablet 768 交互与无溢出/无错误）、`tests/unit/contrast.spec.ts` 对比度门禁；修复语言切换器/欢迎用户名/成功警告实心色/浅色渠道色/密码按钮 24px 目标并补页面标题；完整 zh/en × light/dark 72 张视觉基线连续两次 18/18 PASS；证据 `artifacts/ui-audit/t4c-a11y-responsive-audit.md/.json` + 截图；详见 [T4 方案 §8](./2026-12-24-t4-testing-a11y-baseline-plan.md)
-- [ ] T4d 性能预算与观测/审计日志基线
+- [x] T4d 性能预算与观测/审计日志基线：新增 `scripts/testing/perf-budget.mjs` + `test:perf`（本地 Chromium；public/JS/CSS/API/pages 全部通过，`artifacts/ui-audit/t4d-perf-budget.json`）、`docs/operations-observability.md`（预算表/观测/审计覆盖/日志脱敏约定）、`server/utils/audit.ts` 递归脱敏与方案 CRUD/超时订单/验证码清理/同步审计覆盖、`tests/unit/audit-log.spec.ts`；37 文件/194 例通过；外部 APM/付费日志/CI 浏览器性能门禁待后续裁定；详见 [T4 方案 §9](./2026-12-24-t4-testing-a11y-baseline-plan.md)
 - 待用户裁定：生产 DB 备份/变更窗口（真实恢复演练）、CI 浏览器/axe 资源与新增依赖、CI 集成测试 Postgres service、性能/观测工具与是否引入外部服务、用户 locale 偏好字段迁移等（见 T4 方案 §3）
 
 ## 下一阶段规划（T1/T2/T3 已完成；T4 已授权启动并按切片推进）
 
-- 现状/遗留/安全与体验盘点、T1–T4 候选、推荐组合与待裁定事项见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已完成；T3 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行），Phase D 暗色模式与 i18n I1–I8b 已全部完成（见 [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)），en 人工审校已登记清单；T4（数据迁移/测试/可访问性基线）已于 2026-12-24 获用户授权启动，方案见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)。
+- 现状/遗留/安全与体验盘点、T1–T4 候选、推荐组合与待裁定事项见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已完成；T3 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行），Phase D 暗色模式与 i18n I1–I8b 已全部完成（见 [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)），en 人工审校已登记清单；T4（数据迁移/测试/可访问性基线）已于 2026-12-24 完成全部切片（T4a–T4d），详见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md) 与 [观测基线](../operations-observability.md)。
 
 ## 跳过/待用户确认
 

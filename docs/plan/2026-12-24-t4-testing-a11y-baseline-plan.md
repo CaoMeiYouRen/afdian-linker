@@ -1,7 +1,7 @@
 # afdian-linker T4 数据迁移/测试/可访问性基线实施方案
 
 > 日期：2026-12-24
-> 状态：**用户 2026-12-24 授权开始推进 T4（横切阶段，原估 5–10 人日）；T4 已启动，按切片独立验收；T4a（迁移/备份/回滚）、T4b（认证/订单集成测试与关键 E2E）与 T4c（axe/WCAG、移动/平板、完整 4 矩阵视觉与对比度）已完成；T4d（性能预算/观测审计基线）与真实 DB 演练待后续；不自动发布/发包，不改 AGENTS.md（除非另行授权）**
+> 状态：**用户 2026-12-24 授权开始推进 T4（横切阶段，原估 5–10 人日）；T4 已启动，按切片独立验收；T4a（迁移/备份/回滚）、T4b（认证/订单集成测试与关键 E2E）、T4c（axe/WCAG、移动/平板、完整 4 矩阵视觉与对比度）与 T4d（性能预算/观测审计基线）已全部完成，T4 收口；真实生产 DB 变更窗口/演练与真实发版仍为人工/生产项；不自动发布/发包，不改 AGENTS.md（除非另行授权）**
 > 基线：`origin/master` `b99516e`（T1/T2/T3 及 i18n I1–I8b 已完成，工作区干净）
 > 关联：[todo.md](./todo.md)、[backlog.md](./backlog.md)、[规划索引](./README.md)、[下一阶段规划候选草案](./drafts/2026-12-22-next-stage-planning.md)、[T1 方案](./2026-12-22-t1-security-better-auth-plan.md)、[T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)、[视觉基线说明](../../tests/visual/README.md)
 
@@ -18,15 +18,15 @@
 | **T4a 版本化迁移与备份/恢复/回滚演练**（首个安全切片，已完成本地实现/单测/dry-run） | 新增 `scripts/migrations/versions.mjs` 版本注册（复用现有 T1 SQL 为 `001-t1-better-auth`）、`scripts/migrations/migrate.mjs`（`status`/`up`/`down`/`baseline`，`--dry-run`，真实执行需 `--yes`；`afdian_schema_migrations` 记录、checksum 防漂移、advisory lock、逐迁移事务）、`scripts/migrations/backup-drill.mjs`（pg_dump/psql 命令封装：默认只允许 loopback，远端需 `--allow-remote --yes`，密码仅走环境变量并脱敏，源/目标库不得相同，drill 步骤 precheck（目标空库）→backup→restore→verify）；补自动化单测（假 pg 客户端覆盖 up/幂等/drift/unknown/down/baseline/失败回滚/锁、backup-drill 安全校验/脱敏/步骤）；更新 `package.json` 脚本与运维说明 | `DATABASE_URL=<连接串> pnpm db:migrate up --dry-run` 输出迁移计划（`down`/`baseline`/`status` 同理；真实执行需 `--yes`；连接串仅通过 `DATABASE_URL` 环境变量提供）；单测覆盖 dry-run/事务回滚/校验和/回滚/基线/备份命令安全；现有 `db:migrate:t1` 行为与 T1 单测不回归；未连接任何真实数据库；Review Gate + security-guardian 通过 | 风险：与现有手工/同步 schema 冲突（通过 baseline 与 dry-run 缓解）、误操作生产（默认 loopback/`--yes`/不自动执行）、pg_dump 缺失（清晰报错）；回滚：新脚本独立提交，可删除/回退，不改旧 T1 脚本 | 1.0–1.5 人日（首切片先完成 runner + 命令封装 + 单测；真实 DB 备份/恢复演练需用户提供窗口与环境） |
 | **T4b 认证/订单 API 集成测试与关键 E2E**（已完成合成 fixture/mock 子集；真实 CI Postgres service/浏览器依赖待裁定） | 补齐登录/注册/登出/改密/订单创建/订单权限/Admin 权限/Webhook 等真实路由与数据库层集成测试；关键 E2E（认证、下单、后台治理）纳入可复现脚本；评估测试 DB 容器/CI 服务 | 恶意与正常路径覆盖并进 CI；无生产依赖；测试稳定可重复 | 需裁定 CI 是否加 Postgres service/浏览器成本；测试维护成本 | 1.5–2.5 人日 |
 | **T4c axe/WCAG、移动/平板交互、完整 en×暗色视觉/对比度矩阵**（已完成本地自动化与 4 矩阵基线；CI 浏览器/axe 成本默认不启用，本地可复现） | 引入 axe/WCAG 自动化（需确认依赖/CI 资源）、移动/平板交互探针；补齐 en×暗色与完整 en 18 页矩阵、浅色渠道/accent 对比度治理与阈值 | 可复现日志/阈值；关键页面无障碍/响应式/暗色通过；对比度残余清零或登记 | 需裁定新依赖（如 @axe-core/playwright）与 CI 浏览器开销；视觉基线更新纪律 | 1.5–3.0 人日 |
-| **T4d 性能预算与观测/审计日志基线** | 定义关键页面/API 性能预算与采集方式（本地/CI 可复现）、观测指标与审计日志基线（admin 审计覆盖、日志脱敏） | 基线报告与阈值；审计关键操作可追踪；不泄露敏感信息 | 需裁定 APM/观测工具与是否引入外部付费服务；避免过度工程 | 1.0–2.0 人日 |
+| **T4d 性能预算与观测/审计日志基线**（已完成本地基线/文档/审计覆盖与脱敏；外部 APM/日志服务未引入，待后续裁定） | 定义关键页面/API 性能预算与采集方式（本地/CI 可复现）、观测指标与审计日志基线（admin 审计覆盖、日志脱敏） | 基线报告与阈值；审计关键操作可追踪；不泄露敏感信息 | 需裁定 APM/观测工具与是否引入外部付费服务；避免过度工程 | 1.0–2.0 人日 |
 
 - **估算汇总**：T4 合计 5–10 人日（与原规划一致），逐切片独立评审与验收。
-- **当前进度**：T4a 首切片已完成无需生产 DB/外部付费服务的可验证部分（版本化 runner + 备份/恢复/回滚演练命令封装 + 自动化测试 + dry-run 验证）；T4b 已补齐认证/订单/公共 API/Webhook/后台治理集成测试与关键 E2E（内存 TypeORM 仓储替身 + 真实中间件/路由/本地化/限流，不连生产 DB、不打印 token/secret）；T4c 已完成 axe-core 本地自动化（68 扫描 0 violations）、对比度 token 修复与单元门禁、移动/平板交互验证、完整 zh/en × light/dark 4 矩阵 72 张视觉基线（连续两次全 PASS）；遵循用户 2026-12-24 “全部剩余非人工审查切片一次性推进”指示，新增 `axe-core@4.14.1`（MPL-2.0，devDependency 本地注入，不打入运行时/不加入 CI 以避免 Chromium 成本），未新增 CI 浏览器/axe 任务；T4d 性能/观测基线与真实生产/staging 备份演练、CI Postgres/浏览器服务按后续/裁定处理。
+- **当前进度**：T4a、T4b、T4c、T4d 全部完成（T4 收口）：T4a 迁移/备份演练脚本与单测；T4b 认证/订单集成测试与关键 E2E；T4c axe-core 本地自动化（68 扫描 0 violations）、对比度 token 修复与 4 矩阵 72 张视觉基线；T4d 性能预算脚本（`pnpm test:perf`，public/JS/CSS/API/pages 全部通过）、管理员审计覆盖与脱敏、观测基线文档 `docs/operations-observability.md`。遵循用户 2026-12-24 “全部剩余非人工审查切片一次性推进”指示，按推荐默认新增 `axe-core@4.14.1`（MPL-2.0，devDependency 本地注入），不引入外部 APM/日志服务，不把浏览器/axe/性能脚本加入 CI；真实生产 DB 变更窗口/演练、真实发版、外部观测付费服务及用户 locale 字段仍为人工/待裁定项。
 
 ## 3. 待用户裁定项
 
 1. **生产数据库备份/变更窗口**：是否安排 staging/生产的一次真实备份→迁移→回滚→恢复演练（需停机/维护窗口、备份保存位置与责任人）？在授权前不连接生产 DB、不执行真实迁移。
-2. **CI 浏览器与 axe 资源开销**：是否允许 CI 安装 Playwright Chromium 并将其纳入门禁（或仅本地/夜间运行）？是否允许新增 `@axe-core/playwright` 等 devDependency（需先确认版本与资源成本）？
+2. **CI 浏览器与 axe 资源开销（部分已决）**：按用户 2026-12-24 指示已采用本地推荐默认——新增 `axe-core@4.14.1`（MPL-2.0 devDependency）与本地 `test:a11y` 脚本，暂不把 Playwright/性能脚本加入 CI；后续是否将浏览器/性能门禁纳入 CI 或夜间任务待裁定。
 3. **集成测试数据库**：是否在 CI 增加 Postgres service container 运行迁移/API 集成测试，或保持 fake/mock + 本地可选真实 DB？
 4. **性能与观测工具**：性能预算采用 Lighthouse/自定义指标/仅构建体积与响应时间基线？是否需要外部 APM/日志服务（付费/隐私评估）或仅本地日志/审计基线？
 5. **用户 locale 偏好字段**：是否将语言偏好持久化到用户表（需迁移）？当前仅 cookie/URL 前缀，T3 已收口默认不强制。
@@ -77,5 +77,13 @@
 - 新增 `scripts/testing/a11y-audit.mjs` 与 `package.json` 脚本 `test:a11y`（需先 `pnpm build`，本地运行）：Playwright Chromium + 本地注入 `axe-core@4.14.1`（最小 devDependency，MPL-2.0，仅本地工具链）；对 light/dark × zh/en × 17 条关键路由执行 68 次 axe（wcag2a/2aa/21a/21aa/22aa）扫描，并输出 token 对比度矩阵、移动 390×844（light/zh）与平板 768×1024（dark/en）登录校验/导航抽屉/订单弹窗/无溢出/无 pageerror/console error 验证。
 - 修复可达性缺陷：语言切换器当前项改用主色前景色（消除 3.78/2.33 对比失败）；欢迎用户名改用 `--caomei-color-primary-text`；成功/警告实心 token 调深为 `#2e7d32`/`#b45309`（白字 ≥4.5:1）；浅色渠道品牌色统一到与暗色一致的 AA 对比值；登录/注册/重置密码的密码显隐按钮点击目标 16px→24px（WCAG 2.2 target-size）；为认证/公共/回调页补齐 `usePageSeo` 与默认标题。
 - 证据：`artifacts/ui-audit/t4c-a11y-responsive-audit.md/.json` 与 `screenshots/t4c-mobile-checkout-zh.png`、`t4c-tablet-orders-en-dark.png`；axe violations=0、contrastFailures=0、pageErrors=0、最小对比 4.60；`tests/unit/contrast.spec.ts` 在 CI 校验渠道/实心色 token 与 CSS 契约。
-- 视觉矩阵：新增 12 张 en 浅色（补齐 18 页）与 18 张 en 暗色基线，并对 42 张既有 zh 浅/暗基线做对比度/点击目标/标题变更归因更新；共 18×4=72 张基线，zh/en × light/dark 连续两次各 18/18 PASS、diffPixels=0（日志 `/tmp/opencode/t4c-vis-*-pass1/2.log`）；阈值未放宽；`tests/visual/README.md` 已记录。
+- 视觉矩阵：新增 12 张 en 浅色（补齐 18 页）与 18 张 en 暗色基线，并对 36 张 zh 浅/暗 + 6 张既有 en 浅色基线做对比度/点击目标/标题变更归因更新；共 18×4=72 张基线，zh/en × light/dark 连续两次各 18/18 PASS、diffPixels=0（日志 `/tmp/opencode/t4c-vis-*-pass1/2.log`）；阈值未放宽；`tests/visual/README.md` 已记录。
 - 决策/残余：按用户指示采用推荐默认（本地 axe 自动化、4 矩阵基线、对比度修复、axe-core 最小 devDependency），未把浏览器/axe 加入 CI（CI 成本待后续需要时再裁定）；T4d（性能预算与观测/审计基线）与真实 DB 演练待后续；人类审校/真实生产窗口/真实发版仍不在自动化范围。
+
+
+## 9. T4d 性能预算与观测/审计日志基线完成记录（2026-12-24）
+
+- 性能基线：新增 `scripts/testing/perf-budget.mjs` 与 `package.json` `test:perf`（需先 `pnpm build`，本地 Chromium，不加入 CI）；预算与实测：public 983,055 B ≤ 4 MiB、最大 JS 480,525 B ≤ 600 KiB、最大 CSS 50,185 B ≤ 80 KiB、公开 API p95 4.6–8.8 ms ≤ 250 ms、`/login` load 820 ms / `/about` 253 ms ≤ 3500 ms；输出 `artifacts/ui-audit/t4d-perf-budget.json` 与 `t4d-baseline-audit.md`（日志 `/tmp/opencode/t4d-perf1.log`）。
+- 观测/审计基线：新增 `docs/operations-observability.md`（性能预算表与复现、`/api/health`/限流/迁移状态观测、审计覆盖清单、日志脱敏与运维约定、外部 APM/保留周期残余）；`server/utils/audit.ts` 新增递归 `sanitizeAuditMetadata`（敏感键 redacted、字符串 512/数组 50/深度 4 截断）与 action/UA 截断；管理员方案 create/update/delete、超时订单、验证码清理、爱发电同步补充 `recordAuditLog`（角色/封禁原有审计保留）。
+- 测试：新增 `tests/unit/audit-log.spec.ts` 并更新 admin-api-i18n/order-lifecycle/boundary-api-i18n/order-api-i18n 断言；`pnpm test` 37 文件/194 例通过；lint/typecheck/build 通过。
+- 决策：按用户“全部剩余非人工审查切片一次性推进”采用默认——本地性能预算/axe 脚本、审计写入 + 脱敏、文档基线，不引入外部付费服务/APM，不将浏览器脚本纳入 CI。T4 至此全部切片完成；剩余人工/生产项：真实 DB 备份→迁移→回滚→恢复演练窗口与目标空库、真实发版、外部 APM/日志/告警/保留周期策略、用户 locale 偏好字段迁移、2FA/RBAC/OAuth 多身份等 T1 遗留候选。

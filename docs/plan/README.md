@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-**阶段 0 与 S1～S6 全部完成，caomei-ui 迁移已收口**（用户 2026-12-20 已裁定按方案 B 渐进迁移到 caomei-ui，最终移除 Vuetify 和 PrimeVue；暗色/i18n 后置）。所有页面/布局已迁移 caomei-ui，Vuetify/PrimeVue/`@mdi/font`/`primeicons` 依赖与配置已移除；Docker 原生多架构与工具链首批升级（Vitest 5/TS 6/ESLint 10/Stylelint 18）已完成并推送。**下一阶段规划已按用户裁定按 T1→T2→T3→T4 推进；T1 安全加固与账号治理（含 better-auth 实际引入）与 T2 工程与发布治理均已完成，T3 暗色/i18n 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐），Phase D 暗色模式（D1–D4）与 i18n I1–I8b 已全部完成（T3 收口）；T4 已于 2026-12-24 获用户授权启动（T4a 首切片已完成，T4b–T4d 待后续）**：详见 [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)、[T2 实施方案](./2026-12-23-t2-engineering-release-plan.md)、[T3 暗色/i18n 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)、[技术栈文档](../tech-stack.md)、[候选草案](./drafts/2026-12-22-next-stage-planning.md)、[todo.md](./todo.md) 与 [2026-12-20-caomei-ui-migration-plan.md](./2026-12-20-caomei-ui-migration-plan.md)。
+**阶段 0 与 S1～S6 全部完成，caomei-ui 迁移已收口**（用户 2026-12-20 已裁定按方案 B 渐进迁移到 caomei-ui，最终移除 Vuetify 和 PrimeVue；暗色/i18n 后置）。所有页面/布局已迁移 caomei-ui，Vuetify/PrimeVue/`@mdi/font`/`primeicons` 依赖与配置已移除；Docker 原生多架构与工具链首批升级（Vitest 5/TS 6/ESLint 10/Stylelint 18）已完成并推送。**下一阶段规划已按用户裁定按 T1→T2→T3→T4 推进；T1 安全加固与账号治理（含 better-auth 实际引入）与 T2 工程与发布治理均已完成，T3 暗色/i18n 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐），Phase D 暗色模式（D1–D4）与 i18n I1–I8b 已全部完成（T3 收口）；T4 已于 2026-12-24 获用户授权启动（T4a、T4b 已完成，T4c–T4d 待后续）**：详见 [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)、[T2 实施方案](./2026-12-23-t2-engineering-release-plan.md)、[T3 暗色/i18n 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)、[技术栈文档](../tech-stack.md)、[候选草案](./drafts/2026-12-22-next-stage-planning.md)、[todo.md](./todo.md) 与 [2026-12-20-caomei-ui-migration-plan.md](./2026-12-20-caomei-ui-migration-plan.md)。
 
 ## 候选池
 
@@ -16,7 +16,7 @@
 - [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)：下一阶段规划候选（现状/安全/测试/发布/体验盘点、T1–T4 候选与组合、推荐方案与待用户裁定事项；T1/T2 已裁定并完成，T3 Phase D 与 i18n I1–I8b 已完成（T3 收口），T4 已于 2026-12-24 获授权启动，见 [T4 方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)）。
 - [2026-12-22-t1-security-better-auth-plan.md](./2026-12-22-t1-security-better-auth-plan.md)：T1 安全加固与账号治理（better-auth 引入、迁移/回滚、验证与部署说明）。
 - [2026-12-23-t2-engineering-release-plan.md](./2026-12-23-t2-engineering-release-plan.md)：T2 工程与发布治理（CI 测试门禁、AGENTS/docs 同步、release 无新 tag 处理、Docker/README 策略、依赖清理与可选项取舍）。
-- [2026-12-24-t4-testing-a11y-baseline-plan.md](./2026-12-24-t4-testing-a11y-baseline-plan.md)：T4 数据迁移/认证订单集成测试/axe-WCAG-移动暗色视觉/性能观测基线实施方案（2026-12-24 用户授权启动，切片 T4a–T4d、验收/风险/估算与待裁定项；T4a 首切片已完成，T4b–T4d 待后续）。
+- [2026-12-24-t4-testing-a11y-baseline-plan.md](./2026-12-24-t4-testing-a11y-baseline-plan.md)：T4 数据迁移/认证订单集成测试/axe-WCAG-移动暗色视觉/性能观测基线实施方案（2026-12-24 用户授权启动，切片 T4a–T4d、验收/风险/估算与待裁定项；T4a、T4b 已完成，T4c–T4d 待后续）。
 - [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md)：T3 暗色模式与 i18n 实施方案草案（现状盘点、caomei-ui 能力核对、暗色/i18n 方案、分批与估算、待用户裁定；用户 2026-12-23 已确认，Phase D 与 i18n I1–I8b 已全部完成（I8b 随本批推送并监控 CI），T3 收口；en 人工审校见 [i18n 英文审校清单](../i18n-translation-review.md)，残余见 todo.md）。
 
 ## 迁移基线

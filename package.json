@@ -20,7 +20,10 @@
     "test:visual": "pnpm build && node scripts/testing/visual-baseline.mjs",
     "test:visual:update": "pnpm build && node scripts/testing/visual-baseline.mjs --update",
     "typecheck": "nuxt typecheck --noEmit",
-    "db:migrate:t1": "node scripts/migrations/migrate-t1-better-auth.mjs"
+    "db:migrate:t1": "node scripts/migrations/migrate-t1-better-auth.mjs",
+    "db:migrate": "node scripts/migrations/migrate.mjs",
+    "db:migrate:status": "node scripts/migrations/migrate.mjs status",
+    "db:backup:drill": "node scripts/migrations/backup-drill.mjs"
   },
   "dependencies": {
     "@auth0/auth0-vue": "^2.16.0",

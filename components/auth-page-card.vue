@@ -35,18 +35,18 @@ defineProps<{
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #1976D2 0%, #764ba2 100%);
+    background: var(--app-auth-background);
     padding: 20px;
     overflow-x: hidden;
 }
 
 .auth-page__card {
-    --caomei-card-radius: 16px;
-    --caomei-card-bg: color-mix(in srgb, var(--caomei-color-bg) 95%, transparent);
-    --caomei-card-shadow: var(--caomei-shadow-md);
+    --caomei-card-radius: var(--app-auth-card-radius);
+    --caomei-card-bg: var(--app-auth-card-bg);
+    --caomei-card-shadow: var(--app-auth-card-shadow);
 
     width: 100%;
-    max-width: 600px;
+    max-width: var(--app-auth-card-max-width);
     min-width: 320px;
     box-sizing: border-box;
     backdrop-filter: blur(10px);
@@ -58,7 +58,7 @@ defineProps<{
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 24px;
+    padding: var(--app-auth-header-padding);
     color: var(--caomei-color-text);
 }
 
@@ -70,7 +70,7 @@ defineProps<{
 
 .auth-page__title {
     margin: 0;
-    font-size: 22px;
+    font-size: var(--app-auth-title-size);
     font-weight: 700;
     line-height: 1.25;
 }
@@ -81,15 +81,8 @@ defineProps<{
     }
 
     .auth-page__card {
-        --caomei-card-radius: 0;
-        --caomei-card-shadow: none;
-
         max-width: 100vw;
         min-width: 0;
-    }
-
-    .auth-page__header {
-        padding: 16px 12px;
     }
 }
 </style>

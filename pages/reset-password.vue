@@ -164,7 +164,7 @@ async function handleSubmit() {
 .reset-form {
     --caomei-form-gap: 0;
     --caomei-font-size-md: 16px;
-    --caomei-control-height-md: 48px;
+    --caomei-control-height-md: var(--app-auth-control-height);
     --caomei-input-radius: 8px;
     --caomei-form-item-label-font-size: 14px;
     --caomei-form-item-label-line-height: 1.4;
@@ -177,22 +177,22 @@ async function handleSubmit() {
 .reset-body {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding: 0 24px;
+    gap: var(--app-auth-body-gap);
+    padding: var(--app-auth-body-padding);
 }
 
 .reset-actions {
-    padding: 16px 24px 0;
+    padding: var(--app-auth-actions-padding);
 }
 
 .reset-footer {
     display: flex;
     justify-content: center;
-    padding: 12px 24px 24px;
+    padding: var(--app-auth-footer-padding);
 }
 
 .reset-btn {
-    --caomei-button-height: 52px;
+    --caomei-button-height: var(--app-auth-button-height);
     --caomei-button-radius: 8px;
     --caomei-button-font-size: 16px;
     --caomei-button-padding-x: 16px;
@@ -204,23 +204,5 @@ async function handleSubmit() {
 .reset-link {
     --caomei-button-height: 36px;
     --caomei-button-padding-x: 12px;
-}
-
-@media (width <= 600px) {
-    .reset-body {
-        padding: 0 12px;
-    }
-
-    .reset-actions {
-        padding: 16px 12px 0;
-    }
-
-    .reset-footer {
-        padding: 8px 12px 16px;
-    }
-
-    .reset-btn {
-        --caomei-button-height: 44px;
-    }
 }
 </style>

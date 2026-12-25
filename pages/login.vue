@@ -319,18 +319,18 @@ function goToForgot() {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #1976D2 0%, #764ba2 100%);
+    background: var(--app-auth-background);
     padding: 20px;
     overflow-x: hidden;
 }
 
 .login-card {
-    --caomei-card-radius: 16px;
-    --caomei-card-bg: color-mix(in srgb, var(--caomei-color-bg) 95%, transparent);
-    --caomei-card-shadow: var(--caomei-shadow-md);
+    --caomei-card-radius: var(--app-auth-card-radius);
+    --caomei-card-bg: var(--app-auth-card-bg);
+    --caomei-card-shadow: var(--app-auth-card-shadow);
 
     width: 100%;
-    max-width: 600px;
+    max-width: var(--app-auth-card-max-width);
     min-width: 320px;
     box-sizing: border-box;
     backdrop-filter: blur(10px);
@@ -342,7 +342,7 @@ function goToForgot() {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 24px;
+    padding: var(--app-auth-header-padding);
     color: var(--caomei-color-text);
 }
 
@@ -353,7 +353,7 @@ function goToForgot() {
 
 .login-header__title {
     margin: 0;
-    font-size: 22px;
+    font-size: var(--app-auth-title-size);
     font-weight: 700;
     line-height: 1.25;
 }
@@ -361,7 +361,7 @@ function goToForgot() {
 .login-form {
     --caomei-form-gap: 0;
     --caomei-font-size-md: 16px;
-    --caomei-control-height-md: 48px;
+    --caomei-control-height-md: var(--app-auth-control-height);
     --caomei-input-radius: 8px;
     --caomei-form-item-label-font-size: 14px;
     --caomei-form-item-label-line-height: 1.4;
@@ -374,15 +374,15 @@ function goToForgot() {
 .login-body {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding: 0 24px;
+    gap: var(--app-auth-body-gap);
+    padding: var(--app-auth-body-padding);
 }
 
 .login-actions {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 16px 24px 0;
+    gap: var(--app-auth-actions-gap);
+    padding: var(--app-auth-actions-padding);
 }
 
 .login-footer {
@@ -390,12 +390,12 @@ function goToForgot() {
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 12px 24px 24px;
+    gap: var(--app-auth-footer-gap);
+    padding: var(--app-auth-footer-padding);
 }
 
 .login-btn {
-    --caomei-button-height: 52px;
+    --caomei-button-height: var(--app-auth-button-height);
     --caomei-button-radius: 8px;
     --caomei-button-font-size: 16px;
     --caomei-button-padding-x: 16px;
@@ -424,31 +424,8 @@ function goToForgot() {
     }
 
     .login-card {
-        --caomei-card-radius: 0;
-        --caomei-card-shadow: none;
-
         max-width: 100vw;
         min-width: 0;
-    }
-
-    .login-header {
-        padding: 16px 12px;
-    }
-
-    .login-body {
-        padding: 0 12px;
-    }
-
-    .login-actions {
-        padding: 16px 12px 0;
-    }
-
-    .login-footer {
-        padding: 8px 12px 16px;
-    }
-
-    .login-btn {
-        --caomei-button-height: 44px;
     }
 }
 </style>

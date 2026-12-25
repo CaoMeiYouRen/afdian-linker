@@ -61,6 +61,10 @@ await userStore.fetchUserInfo()
     position: static;
 }
 
+.blank-controls :deep(.caomei-language-switcher__current) {
+    color: var(--app-auth-control-fg);
+}
+
 @media (width <= 600px) {
     .blank-controls {
         top: 12px;

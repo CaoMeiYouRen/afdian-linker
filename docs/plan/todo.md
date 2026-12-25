@@ -157,6 +157,15 @@
 - [x] T4d 性能预算与观测/审计日志基线：新增 `scripts/testing/perf-budget.mjs` + `test:perf`（本地 Chromium；public/JS/CSS/API/pages 全部通过，`artifacts/ui-audit/t4d-perf-budget.json`）、`docs/operations-observability.md`（预算表/观测/审计覆盖/日志脱敏约定）、`server/utils/audit.ts` 递归脱敏与方案 CRUD/超时订单/验证码清理/同步审计覆盖、`tests/unit/audit-log.spec.ts`；37 文件/194 例通过；外部 APM/付费日志/CI 浏览器性能门禁待后续裁定；详见 [T4 方案 §9](./2026-12-24-t4-testing-a11y-baseline-plan.md)
 - 待用户裁定：生产 DB 备份/变更窗口（真实恢复演练）、CI 浏览器/axe 资源与新增依赖、CI 集成测试 Postgres service、性能/观测工具与是否引入外部服务、用户 locale 偏好字段迁移等（见 T4 方案 §3）
 
+## UI 修复切片 — 认证页桌面紧凑与暗色背景（2026-12-25）
+
+状态：**已完成**（用户 2026-12-25 反馈；按授权推送并监控 CI，不自动发布；不改认证/订单/API/Auth0/OAuth 行为与文案，不改 `AGENTS.md`）；详见 [认证页补丁记录](./2026-12-25-auth-ui-compact-dark-patch.md)。
+
+- [x] 桌面尺寸：`--app-auth-*` 主题 token 统一 `AuthPageCard`/`login.vue`/register/forgot/reset；卡片 `600→460px`、标题 `22→20px`、控件视觉 `46→42px`、主按钮 `52→46px`、header/body/footer 间距收紧；移动端 ≤600px 保持原有 48/44px 与全宽无圆角无阴影（移动浅色基线 0 diff）
+- [x] 暗色背景：移除两处硬编码浅色渐变，新增亮/显式暗/auto 暗 `--app-auth-background` 深色渐变 token、暗色卡片抬高表面与描边阴影 token、blank 布局语言切换器暗色前景 token
+- [x] 验证：typecheck/lint/lint:css/test（37 文件/197 例）/build 通过；`pnpm test:a11y` 68 扫描 0 violations；真实浏览器 80 矩阵通过（无溢出/截断/错误，对比度最低 4.6，焦点/错误/加载/OAuth/auto 暗色通过）；18 张受影响视觉基线归因更新，四矩阵连续两次 19/19 PASS；证据 `artifacts/ui-audit/auth-ui-2026-12-25-audit.json/.md` 与前后截图
+- [x] 独立 Review Gate Pass（2026-12-25 复审通过，含移动 auto 暗色阴影修复）；按授权提交推送并监控 CI（结果见任务汇报）
+
 ## 下一阶段规划（T1/T2/T3 已完成；T4 已授权启动并按切片推进）
 
 - 现状/遗留/安全与体验盘点、T1–T4 候选、推荐组合与待裁定事项见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已完成；T3 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行），Phase D 暗色模式与 i18n I1–I8b 已全部完成（见 [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)），en 人工审校已登记清单；T4（数据迁移/测试/可访问性基线）已于 2026-12-24 完成全部切片（T4a–T4d），详见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md) 与 [观测基线](../operations-observability.md)。

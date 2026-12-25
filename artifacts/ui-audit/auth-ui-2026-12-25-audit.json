@@ -1,0 +1,379 @@
+{
+  "generatedAt": "2026-12-25T12:57:17.838Z",
+  "matrices": [
+    {"locale":"zh-CN","theme":"light","viewport":"1440","route":"/login","cardW":460,"cardH":343,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"登录"},{"h":36,"w":154,"text":"没有账号？去注册"},{"h":36,"w":106,"text":"忘记密码？"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"1440","route":"/register","cardW":460,"cardH":588,"titleSize":"20px","inputHeights":[42,42,42,42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"注册"},{"h":36,"w":154,"text":"已有账号？去登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"1440","route":"/forgot-password","cardW":460,"cardH":258,"titleSize":"20px","inputHeights":[42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":46,"w":420,"text":"发送重置邮件"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"1440","route":"/reset-password?token=audit-token","cardW":460,"cardH":339,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"确认重置"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"1920","route":"/login","cardW":460,"cardH":343,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"登录"},{"h":36,"w":154,"text":"没有账号？去注册"},{"h":36,"w":106,"text":"忘记密码？"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"1920","route":"/register","cardW":460,"cardH":588,"titleSize":"20px","inputHeights":[42,42,42,42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"注册"},{"h":36,"w":154,"text":"已有账号？去登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"1920","route":"/forgot-password","cardW":460,"cardH":258,"titleSize":"20px","inputHeights":[42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":46,"w":420,"text":"发送重置邮件"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"1920","route":"/reset-password?token=audit-token","cardW":460,"cardH":339,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"确认重置"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"768","route":"/login","cardW":460,"cardH":343,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"登录"},{"h":36,"w":154,"text":"没有账号？去注册"},{"h":36,"w":106,"text":"忘记密码？"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"768","route":"/register","cardW":460,"cardH":588,"titleSize":"20px","inputHeights":[42,42,42,42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"注册"},{"h":36,"w":154,"text":"已有账号？去登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"768","route":"/forgot-password","cardW":460,"cardH":258,"titleSize":"20px","inputHeights":[42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":46,"w":420,"text":"发送重置邮件"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"768","route":"/reset-password?token=audit-token","cardW":460,"cardH":339,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"确认重置"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"390","route":"/login","cardW":374,"cardH":351,"titleSize":"22px","inputHeights":[46,46],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":350,"text":"登录"},{"h":36,"w":154,"text":"没有账号？去注册"},{"h":36,"w":106,"text":"忘记密码？"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"none","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"390","route":"/register","cardW":374,"cardH":620,"titleSize":"22px","inputHeights":[46,46,46,46,46],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":350,"text":"注册"},{"h":36,"w":154,"text":"已有账号？去登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"none","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"390","route":"/forgot-password","cardW":374,"cardH":258,"titleSize":"22px","inputHeights":[46],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":44,"w":350,"text":"发送重置邮件"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"none","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"390","route":"/reset-password?token=audit-token","cardW":374,"cardH":347,"titleSize":"22px","inputHeights":[46,46],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":350,"text":"确认重置"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"none","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"320","route":"/login","cardW":304,"cardH":351,"titleSize":"22px","inputHeights":[46,46],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":280,"text":"登录"},{"h":36,"w":154,"text":"没有账号？去注册"},{"h":36,"w":106,"text":"忘记密码？"}],"horizontalOverflow":false,"verticalOverflow":true,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"none","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"320","route":"/register","cardW":304,"cardH":620,"titleSize":"22px","inputHeights":[46,46,46,46,46],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":280,"text":"注册"},{"h":36,"w":154,"text":"已有账号？去登录"}],"horizontalOverflow":false,"verticalOverflow":true,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"none","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"320","route":"/forgot-password","cardW":304,"cardH":258,"titleSize":"22px","inputHeights":[46],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":44,"w":280,"text":"发送重置邮件"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":true,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"none","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"light","viewport":"320","route":"/reset-password?token=audit-token","cardW":304,"cardH":347,"titleSize":"22px","inputHeights":[46,46],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":280,"text":"确认重置"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":true,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"none","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"1440","route":"/login","cardW":460,"cardH":343,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"登录"},{"h":36,"w":154,"text":"没有账号？去注册"},{"h":36,"w":106,"text":"忘记密码？"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"1440","route":"/register","cardW":460,"cardH":588,"titleSize":"20px","inputHeights":[42,42,42,42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"注册"},{"h":36,"w":154,"text":"已有账号？去登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"1440","route":"/forgot-password","cardW":460,"cardH":258,"titleSize":"20px","inputHeights":[42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":46,"w":420,"text":"发送重置邮件"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"1440","route":"/reset-password?token=audit-token","cardW":460,"cardH":339,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"确认重置"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"1920","route":"/login","cardW":460,"cardH":343,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"登录"},{"h":36,"w":154,"text":"没有账号？去注册"},{"h":36,"w":106,"text":"忘记密码？"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"1920","route":"/register","cardW":460,"cardH":588,"titleSize":"20px","inputHeights":[42,42,42,42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"注册"},{"h":36,"w":154,"text":"已有账号？去登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"1920","route":"/forgot-password","cardW":460,"cardH":258,"titleSize":"20px","inputHeights":[42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":46,"w":420,"text":"发送重置邮件"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"1920","route":"/reset-password?token=audit-token","cardW":460,"cardH":339,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"确认重置"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"768","route":"/login","cardW":460,"cardH":343,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"登录"},{"h":36,"w":154,"text":"没有账号？去注册"},{"h":36,"w":106,"text":"忘记密码？"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"768","route":"/register","cardW":460,"cardH":588,"titleSize":"20px","inputHeights":[42,42,42,42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"注册"},{"h":36,"w":154,"text":"已有账号？去登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"768","route":"/forgot-password","cardW":460,"cardH":258,"titleSize":"20px","inputHeights":[42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":46,"w":420,"text":"发送重置邮件"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"768","route":"/reset-password?token=audit-token","cardW":460,"cardH":339,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"确认重置"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"390","route":"/login","cardW":374,"cardH":351,"titleSize":"22px","inputHeights":[46,46],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":350,"text":"登录"},{"h":36,"w":154,"text":"没有账号？去注册"},{"h":36,"w":106,"text":"忘记密码？"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"none","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"390","route":"/register","cardW":374,"cardH":620,"titleSize":"22px","inputHeights":[46,46,46,46,46],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":350,"text":"注册"},{"h":36,"w":154,"text":"已有账号？去登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"none","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"390","route":"/forgot-password","cardW":374,"cardH":258,"titleSize":"22px","inputHeights":[46],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":44,"w":350,"text":"发送重置邮件"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"none","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"390","route":"/reset-password?token=audit-token","cardW":374,"cardH":347,"titleSize":"22px","inputHeights":[46,46],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":350,"text":"确认重置"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"none","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"320","route":"/login","cardW":304,"cardH":351,"titleSize":"22px","inputHeights":[46,46],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":280,"text":"登录"},{"h":36,"w":154,"text":"没有账号？去注册"},{"h":36,"w":106,"text":"忘记密码？"}],"horizontalOverflow":false,"verticalOverflow":true,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"none","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"320","route":"/register","cardW":304,"cardH":620,"titleSize":"22px","inputHeights":[46,46,46,46,46],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":280,"text":"注册"},{"h":36,"w":154,"text":"已有账号？去登录"}],"horizontalOverflow":false,"verticalOverflow":true,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"none","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"320","route":"/forgot-password","cardW":304,"cardH":258,"titleSize":"22px","inputHeights":[46],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":44,"w":280,"text":"发送重置邮件"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":true,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"none","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"zh-CN","theme":"dark","viewport":"320","route":"/reset-password?token=audit-token","cardW":304,"cardH":347,"titleSize":"22px","inputHeights":[46,46],"buttons":[{"h":28,"w":106,"text":"中文（中国）"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":280,"text":"确认重置"},{"h":36,"w":90,"text":"返回登录"}],"horizontalOverflow":false,"verticalOverflow":true,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"none","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"1440","route":"/login","cardW":460,"cardH":343,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Sign in"},{"h":36,"w":200,"text":"No account yet? Sign up"},{"h":36,"w":154,"text":"Forgot password?"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"1440","route":"/register","cardW":460,"cardH":588,"titleSize":"20px","inputHeights":[42,42,42,42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Sign up"},{"h":36,"w":264,"text":"Already have an account? Sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"1440","route":"/forgot-password","cardW":460,"cardH":258,"titleSize":"20px","inputHeights":[42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":46,"w":420,"text":"Send reset email"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"1440","route":"/reset-password?token=audit-token","cardW":460,"cardH":339,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Reset password"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"1920","route":"/login","cardW":460,"cardH":343,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Sign in"},{"h":36,"w":200,"text":"No account yet? Sign up"},{"h":36,"w":154,"text":"Forgot password?"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"1920","route":"/register","cardW":460,"cardH":588,"titleSize":"20px","inputHeights":[42,42,42,42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Sign up"},{"h":36,"w":264,"text":"Already have an account? Sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"1920","route":"/forgot-password","cardW":460,"cardH":258,"titleSize":"20px","inputHeights":[42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":46,"w":420,"text":"Send reset email"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"1920","route":"/reset-password?token=audit-token","cardW":460,"cardH":339,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Reset password"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"768","route":"/login","cardW":460,"cardH":343,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Sign in"},{"h":36,"w":200,"text":"No account yet? Sign up"},{"h":36,"w":154,"text":"Forgot password?"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"768","route":"/register","cardW":460,"cardH":588,"titleSize":"20px","inputHeights":[42,42,42,42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Sign up"},{"h":36,"w":264,"text":"Already have an account? Sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"768","route":"/forgot-password","cardW":460,"cardH":258,"titleSize":"20px","inputHeights":[42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":46,"w":420,"text":"Send reset email"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"768","route":"/reset-password?token=audit-token","cardW":460,"cardH":339,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Reset password"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"rgba(0, 0, 0, 0.12) 0px 8px 24px 0px","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"390","route":"/login","cardW":374,"cardH":395,"titleSize":"22px","inputHeights":[46,46],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":350,"text":"Sign in"},{"h":36,"w":200,"text":"No account yet? Sign up"},{"h":36,"w":154,"text":"Forgot password?"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"none","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"390","route":"/register","cardW":374,"cardH":620,"titleSize":"22px","inputHeights":[46,46,46,46,46],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":350,"text":"Sign up"},{"h":36,"w":264,"text":"Already have an account? Sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"none","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"390","route":"/forgot-password","cardW":374,"cardH":258,"titleSize":"22px","inputHeights":[46],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":44,"w":350,"text":"Send reset email"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"none","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"390","route":"/reset-password?token=audit-token","cardW":374,"cardH":347,"titleSize":"22px","inputHeights":[46,46],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":350,"text":"Reset password"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"none","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"320","route":"/login","cardW":304,"cardH":395,"titleSize":"22px","inputHeights":[46,46],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":280,"text":"Sign in"},{"h":36,"w":200,"text":"No account yet? Sign up"},{"h":36,"w":154,"text":"Forgot password?"}],"horizontalOverflow":false,"verticalOverflow":true,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"none","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"320","route":"/register","cardW":304,"cardH":620,"titleSize":"22px","inputHeights":[46,46,46,46,46],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":280,"text":"Sign up"},{"h":36,"w":264,"text":"Already have an account? Sign in"}],"horizontalOverflow":false,"verticalOverflow":true,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"none","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"320","route":"/forgot-password","cardW":304,"cardH":258,"titleSize":"22px","inputHeights":[46],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":44,"w":280,"text":"Send reset email"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":true,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"none","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"light","viewport":"320","route":"/reset-password?token=audit-token","cardW":304,"cardH":347,"titleSize":"22px","inputHeights":[46,46],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":280,"text":"Reset password"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":true,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(25, 118, 210), rgb(118, 75, 162))","cardBg":"color(srgb 1 1 1 / 0.95)","cardShadow":"none","contrast":{"cardText":16.21,"button":4.6},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"1440","route":"/login","cardW":460,"cardH":343,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Sign in"},{"h":36,"w":200,"text":"No account yet? Sign up"},{"h":36,"w":154,"text":"Forgot password?"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"1440","route":"/register","cardW":460,"cardH":588,"titleSize":"20px","inputHeights":[42,42,42,42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Sign up"},{"h":36,"w":264,"text":"Already have an account? Sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"1440","route":"/forgot-password","cardW":460,"cardH":258,"titleSize":"20px","inputHeights":[42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":46,"w":420,"text":"Send reset email"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"1440","route":"/reset-password?token=audit-token","cardW":460,"cardH":339,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Reset password"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"1920","route":"/login","cardW":460,"cardH":343,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Sign in"},{"h":36,"w":200,"text":"No account yet? Sign up"},{"h":36,"w":154,"text":"Forgot password?"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"1920","route":"/register","cardW":460,"cardH":588,"titleSize":"20px","inputHeights":[42,42,42,42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Sign up"},{"h":36,"w":264,"text":"Already have an account? Sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"1920","route":"/forgot-password","cardW":460,"cardH":258,"titleSize":"20px","inputHeights":[42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":46,"w":420,"text":"Send reset email"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"1920","route":"/reset-password?token=audit-token","cardW":460,"cardH":339,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Reset password"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"768","route":"/login","cardW":460,"cardH":343,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Sign in"},{"h":36,"w":200,"text":"No account yet? Sign up"},{"h":36,"w":154,"text":"Forgot password?"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"768","route":"/register","cardW":460,"cardH":588,"titleSize":"20px","inputHeights":[42,42,42,42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Sign up"},{"h":36,"w":264,"text":"Already have an account? Sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"768","route":"/forgot-password","cardW":460,"cardH":258,"titleSize":"20px","inputHeights":[42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":46,"w":420,"text":"Send reset email"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"768","route":"/reset-password?token=audit-token","cardW":460,"cardH":339,"titleSize":"20px","inputHeights":[42,42],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":46,"w":420,"text":"Reset password"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"390","route":"/login","cardW":374,"cardH":395,"titleSize":"22px","inputHeights":[46,46],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":350,"text":"Sign in"},{"h":36,"w":200,"text":"No account yet? Sign up"},{"h":36,"w":154,"text":"Forgot password?"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"none","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"390","route":"/register","cardW":374,"cardH":620,"titleSize":"22px","inputHeights":[46,46,46,46,46],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":350,"text":"Sign up"},{"h":36,"w":264,"text":"Already have an account? Sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"none","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"390","route":"/forgot-password","cardW":374,"cardH":258,"titleSize":"22px","inputHeights":[46],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":44,"w":350,"text":"Send reset email"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"none","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"390","route":"/reset-password?token=audit-token","cardW":374,"cardH":347,"titleSize":"22px","inputHeights":[46,46],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":350,"text":"Reset password"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":false,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"none","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"320","route":"/login","cardW":304,"cardH":395,"titleSize":"22px","inputHeights":[46,46],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":280,"text":"Sign in"},{"h":36,"w":200,"text":"No account yet? Sign up"},{"h":36,"w":154,"text":"Forgot password?"}],"horizontalOverflow":false,"verticalOverflow":true,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"none","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"320","route":"/register","cardW":304,"cardH":620,"titleSize":"22px","inputHeights":[46,46,46,46,46],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":280,"text":"Sign up"},{"h":36,"w":264,"text":"Already have an account? Sign in"}],"horizontalOverflow":false,"verticalOverflow":true,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"none","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"320","route":"/forgot-password","cardW":304,"cardH":258,"titleSize":"22px","inputHeights":[46],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":44,"w":280,"text":"Send reset email"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":true,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"none","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true},
+    {"locale":"en","theme":"dark","viewport":"320","route":"/reset-password?token=audit-token","cardW":304,"cardH":347,"titleSize":"22px","inputHeights":[46,46],"buttons":[{"h":28,"w":127,"text":"American English"},{"h":28,"w":28,"text":""},{"h":24,"w":24,"text":""},{"h":24,"w":24,"text":""},{"h":44,"w":280,"text":"Reset password"},{"h":36,"w":130,"text":"Back to sign in"}],"horizontalOverflow":false,"verticalOverflow":true,"clippedLabels":[],"titleClipped":false,"bgImage":"linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))","cardBg":"color(srgb 0.0901961 0.0901961 0.101961 / 0.94)","cardShadow":"none","contrast":{"cardText":16.37,"button":7.73},"pageErrors":[],"passed":true}
+  ],
+  "states": {
+    "error": {
+      "messages": [
+        "用户名不能为空",
+        "密码不能为空"
+      ],
+      "cardH": 385,
+      "horizontalOverflow": false,
+      "focusInfo": {
+        "tag": "BUTTON",
+        "name": "language-switcher caomei-button caomei-button--ghost caomei-button--sm",
+        "outline": "solid 2px rgb(25, 118, 210)",
+        "boxShadow": "none",
+        "focusVisible": true
+      },
+      "inputFocus": {
+        "tag": "INPUT",
+        "name": "username",
+        "outline": "none 0px rgb(26, 26, 26)",
+        "boxShadow": "none",
+        "wrapperBoxShadow": "color(srgb 0.101961 0.101961 0.101961 / 0.12) 0px 0px 0px 2px",
+        "wrapperBorderColor": "rgb(26, 26, 26)",
+        "focusVisible": true
+      }
+    },
+    "loading": {
+      "disabled": true,
+      "ariaBusy": "true",
+      "spinner": true,
+      "btnH": 46,
+      "horizontalOverflow": false,
+      "pageErrors": []
+    },
+    "oauth": {
+      "enabled": true,
+      "providerName": "GitHub OAuth",
+      "buttons": [
+        {
+          "text": "Sign in",
+          "w": 420,
+          "h": 46,
+          "clipped": false
+        },
+        {
+          "text": "Sign in / sign up with GitHub OAuth",
+          "w": 420,
+          "h": 46,
+          "clipped": false
+        }
+      ],
+      "cardH": 399,
+      "horizontalOverflow": false,
+      "pageErrors": []
+    },
+    "autoDark1440": {
+      "htmlClass": "",
+      "dataScheme": "auto",
+      "bgImage": "linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))",
+      "cardBg": "color(srgb 0.0901961 0.0901961 0.101961 / 0.94)",
+      "cardShadow": "rgba(148, 163, 184, 0.2) 0px 0px 0px 1px, rgba(0, 0, 0, 0.55) 0px 20px 48px 0px",
+      "cardRadius": "16px",
+      "cardW": 460,
+      "horizontalOverflow": false
+    },
+    "autoDark390": {
+      "htmlClass": "",
+      "dataScheme": "auto",
+      "bgImage": "linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))",
+      "cardBg": "color(srgb 0.0901961 0.0901961 0.101961 / 0.94)",
+      "cardShadow": "none",
+      "cardRadius": "0px",
+      "cardW": 374,
+      "horizontalOverflow": false
+    },
+    "autoDark320": {
+      "htmlClass": "",
+      "dataScheme": "auto",
+      "bgImage": "linear-gradient(135deg, rgb(11, 18, 32), rgb(20, 26, 51) 55%, rgb(36, 20, 63))",
+      "cardBg": "color(srgb 0.0901961 0.0901961 0.101961 / 0.94)",
+      "cardShadow": "none",
+      "cardRadius": "0px",
+      "cardW": 304,
+      "horizontalOverflow": false
+    }
+  },
+  "screenshots": [
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/after-forgot-1440-zh-dark.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/after-login-1920-en-dark.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/after-login-dark.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/after-login-en-dark.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/after-login-mobile-dark.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/after-login.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/after-register-1920-zh-light.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/after-register-320-en-dark.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/after-register-en-dark.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/after-register.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/after-reset-1440-en-light.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/before-login-dark.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/before-login-en-dark.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/before-login-mobile-dark.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/before-login.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/before-register-en-dark.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/before-register.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/state-login-auto-dark-mobile.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/state-login-auto-dark-zh.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/state-login-error-zh-light.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/state-login-focus-zh-light.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/state-login-loading-zh-light.png",
+    "artifacts/ui-audit/screenshots/auth-ui-2026-12-25/state-login-oauth-en-dark.png"
+  ],
+  "summary": {
+    "matrixEntries": 80,
+    "failedMatrices": 0,
+    "clippedLabelEntries": 0,
+    "overflowEntries": 0,
+    "pageErrorEntries": 0,
+    "minCardTextContrast": 16.21,
+    "minButtonContrast": 4.6,
+    "desktopCardWidths": [
+      460
+    ],
+    "mobileCardWidths": [
+      374,
+      304
+    ],
+    "oauthButtons": 2,
+    "oauthButtonsClipped": 0,
+    "axeScans": 68,
+    "axeViolations": 0,
+    "mobileAutoDarkShadow": "none / none",
+    "mobileAutoDarkRadius": "0px / 0px"
+  },
+  "beforeAfter": {
+    "light-1440/login": {
+      "before": {
+        "cardW": 600,
+        "cardH": 387,
+        "buttonH": 52,
+        "buttonW": 552,
+        "inputH": 46
+      },
+      "after": {
+        "cardW": 460,
+        "cardH": 343,
+        "buttonH": 46,
+        "buttonW": 420,
+        "inputH": 42
+      }
+    },
+    "light-1440/register": {
+      "before": {
+        "cardW": 600,
+        "cardH": 656,
+        "buttonH": 52,
+        "buttonW": 552,
+        "inputH": 46
+      },
+      "after": {
+        "cardW": 460,
+        "cardH": 588,
+        "buttonH": 46,
+        "buttonW": 420,
+        "inputH": 42
+      }
+    },
+    "light-1440/forgot-password": {
+      "before": {
+        "cardW": 600,
+        "cardH": 294,
+        "buttonH": 52,
+        "buttonW": 552,
+        "inputH": 46
+      },
+      "after": {
+        "cardW": 460,
+        "cardH": 258,
+        "buttonH": 46,
+        "buttonW": 420,
+        "inputH": 42
+      }
+    },
+    "light-1440/reset-password?token=audit-token": {
+      "before": {
+        "cardW": 600,
+        "cardH": 383,
+        "buttonH": 52,
+        "buttonW": 552,
+        "inputH": 46
+      },
+      "after": {
+        "cardW": 460,
+        "cardH": 339,
+        "buttonH": 46,
+        "buttonW": 420,
+        "inputH": 42
+      }
+    },
+    "light-390/login": {
+      "before": {
+        "cardW": 374,
+        "cardH": 351,
+        "buttonH": 44,
+        "buttonW": 350,
+        "inputH": 46
+      },
+      "after": {
+        "cardW": 374,
+        "cardH": 351,
+        "buttonH": 44,
+        "buttonW": 350,
+        "inputH": 46
+      }
+    },
+    "light-390/register": {
+      "before": {
+        "cardW": 374,
+        "cardH": 620,
+        "buttonH": 44,
+        "buttonW": 350,
+        "inputH": 46
+      },
+      "after": {
+        "cardW": 374,
+        "cardH": 620,
+        "buttonH": 44,
+        "buttonW": 350,
+        "inputH": 46
+      }
+    },
+    "light-320/register": {
+      "before": {
+        "cardW": 304,
+        "cardH": 620,
+        "buttonH": 44,
+        "buttonW": 280,
+        "inputH": 46
+      },
+      "after": {
+        "cardW": 304,
+        "cardH": 620,
+        "buttonH": 44,
+        "buttonW": 280,
+        "inputH": 46
+      }
+    },
+    "dark-1440/login": {
+      "before": {
+        "cardW": 600,
+        "cardH": 387,
+        "buttonH": 52,
+        "buttonW": 552,
+        "inputH": 46
+      },
+      "after": {
+        "cardW": 460,
+        "cardH": 343,
+        "buttonH": 46,
+        "buttonW": 420,
+        "inputH": 42
+      }
+    },
+    "dark-1440/register": {
+      "before": {
+        "cardW": 600,
+        "cardH": 656,
+        "buttonH": 52,
+        "buttonW": 552,
+        "inputH": 46
+      },
+      "after": {
+        "cardW": 460,
+        "cardH": 588,
+        "buttonH": 46,
+        "buttonW": 420,
+        "inputH": 42
+      }
+    },
+    "dark-390/login": {
+      "before": {
+        "cardW": 374,
+        "cardH": 351,
+        "buttonH": 44,
+        "buttonW": 350,
+        "inputH": 46
+      },
+      "after": {
+        "cardW": 374,
+        "cardH": 351,
+        "buttonH": 44,
+        "buttonW": 350,
+        "inputH": 46
+      }
+    }
+  }
+}

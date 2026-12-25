@@ -21,6 +21,7 @@
 
 ## 迁移基线
 
+- [2026-12-25-auth-ui-compact-dark-patch.md](./2026-12-25-auth-ui-compact-dark-patch.md)：认证页桌面紧凑尺寸与暗色主题背景补丁记录（UI 修复切片，2026-12-25）。
 - [tests/visual/README.md](../../tests/visual/README.md)：迁移前视觉基线说明、覆盖范围、可复现命令与更新纪律。
 
 ## 约定

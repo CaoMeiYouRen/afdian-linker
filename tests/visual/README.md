@@ -90,6 +90,13 @@
 4. 更新后连续运行两次 `pnpm test:visual` 必须全 PASS（本阶段已实测 18/18、0 diff 连续两次）；
 5. 不得用覆盖基线或放宽阈值掩盖回归；阈值（`maxDiffPixels=100`、单通道差 >16 计入差异）不得为让测试变绿而调整。
 
+## 2026-12-25 认证页紧凑与暗色背景补丁
+
+- 变动：桌面认证卡片与控件收紧（460px 卡片、20px 标题、44px 控件、46px 主按钮），移动端通过主题移动 token 保持原有尺寸；认证背景改用 `--app-auth-background` 亮/暗/auto 主题 token，暗色卡片使用抬高表面与描边阴影；blank 布局语言切换器暗色前景修复。
+- 基线更新：仅更新受影响 18 张（`login`/`register`/`forgot-password`/`reset-password` 的 zh/en × light/dark 共 16 张 + `login-mobile-dark`/`login-mobile-en-dark` 2 张）；`login-mobile`/`login-mobile-en` 浅色保持 0 diff。
+- 归因：浅色桌面差异像素 71,776–164,110（bbox 仅卡片区域）；暗色 1,051,868–1,182,385（背景、卡片表面与语言切换器全视口）；移动暗色 180,294–196,750。更新后 zh/en × light/dark 四矩阵连续两次 19/19 PASS（18 用例 + theme tokens）。
+- 证据：`artifacts/ui-audit/auth-ui-2026-12-25-audit.md`、`artifacts/ui-audit/screenshots/auth-ui-2026-12-25/`；方案记录见 [2026-12-25-auth-ui-compact-dark-patch.md](../../docs/plan/2026-12-25-auth-ui-compact-dark-patch.md)。
+
 ## 阶段 0 运行记录
 
 - 构建：`pnpm build` 成功（构建产物 `.output/`，脚本运行的是最新构建，而非旧产物）；

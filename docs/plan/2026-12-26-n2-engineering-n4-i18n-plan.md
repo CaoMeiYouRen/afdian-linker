@@ -22,10 +22,15 @@
 | **N2-4 依赖/Docker/Actions 后续治理** | Sentry 11/TypeORM 1.1.4 大版本兼容评估与分步升级；陈旧 PR #417/#353 处理；Docker 基础镜像 digest/非 root/HEALTHCHECK；其余 Actions 钉定复核 | 每项单独评估/提交/回滚；大版本升级须兼容测试+产物冒烟；Docker 需 amd64/arm64 构建与运行冒烟；外部 PR 处理须用户授权 | 大版本/PR 处理需用户授权与 registry 可达性；`#417/#353` 为外部陈旧 PR；本轮未授权，不合并/关闭/升级 | 风险：大版本破坏运行/类型、Docker 固定 digest 拉取失败；**放弃条件**：上游不兼容/无 registry/用户未授权则保留现状并登记 | **跳过/待裁定**（本轮仅登记） |
 | **N4-1 en-US 人工审校落地** | 按 `docs/i18n-translation-review.md` 逐项确认术语/语法/长度并同步 JSON 与服务端镜像；en 视觉子集验证 | 审校清单有确认人逐项勾选；`pnpm test`（i18n parity）与 en 视觉子集通过；无截断/无未翻译 key | 需人工审校资源与术语确认（AI 初稿不能替代人工确认）；本轮不代替人工确认 | 风险：人工延迟/译文变动导致基线更新；**放弃条件**：无人工审校资源则保持草稿与默认 zh-CN | **跳过/待人工**（本轮不伪造审校） |
 | **N4-2 用户 locale 偏好字段（设计/契约）** | 起草 locale 偏好持久化设计契约（字段、API/SSR 读取、cookie 回退、迁移与回滚、接口边界）；**不实施 schema/迁移/DB 变更** | 设计文档明确字段/接口/迁移 dry-run 与回滚/兼容策略；若用户未确认则不进入实现 | 需用户确认是否接受 schema 迁移与迁移窗口；本轮只做设计/契约（如推进） | 风险：迁移影响登录/SSR 语言回退；**放弃条件**：用户不接受迁移则继续 cookie/URL 前缀 | **设计/契约候选**（待确认） |
-| **N4-3 caomei-ui 上游缺口复测** | 对当前安装 `caomei-ui@1.9.0` 及本仓页面用法复测既有缺口（Switch loading、Textarea counter、ProgressSpinner 任意 size、Dialog busy、Toast 去重、reduced-motion/DataTable 等），只读记录仍存/已修复/不适用与建议，不改下游仓库、不引入 fork/桥接 | 复测报告逐项有当前版本证据（文件/组件源码/属性检查）与结论；不改运行代码；必要时仅更新候选/文档；独立 Review Gate Pass | 只读本仓与 `node_modules/caomei-ui@1.9.0`；不依赖外部网络/凭据 | 风险：上游版本/文档与安装包不一致，结论需注明版本；**放弃条件**：无法确认上游发布状态则标注待核，不修改本仓实现 | **待推进（非外部依赖，优先）** |
+| **N4-3 caomei-ui 上游缺口复测** | 对当前安装 `caomei-ui@1.9.0` 及本仓页面用法复测既有缺口（Switch loading、Textarea counter、ProgressSpinner 任意 size、Dialog busy、Toast 去重、reduced-motion/DataTable 等），只读记录仍存/已修复/不适用与建议，不改下游仓库、不引入 fork/桥接 | 复测报告逐项有当前版本证据（文件/组件源码/属性检查）与结论；不改运行代码；必要时仅更新候选/文档；独立 Review Gate Pass | 只读本仓与 `node_modules/caomei-ui@1.9.0`；不依赖外部网络/凭据 | 风险：上游版本/文档与安装包不一致，结论需注明版本；**放弃条件**：无法确认上游发布状态则标注待核，不修改本仓实现 | **已完成（2026-12-26）** |
 | **N4-4 小型 UI 收口（由 N4-3/审校决定）** | 仅对 N4-3 或 en 审校确认的低风险缺陷做最小修复；UI 改动必须真实浏览器验证并留存证据，不批量更新基线 | 真实浏览器/a11y/视觉归因证据齐全；质量门与 Review Gate Pass | 依赖 N4-3/N4-1 结论；无明确缺陷则不扩大范围 | 风险：无依据扩范围/基线漂移；**放弃条件**：无确认缺陷或预算不足则不实施 | **按需（不默认启动）** |
 
-### 2.1 已执行记录 — N2-1 CI 工程门禁加固（2026-12-26）
+### 2.1 已执行记录 — N4-3 caomei-ui 上游缺口只读复测（2026-12-26）
+
+- 复测报告：[caomei-ui-gap-recheck-2026-12-26.md](../../artifacts/ui-audit/caomei-ui-gap-recheck-2026-12-26.md)，基于安装包 `caomei-ui@1.9.0` 与当前页面用法，逐项记录 N2/N3/N4/N10/N11/N13/N7 的现状证据与结论（N2/N3/N4/N10/N11 仍待上游；N13 部分覆盖/具体上游修复待核；N7 待核；本仓保留现有 workaround/CSS 变量，不新增桥接）。
+- 未修改运行代码/视觉基线/下游仓库；Review Gate Pass（2026-12-26）。
+
+### 2.2 已执行记录 — N2-1 CI 工程门禁加固（2026-12-26）
 
 - `.github/workflows/test.yml` 增加顶层 `permissions: contents: read`，checkout 设置 `persist-credentials: false`；三个 `uses` 与 `release.yml`/`docker.yml` 保持一致 SHA 注释：`actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1`、`pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1`、`actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0`；触发条件未改。
 - 验收：YAML 解析通过；三组 Action SHA 与 `release.yml`/`docker.yml` 完全一致；本地质量门（ESLint/Stylelint/typecheck/Vitest/build/lint-md）通过；独立 Review Gate Pass（2026-12-26，含 persist-credentials 复核）。

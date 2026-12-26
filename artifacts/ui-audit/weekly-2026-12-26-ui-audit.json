@@ -1,0 +1,399 @@
+{
+  "generatedAt": "2026-12-26T07:02:19Z",
+  "auditDate": "2026-12-26",
+  "auditDepth": "deep",
+  "auditBaseCommit": "079f34f99fe2f6b917eea0ca3b066065794be998",
+  "securityFixCommit": "6b2e084c223f3c2629ca88b52afaa9e754e07e3b",
+  "qualityGates": {
+    "preFix": {
+      "eslint": "pass",
+      "stylelint": "pass",
+      "typecheck": "pass",
+      "test": "37 files / 197 tests pass",
+      "build": "pass",
+      "lintMd": "16 docs / 0 errors"
+    },
+    "postFix": {
+      "eslint": "pass",
+      "stylelint": "pass",
+      "typecheck": "pass",
+      "test": "38 files / 198 tests pass",
+      "build": "pass"
+    }
+  },
+  "visualMatrices": [
+    {
+      "theme": "light",
+      "locale": "zh-CN",
+      "pass": 19,
+      "fail": 0
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "pass": 19,
+      "fail": 0
+    },
+    {
+      "theme": "dark",
+      "locale": "zh-CN",
+      "pass": 19,
+      "fail": 0
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "pass": 19,
+      "fail": 0
+    }
+  ],
+  "a11y": {
+    "axeScans": 68,
+    "violations": 0,
+    "contrastFailures": 0,
+    "pageErrors": 0,
+    "tokenContrastMin": 4.6,
+    "tokenContrastMax": 21,
+    "responsive": [
+      {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "locale": "zh-CN",
+        "passed": true,
+        "routeCount": 6
+      },
+      {
+        "name": "tablet",
+        "width": 768,
+        "height": 1024,
+        "theme": "dark",
+        "locale": "en",
+        "passed": true,
+        "routeCount": 6
+      }
+    ]
+  },
+  "perfRuns": {
+    "initial": {
+      "passed": false,
+      "failed": [
+        {
+          "name": "page:/login",
+          "actual": 1212,
+          "budget": 3500,
+          "unit": "ms(load)",
+          "pass": false
+        }
+      ],
+      "pages": [
+        {
+          "route": "/login",
+          "ttfbMs": 899,
+          "dclMs": 1211,
+          "loadMs": 1212,
+          "resourceBytes": 678142,
+          "responseStatus": 200,
+          "pass": false
+        },
+        {
+          "route": "/about",
+          "ttfbMs": 153,
+          "dclMs": 459,
+          "loadMs": 460,
+          "resourceBytes": 646876,
+          "responseStatus": 200,
+          "pass": true
+        }
+      ],
+      "api": [
+        {
+          "endpoint": "/api/health",
+          "p95Ms": 13.5,
+          "status": 200,
+          "pass": true
+        },
+        {
+          "endpoint": "/api/auth/oauth-config",
+          "p95Ms": 9.8,
+          "status": 200,
+          "pass": true
+        },
+        {
+          "endpoint": "/api/auth/auth0-connections",
+          "p95Ms": 19.7,
+          "status": 200,
+          "pass": true
+        }
+      ],
+      "output": [
+        {
+          "name": "publicBytes",
+          "actual": 984716,
+          "budget": 4194304,
+          "unit": "bytes",
+          "pass": true
+        },
+        {
+          "name": "maxJsChunkBytes",
+          "actual": 480525,
+          "budget": 614400,
+          "unit": "bytes",
+          "pass": true,
+          "file": ".output/public/_nuxt/BeCdOf_Y.js"
+        },
+        {
+          "name": "maxCssChunkBytes",
+          "actual": 52191,
+          "budget": 81920,
+          "unit": "bytes",
+          "pass": true,
+          "file": ".output/public/_nuxt/entry.DzB2kYHT.css"
+        }
+      ]
+    },
+    "rerun1": {
+      "passed": true,
+      "failed": [],
+      "pages": [
+        {
+          "route": "/login",
+          "ttfbMs": 425,
+          "dclMs": 649,
+          "loadMs": 654,
+          "resourceBytes": 678142,
+          "responseStatus": 200,
+          "pass": true
+        },
+        {
+          "route": "/about",
+          "ttfbMs": 88,
+          "dclMs": 303,
+          "loadMs": 304,
+          "resourceBytes": 646876,
+          "responseStatus": 200,
+          "pass": true
+        }
+      ],
+      "api": [
+        {
+          "endpoint": "/api/health",
+          "p95Ms": 17.2,
+          "status": 200,
+          "pass": true
+        },
+        {
+          "endpoint": "/api/auth/oauth-config",
+          "p95Ms": 3.5,
+          "status": 200,
+          "pass": true
+        },
+        {
+          "endpoint": "/api/auth/auth0-connections",
+          "p95Ms": 16,
+          "status": 200,
+          "pass": true
+        }
+      ],
+      "output": [
+        {
+          "name": "publicBytes",
+          "actual": 984716,
+          "budget": 4194304,
+          "unit": "bytes",
+          "pass": true
+        },
+        {
+          "name": "maxJsChunkBytes",
+          "actual": 480525,
+          "budget": 614400,
+          "unit": "bytes",
+          "pass": true,
+          "file": ".output/public/_nuxt/BeCdOf_Y.js"
+        },
+        {
+          "name": "maxCssChunkBytes",
+          "actual": 52191,
+          "budget": 81920,
+          "unit": "bytes",
+          "pass": true,
+          "file": ".output/public/_nuxt/entry.DzB2kYHT.css"
+        }
+      ]
+    },
+    "rerun2": {
+      "passed": true,
+      "failed": [],
+      "pages": [
+        {
+          "route": "/login",
+          "ttfbMs": 540,
+          "dclMs": 774,
+          "loadMs": 776,
+          "resourceBytes": 678142,
+          "responseStatus": 200,
+          "pass": true
+        },
+        {
+          "route": "/about",
+          "ttfbMs": 124,
+          "dclMs": 364,
+          "loadMs": 364,
+          "resourceBytes": 646876,
+          "responseStatus": 200,
+          "pass": true
+        }
+      ],
+      "api": [
+        {
+          "endpoint": "/api/health",
+          "p95Ms": 19,
+          "status": 200,
+          "pass": true
+        },
+        {
+          "endpoint": "/api/auth/oauth-config",
+          "p95Ms": 28.5,
+          "status": 200,
+          "pass": true
+        },
+        {
+          "endpoint": "/api/auth/auth0-connections",
+          "p95Ms": 24.9,
+          "status": 200,
+          "pass": true
+        }
+      ],
+      "output": [
+        {
+          "name": "publicBytes",
+          "actual": 984716,
+          "budget": 4194304,
+          "unit": "bytes",
+          "pass": true
+        },
+        {
+          "name": "maxJsChunkBytes",
+          "actual": 480525,
+          "budget": 614400,
+          "unit": "bytes",
+          "pass": true,
+          "file": ".output/public/_nuxt/BeCdOf_Y.js"
+        },
+        {
+          "name": "maxCssChunkBytes",
+          "actual": 52191,
+          "budget": 81920,
+          "unit": "bytes",
+          "pass": true,
+          "file": ".output/public/_nuxt/entry.DzB2kYHT.css"
+        }
+      ]
+    },
+    "final": {
+      "passed": true,
+      "failed": [],
+      "pages": [
+        {
+          "route": "/login",
+          "ttfbMs": 592,
+          "dclMs": 867,
+          "loadMs": 868,
+          "resourceBytes": 678142,
+          "responseStatus": 200,
+          "pass": true
+        },
+        {
+          "route": "/about",
+          "ttfbMs": 110,
+          "dclMs": 316,
+          "loadMs": 317,
+          "resourceBytes": 646876,
+          "responseStatus": 200,
+          "pass": true
+        }
+      ],
+      "api": [
+        {
+          "endpoint": "/api/health",
+          "p95Ms": 13.8,
+          "status": 200,
+          "pass": true
+        },
+        {
+          "endpoint": "/api/auth/oauth-config",
+          "p95Ms": 15.8,
+          "status": 200,
+          "pass": true
+        },
+        {
+          "endpoint": "/api/auth/auth0-connections",
+          "p95Ms": 16,
+          "status": 200,
+          "pass": true
+        }
+      ],
+      "output": [
+        {
+          "name": "publicBytes",
+          "actual": 984716,
+          "budget": 4194304,
+          "unit": "bytes",
+          "pass": true
+        },
+        {
+          "name": "maxJsChunkBytes",
+          "actual": 480525,
+          "budget": 614400,
+          "unit": "bytes",
+          "pass": true,
+          "file": ".output/public/_nuxt/BeCdOf_Y.js"
+        },
+        {
+          "name": "maxCssChunkBytes",
+          "actual": 52191,
+          "budget": 81920,
+          "unit": "bytes",
+          "pass": true,
+          "file": ".output/public/_nuxt/entry.DzB2kYHT.css"
+        }
+      ]
+    }
+  },
+  "probe": {
+    "commit": "6b2e084c223f3c2629ca88b52afaa9e754e07e3b",
+    "checks": 88,
+    "failed": 0,
+    "overflowEntries": 0,
+    "pageErrorEntries": 0,
+    "matrix": "11 routes x 320/1920 x light/dark x zh-CN/en"
+  },
+  "findings": [
+    {
+      "id": "UI-W01",
+      "severity": "warning",
+      "status": "deferred",
+      "summary": "a11y 响应式抽屉断言吞错与 t4c-mobile-checkout-zh 截图命名延迟修正（T4c 已知）"
+    },
+    {
+      "id": "UI-W02",
+      "severity": "warning",
+      "status": "deferred",
+      "summary": "首次 fresh-build perf /login TTFB 899ms 超 800ms 预算，后三次 425/540/592ms 通过；阈值未放宽"
+    },
+    {
+      "id": "UI-S01",
+      "severity": "suggest",
+      "status": "deferred",
+      "summary": "认证/布局 min-height:100vh 可考虑 dvh/svh"
+    },
+    {
+      "id": "UI-S02",
+      "severity": "suggest",
+      "status": "deferred",
+      "summary": "1920/320/auto 暗色无固定像素基线，仅探针/专项脚本覆盖"
+    }
+  ],
+  "conclusion": "Pass"
+}

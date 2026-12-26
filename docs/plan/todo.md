@@ -185,6 +185,14 @@
 - 质量门：`pnpm run lint`、`pnpm run typecheck`、`pnpm test`、`pnpm build`；UI 改动须真实浏览器验证并保留截图证据。
 - 独立 Review Gate Pass；中文 Conventional Commit，单批 ≤10 文件、新增 <800 行；不批量删除；push 与 CI 监控仅按用户授权对已完成提交和审核的改动执行，不手动触发 Release/npm 发布，不合并/关闭 PR/issue。
 
+## 周期审计记录
+
+### 2026-12-26 周回归 / UI 审计 / 安全审计
+
+- 结论：周回归质量门（ESLint/Stylelint 无 `--fix`、typecheck、测试 38 文件/198 例、build、lint-md 16 文档 0 error）通过；**UI 审计 Pass（deep）**：72 张视觉基线四矩阵各 19/19 PASS、68 次 axe 扫描 0 violations、对比度 4.60–21、响应式 390/768 通过、88 项真实浏览器探针 0 失败、性能预算最终通过（首次 `/login` TTFB 899 ms 单次超 800 预算，后三次 425/540/592 ms 通过，登记 UI-W02 deferred，未改阈值）；**安全审计 Pass**：`pnpm audit` 0（full/prod）、Dependabot open 0、密钥扫描 0、鉴权/权限/同源/限流/审计脱敏/配置 fail-fast 核对通过；低风险修复 `6b2e084 fix(security): 增加基础安全响应头`（Review Gate Pass，curl/单测/a11y/四矩阵视觉复验通过）；SEC-W02（AGENTS 未声明审计策略，本轮按约束未改）、SEC-W03（Code Scanning API 404，发布门禁 fail-closed）、SEC-W04（Dockerfile latest 未钉定，T2 既有）及 SEC-S01–S04 已登记 deferred/open。
+- 证据：[UI 审计报告](../../artifacts/ui-audit/weekly-2026-12-26-ui-audit.md) / [JSON](../../artifacts/ui-audit/weekly-2026-12-26-ui-audit.json)、[安全审计报告](../../artifacts/security-audit/2026-12-26-security-audit.md) / [JSON](../../artifacts/security-audit/2026-12-26-security-audit.json)；原始日志 `/tmp/opencode/weekly-2026-12-26/`（不纳入提交）。
+- 发布状态：未 push、未发布、未触发 release、未打 tag；正式发版仍需用户人工确认并按发布门禁完成 git log 审计与 SEC-W03/SEC-W04 处置确认。
+
 ## 相关链接
 
 - [规划文档索引](./README.md)

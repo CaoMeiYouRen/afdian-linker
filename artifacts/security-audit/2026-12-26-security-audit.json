@@ -1,0 +1,224 @@
+{
+  "generatedAt": "2026-12-26T07:02:19Z",
+  "auditDate": "2026-12-26",
+  "auditBaseCommit": "079f34f99fe2f6b917eea0ca3b066065794be998",
+  "fixCommit": "6b2e084c223f3c2629ca88b52afaa9e754e07e3b",
+  "tierAssessment": {
+    "recommended": "important",
+    "reason": "public-web + auth/session + orders/payment + email + admin",
+    "agentsAuditPolicyDeclared": false,
+    "note": "AGENTS.md 未声明审计策略，按 constraints 未修改"
+  },
+  "dependencyAudit": {
+    "full": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0
+      },
+      "dependencies": 836,
+      "devDependencies": 634,
+      "optionalDependencies": 300,
+      "totalDependencies": 1676
+    },
+    "prod": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0
+      },
+      "dependencies": 808,
+      "devDependencies": 0,
+      "optionalDependencies": 234,
+      "totalDependencies": 1042
+    },
+    "defaultRegistryNote": "npmmirror audit endpoint unavailable; used --registry=https://registry.npmjs.org"
+  },
+  "github": {
+    "dependabot": {
+      "open": 0,
+      "dismissed": 0,
+      "fixedPageCount": 100,
+      "note": "fixed list capped at per_page=100 first page only (not paginated)"
+    },
+    "codeScanning": {
+      "status": 404,
+      "message": "no analysis found",
+      "failClosed": true,
+      "note": "gh CLI also reported admin:repo_hook scope requirement"
+    },
+    "openPrs": [
+      {
+        "number": 545,
+        "title": "build(deps): bump @sentry/nuxt from 10.73.0 to 11.28.0",
+        "mergeable": "MERGEABLE",
+        "updatedAt": "2026-12-23T13:48:10Z"
+      },
+      {
+        "number": 544,
+        "title": "build(deps): bump typeorm from 0.3.31 to 1.1.4",
+        "mergeable": "MERGEABLE",
+        "updatedAt": "2026-12-23T13:47:55Z"
+      },
+      {
+        "number": 417,
+        "title": "build(deps-dev): bump @nuxt/eslint from 1.16.0 to 1.17.0",
+        "mergeable": "CONFLICTING",
+        "updatedAt": "2026-11-15T19:53:59Z"
+      },
+      {
+        "number": 353,
+        "title": "build(deps-dev): bump typescript from 5.9.3 to 6.0.3",
+        "mergeable": "CONFLICTING",
+        "updatedAt": "2026-09-03T20:09:36Z"
+      }
+    ],
+    "recentRuns": [
+      {
+        "name": "Test",
+        "headSha": "7c0229665ff4000ef7a5543869edf32db80f865a",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/CaoMeiYouRen/afdian-linker/actions/runs/51789704872"
+      },
+      {
+        "name": "Publish Docker Image",
+        "headSha": "7c0229665ff4000ef7a5543869edf32db80f865a",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/CaoMeiYouRen/afdian-linker/actions/runs/51789704881"
+      },
+      {
+        "name": "Publish Docker Image",
+        "headSha": "8cc1a578918bc59e8bdd94c5193bca3f1b2de664",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/CaoMeiYouRen/afdian-linker/actions/runs/51605212212"
+      },
+      {
+        "name": "Test",
+        "headSha": "8cc1a578918bc59e8bdd94c5193bca3f1b2de664",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/CaoMeiYouRen/afdian-linker/actions/runs/51605212138"
+      }
+    ]
+  },
+  "secretScan": {
+    "trackedPrivateKeys": 0,
+    "awsKeyPatterns": 0,
+    "githubTokenPatterns": 0,
+    "trackedEnvFiles": [
+      ".env.example"
+    ]
+  },
+  "headers": {
+    "before": {
+      "login200": [
+        "content-type",
+        "x-powered-by",
+        "date",
+        "connection",
+        "content-length"
+      ],
+      "health200": [
+        "content-type",
+        "date",
+        "connection",
+        "content-length"
+      ],
+      "unauthorized401": [
+        "x-content-type-options: nosniff",
+        "x-frame-options: DENY",
+        "referrer-policy: no-referrer",
+        "content-security-policy: script-src 'none'; frame-ancestors 'none'"
+      ]
+    },
+    "after": {
+      "login200": {
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin"
+      },
+      "health200": {
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin"
+      },
+      "oauthConfig200": {
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin"
+      },
+      "orders401": {
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "no-referrer",
+        "content-security-policy": "script-src 'none'; frame-ancestors 'none'"
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "SEC-W01",
+      "severity": "warning",
+      "cwe": "CWE-693",
+      "status": "verified",
+      "summary": "200 响应缺少基础安全头；修复 6b2e084 添加 nosniff/DENY/strict-origin-when-cross-origin，不含 CSP；curl+单测+Review Gate 验证"
+    },
+    {
+      "id": "SEC-W02",
+      "severity": "warning",
+      "status": "deferred",
+      "summary": "AGENTS.md 未声明审计策略（应 important/weekly）；需用户授权修改，本轮不改 AGENTS"
+    },
+    {
+      "id": "SEC-W03",
+      "severity": "warning",
+      "status": "deferred",
+      "summary": "Code Scanning API 404/no analysis；发布门禁 fail-closed，需启用 CodeQL/SARIF 或人工替代"
+    },
+    {
+      "id": "SEC-W04",
+      "severity": "warning",
+      "status": "deferred",
+      "summary": "Dockerfile base image latest 未钉定 digest/非 root/HEALTHCHECK（T2 既有）"
+    },
+    {
+      "id": "SEC-S01",
+      "severity": "suggest",
+      "status": "open",
+      "summary": "test.yml 建议显式 permissions: contents: read"
+    },
+    {
+      "id": "SEC-S02",
+      "severity": "suggest",
+      "status": "open",
+      "summary": "本地 a11y/visual 脚本继承环境与硬编码占位 JWT 密钥，后续对齐 perf-budget"
+    },
+    {
+      "id": "SEC-S03",
+      "severity": "suggest",
+      "status": "open",
+      "summary": "Webhook token query 兼容与 WebhookLog PII 保留/脱敏策略"
+    },
+    {
+      "id": "SEC-S04",
+      "severity": "suggest",
+      "status": "open",
+      "summary": "HSTS/Permissions-Policy 在反代层配置；CSP 后续评估"
+    }
+  ],
+  "releaseGate": {
+    "pushed": false,
+    "released": false,
+    "tagged": false,
+    "releaseTriggered": false,
+    "status": "尚未触发 release；正式发版需用户人工确认并完成 git log 审计；SEC-W03/SEC-W04 需先处置或书面确认"
+  },
+  "conclusion": "Pass"
+}

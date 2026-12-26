@@ -1,8 +1,8 @@
 # afdian-linker 下一阶段规划评估草案（2026-12-26）
 
 > 日期：2026-12-26
-> 状态：**下一阶段规划评估草案（docs-only；待用户裁定，不创建/启动阶段，不修改 todo 当前阶段，不改代码/配置/依赖/DB，不改 AGENTS.md，不 push/发布/触发 release）**。
-> 基线：`master` HEAD `7c02296`（与 `origin/master` 同步，工作区干净）；最近 CI（`7c02296`）：Test `51789704872` success、Publish Docker Image `51789704881` success；Dependabot open 0；Code Scanning API 返回 404（仓库尚无分析结果）；GitHub open PR 4 个（其中 2 个大版本 dependabot：Sentry 11/TypeORM 1.1.4；2 个陈旧重复 PR：#417 @nuxt/eslint、#353 TypeScript，当前主分支已含对应版本）。
+> 状态：**规划评估记录（用户 2026-12-26 通过 `dec_f0987720` 选择组合 A：N2+N4 并立项；N1/N3 未纳入/未授权；实施方案见 [2026-12-26-n2-engineering-n4-i18n-plan.md](../2026-12-26-n2-engineering-n4-i18n-plan.md)；本草案保留为评估与待裁定记录）**。
+> 基线：`master` HEAD `7c02296`（评估时基线快照；现状见 [N2+N4 实施方案](../2026-12-26-n2-engineering-n4-i18n-plan.md)）；最近 CI（`7c02296`）：Test `51789704872` success、Publish Docker Image `51789704881` success；Dependabot open 0；Code Scanning API 返回 404（仓库尚无分析结果）；GitHub open PR 4 个（其中 2 个大版本 dependabot：Sentry 11/TypeORM 1.1.4；2 个陈旧重复 PR：#417 @nuxt/eslint、#353 TypeScript，当前主分支已含对应版本）。
 > 前置阶段：阶段 0/S1–S6、T1–T4 已全部收口；2026-12-25 认证页 UI 补丁（`1633468..7c02296`）已验证推送。本草案不替代任何阶段方案，只登记下一阶段候选与待裁定项。
 
 ## 1. 结论摘要

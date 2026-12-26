@@ -1,0 +1,51 @@
+# afdian-linker 下一阶段实施方案 — 组合 A（N2 工程门禁与依赖治理 + N4 国际化与体验收口）
+
+> 日期：2026-12-26
+> 状态：**已立项（用户 2026-12-26 通过收件箱决策卡 `dec_f0987720` 选择组合 A：N2+N4；按切片推进）**
+> 基线：`master` HEAD `0ff9a51`（父 `6b2e084`，再前 `079f34f`；本地 `origin/master` 为 `7c02296`，ahead 3，工作区干净；本阶段不自动 push/发布/触发 release/打 tag）
+> 前置：阶段 0/S1–S6、T1–T4、2026-12-25 UI 补丁、2026-12-26 周回归/UI/安全审计均已完成；规划评估见 [2026-12-26-next-stage-planning.md](./drafts/2026-12-26-next-stage-planning.md)。
+> 范围边界：**仅推进组合 A（N2 + N4）**；N1 账号治理（2FA/RBAC/OAuth 多身份/用户删除）与 N3 生产运维/外部观测（外部 APM/日志/告警、真实 DB 备份恢复演练）**未纳入/未授权**。涉及付费外部服务、CI 成本/账户设置、DB 破坏性变更、真实凭据/生产数据、人工审校确认、外部 PR 合并/关闭等需用户裁定的项目跳过并登记，不阻塞其他条目。不改 `AGENTS.md`、不改下游仓库、不自动发布/打 tag/触发 release、不自动 push。
+
+## 1. 现状与依据
+
+- 质量基线：`pnpm test` 38 文件/198 例（2026-12-26 安全头修复后）；`pnpm run typecheck`、ESLint/Stylelint（无 `--fix`）、`pnpm build`、lint-md 通过；CI `Test` / `Publish Docker Image` 在 `7c02296` success。
+- UI/安全基线：72 张 zh/en × light/dark 视觉基线四矩阵各 19/19 PASS；68 次 axe 扫描 0 violations；对比度 4.60–21；真实浏览器探针 88 项通过；性能预算通过（首次 `/login` TTFB 单次抖动已登记 UI-W02）；安全审计 Pass（基础安全响应头已由 `6b2e084` 加固；Code Scanning 404 与 Dockerfile latest 等已登记 deferred）。
+- 规划依据：[2026-12-26-next-stage-planning.md](./drafts/2026-12-26-next-stage-planning.md) §3–§6；审计依据：[weekly-2026-12-26-ui-audit.md](../../artifacts/ui-audit/weekly-2026-12-26-ui-audit.md)、[2026-12-26-security-audit.md](../../artifacts/security-audit/2026-12-26-security-audit.md)。
+
+## 2. 切片与可证伪验收
+
+| 切片 | 范围 | 可证伪验收 | 依赖/前置 | 风险与放弃条件 | 状态 |
+|:---|:---|:---|:---|:---|:---|
+| **N2-1 CI 工程门禁加固** | `.github/workflows/test.yml`：补充最小权限 `permissions: contents: read`；将 `actions/checkout` / `pnpm/action-setup` / `actions/setup-node` 从版本 tag 钉定为与 `release.yml` 一致的具体 commit SHA（保留版本注释）；不新增/触发 `workflow_dispatch`、不触发 release | YAML 可解析且 workflow 结构有效；三个 Action SHA 与 `docker.yml`/`release.yml` 已钉定版本一致；本地质量门（lint/stylelint/typecheck/test/build/lint-md）通过；独立 Review Gate Pass；不引入新成本/凭据 | 无外部依赖；仅本地配置修改与静态验证（不 push 故不触发 CI/workflow） | 风险：SHA 版本与注释不一致会降低可维护性；**放弃条件**：若无法验证 SHA 对应版本或误改触发条件则回退至 tag 并登记 | **待推进（首个切片）** |
+| **N2-2 CI Postgres service 集成测试** | 在 CI Test job 增加固定版本 Postgres service，空库执行迁移并跑真实 DB 集成测试，保留本地 fake/mock 快测 | 新 CI run 日志显示 Postgres service/迁移/集成测试通过且总时长不超过约定阈值；失败有本地复现命令 | **需用户裁定 CI 成本/时长/账户设置**；本轮未授权，不实施 | 风险：CI 时长/稳定性/成本；**放弃条件**：成本或时长超限则保留本地脚本 | **跳过/待用户裁定** |
+| **N2-3 浏览器/性能/axe/视觉门禁接入** | 将 `test:visual`/`test:a11y`/`test:perf` 或 nightly 接入 CI，上传证据并对失败阻断/告警 | 受控 workflow 运行成功并产出证据；连续 3 次稳定；不超过约定 minutes | **需用户裁定 CI 成本/时长/账户设置**；本轮未授权，不实施 | 风险：浏览器安装/运行成本与抖动；**放弃条件**：成本或稳定性不达阈值则保持本地脚本 | **跳过/待用户裁定** |
+| **N2-4 依赖/Docker/Actions 后续治理** | Sentry 11/TypeORM 1.1.4 大版本兼容评估与分步升级；陈旧 PR #417/#353 处理；Docker 基础镜像 digest/非 root/HEALTHCHECK；其余 Actions 钉定复核 | 每项单独评估/提交/回滚；大版本升级须兼容测试+产物冒烟；Docker 需 amd64/arm64 构建与运行冒烟；外部 PR 处理须用户授权 | 大版本/PR 处理需用户授权与 registry 可达性；`#417/#353` 为外部陈旧 PR；本轮未授权，不合并/关闭/升级 | 风险：大版本破坏运行/类型、Docker 固定 digest 拉取失败；**放弃条件**：上游不兼容/无 registry/用户未授权则保留现状并登记 | **跳过/待裁定**（本轮仅登记） |
+| **N4-1 en-US 人工审校落地** | 按 `docs/i18n-translation-review.md` 逐项确认术语/语法/长度并同步 JSON 与服务端镜像；en 视觉子集验证 | 审校清单有确认人逐项勾选；`pnpm test`（i18n parity）与 en 视觉子集通过；无截断/无未翻译 key | 需人工审校资源与术语确认（AI 初稿不能替代人工确认）；本轮不代替人工确认 | 风险：人工延迟/译文变动导致基线更新；**放弃条件**：无人工审校资源则保持草稿与默认 zh-CN | **跳过/待人工**（本轮不伪造审校） |
+| **N4-2 用户 locale 偏好字段（设计/契约）** | 起草 locale 偏好持久化设计契约（字段、API/SSR 读取、cookie 回退、迁移与回滚、接口边界）；**不实施 schema/迁移/DB 变更** | 设计文档明确字段/接口/迁移 dry-run 与回滚/兼容策略；若用户未确认则不进入实现 | 需用户确认是否接受 schema 迁移与迁移窗口；本轮只做设计/契约（如推进） | 风险：迁移影响登录/SSR 语言回退；**放弃条件**：用户不接受迁移则继续 cookie/URL 前缀 | **设计/契约候选**（待确认） |
+| **N4-3 caomei-ui 上游缺口复测** | 对当前安装 `caomei-ui@1.9.0` 及本仓页面用法复测既有缺口（Switch loading、Textarea counter、ProgressSpinner 任意 size、Dialog busy、Toast 去重、reduced-motion/DataTable 等），只读记录仍存/已修复/不适用与建议，不改下游仓库、不引入 fork/桥接 | 复测报告逐项有当前版本证据（文件/组件源码/属性检查）与结论；不改运行代码；必要时仅更新候选/文档；独立 Review Gate Pass | 只读本仓与 `node_modules/caomei-ui@1.9.0`；不依赖外部网络/凭据 | 风险：上游版本/文档与安装包不一致，结论需注明版本；**放弃条件**：无法确认上游发布状态则标注待核，不修改本仓实现 | **待推进（非外部依赖，优先）** |
+| **N4-4 小型 UI 收口（由 N4-3/审校决定）** | 仅对 N4-3 或 en 审校确认的低风险缺陷做最小修复；UI 改动必须真实浏览器验证并留存证据，不批量更新基线 | 真实浏览器/a11y/视觉归因证据齐全；质量门与 Review Gate Pass | 依赖 N4-3/N4-1 结论；无明确缺陷则不扩大范围 | 风险：无依据扩范围/基线漂移；**放弃条件**：无确认缺陷或预算不足则不实施 | **按需（不默认启动）** |
+
+## 3. 推进顺序与门禁
+
+1. **N2-1 CI 工程门禁加固**（首个可落地切片，无外部依赖）：只改 `test.yml` 权限与 Action SHA 钉定；静态校验 YAML/SHA 一致性；运行质量门；独立 Review Gate Pass；本地中文 Conventional Commit。
+2. **N4-3 caomei-ui 上游缺口复测**（只读、无外部依赖）：输出逐项复测结论；如发现需本仓最小修复的确认缺陷，按 N4-4 走真实浏览器验证与 Review Gate；否则仅文档登记。
+3. N4-2 只做设计/契约（不触碰 DB/迁移），等待用户确认；N4-1 等待人工审校资源；N2-2/N2-3 等待 CI 成本与账户设置裁定；N2-4 等待用户授权与 registry 可达性。
+4. N1/N3 未纳入本阶段；如后续用户另行立项再启动，不发散到本阶段。
+
+质量门：ESLint、Stylelint、typecheck、Vitest、build、文档 lint-md；涉及 UI 时执行真实浏览器/axe/视觉证据；每切片独立 Review Gate Pass；本地中文 Conventional Commit（每批 ≤10 文件/≤800 行，无 `!`/`BREAKING CHANGE`/`Breaking-Review`）；不 push/发布/触发 release/打 tag；不改 `AGENTS.md`。
+
+## 4. 风险与回滚
+
+- N2-1 仅改 CI 配置：回滚为单文件 revert；不改运行时/发布触发条件。若 SHA 版本与现有 workflow 不一致，回退到原 tag 并登记待核。
+- N2 后续 CI service/浏览器门禁会引入成本与时长风险，未获明确裁定前不实施；Docker/大版本依赖需单独评估与回滚路径。
+- N4 文档与只读复测不改运行时；若 N4-4 需 UI 改动，按 UI 规范真实浏览器验证并保留 before/after；不确定项登记 deferred/待核，不伪造审校结论。
+- 本阶段不处理 `AGENTS.md` 审计策略声明（待用户授权，见 SEC-W02）。
+
+## 5. 相关链接
+
+- [下一阶段规划评估草案（2026-12-26）](./drafts/2026-12-26-next-stage-planning.md)
+- [当前待办](./todo.md)
+- [候选池](./backlog.md)
+- [2026-12-26 UI 审计报告](../../artifacts/ui-audit/weekly-2026-12-26-ui-audit.md)
+- [2026-12-26 安全审计报告](../../artifacts/security-audit/2026-12-26-security-audit.md)
+- [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)

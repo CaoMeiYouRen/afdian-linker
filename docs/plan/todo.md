@@ -1,7 +1,7 @@
 # afdian-linker 规划待办（当前阶段与切片）
 
 > 本文件登记用户已批准启动的迁移阶段；阶段 0、S1、S2、S3、S4、S5 与 S6 均已完成，**caomei-ui 迁移已收口**；Docker 原生多架构与工具链首批升级已推送。
-> **T1 安全加固与账号治理（2026-12-22 用户裁定）与 T2 工程与发布治理（2026-12-23 用户裁定）已完成**；用户裁定顺序为 T1→T2→T3→T4，**T3 暗色/i18n 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行）；T3 Phase D 暗色模式（D1–D4）与 i18n I1–I8b 已全部完成（T3 收口；en 人工审校已登记）；**T4 已于 2026-12-24 获用户授权启动并完成全部切片（T4a/T4b/T4c/T4d 已完成，T4 收口；生产 DB 窗口/发版/外部观测服务等人工项保留）****。
+> **T1 安全加固与账号治理（2026-12-22 用户裁定）与 T2 工程与发布治理（2026-12-23 用户裁定）已完成**；用户裁定顺序为 T1→T2→T3→T4，**T3 暗色/i18n 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行）；T3 Phase D 暗色模式（D1–D4）与 i18n I1–I8b 已全部完成（T3 收口；en 人工审校已登记）；**T4 已于 2026-12-24 获用户授权启动并完成全部切片（T4a/T4b/T4c/T4d 已完成，T4 收口；生产 DB 窗口/发版/外部观测服务等人工项保留）；2026-12-25 完成认证页 UI 补丁；2026-12-26 用户选择组合 A（N2+N4）并立项，当前阶段见 [N2+N4 实施方案](./2026-12-26-n2-engineering-n4-i18n-plan.md)****。
 > 详情见 [T1 方案](./2026-12-22-t1-security-better-auth-plan.md)、[T2 方案](./2026-12-23-t2-engineering-release-plan.md)、[技术栈文档](../tech-stack.md)。
 > 当前用户裁定：按方案 B 渐进迁移到 caomei-ui，最终移除 Vuetify 与 PrimeVue（已完成收口）；暗色/i18n 后置。
 > 下一阶段规划草案见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已实施，T3 方案 [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md) 已确认，Phase D 暗色模式与 i18n I1–I8b 已全部完成（T3 收口）；T4 已于 2026-12-24 获用户授权启动并完成 T4a–T4d（T4 收口），方案见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)。
@@ -166,9 +166,22 @@
 - [x] 验证：typecheck/lint/lint:css/test（37 文件/197 例）/build 通过；`pnpm test:a11y` 68 扫描 0 violations；真实浏览器 80 矩阵通过（无溢出/截断/错误，对比度最低 4.6，焦点/错误/加载/OAuth/auto 暗色通过）；18 张受影响视觉基线归因更新，四矩阵连续两次 19/19 PASS；证据 `artifacts/ui-audit/auth-ui-2026-12-25-audit.json/.md` 与前后截图
 - [x] 独立 Review Gate Pass（2026-12-25 复审通过，含移动 auto 暗色阴影修复）；按授权提交推送并监控 CI（结果见任务汇报）
 
+## 当前阶段 — N2 工程门禁与依赖治理 + N4 国际化与体验收口（组合 A，2026-12-26 用户裁定）
+
+状态：**已立项（用户 2026-12-26 通过 `dec_f0987720` 选择组合 A：N2+N4；N1 账号治理、N3 生产运维/外部观测未纳入/未授权；按切片推进）**；方案见 [N2+N4 实施方案](./2026-12-26-n2-engineering-n4-i18n-plan.md)。不改 `AGENTS.md`、不改下游仓库、不自动 push/发布/打 tag/触发 release、不读取真实数据/token。
+
+- [ ] N2-1 CI 工程门禁加固：最小权限 `permissions` + Actions SHA 钉定（无外部成本；首个切片）
+- [ ] N4-3 caomei-ui 上游缺口只读复测（无外部依赖）
+- [ ] N4-2 用户 locale 偏好字段设计/契约（仅设计，不实施 DB/迁移，待用户确认）
+- [ ] N2-2 CI Postgres service 集成测试（待用户裁定 CI 成本/账户设置，跳过）
+- [ ] N2-3 浏览器/性能/axe/视觉门禁接入 CI/nightly（待用户裁定 CI 成本，跳过）
+- [ ] N2-4 大版本依赖（Sentry 11/TypeORM 1.1.4）/陈旧 PR #417/#353/Docker base 加固（待用户授权与 registry 可达性，跳过并登记）
+- [ ] N4-1 en-US 人工审校落地（需人工审校资源，跳过并登记）
+- [ ] N4-4 小型 UI 收口（仅按 N4-3/N4-1 确认缺陷；不默认启动）
+
 ## 下一阶段规划（T1/T2/T3 已完成；T4 已授权启动并按切片推进）
 
-- 最新下一阶段规划评估草案见 [2026-12-26-next-stage-planning.md](./drafts/2026-12-26-next-stage-planning.md)（docs-only，待用户裁定；不创建/启动阶段，本轮未改当前阶段状态）；历史盘点见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已完成；T3 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行），Phase D 暗色模式与 i18n I1–I8b 已全部完成（见 [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)），en 人工审校已登记清单；T4（数据迁移/测试/可访问性基线）已于 2026-12-24 完成全部切片（T4a–T4d），详见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md) 与 [观测基线](../operations-observability.md)。
+- 用户 2026-12-26 已选择组合 A（N2+N4）并立项，当前阶段方案见 [2026-12-26-n2-engineering-n4-i18n-plan.md](./2026-12-26-n2-engineering-n4-i18n-plan.md)（N1/N3 未纳入）；[2026-12-26-next-stage-planning.md](./drafts/2026-12-26-next-stage-planning.md) 保留为评估/待裁定记录；历史盘点见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已完成；T3 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行），Phase D 暗色模式与 i18n I1–I8b 已全部完成（见 [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)），en 人工审校已登记清单；T4（数据迁移/测试/可访问性基线）已于 2026-12-24 完成全部切片（T4a–T4d），详见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md) 与 [观测基线](../operations-observability.md)。
 
 ## 跳过/待用户确认
 

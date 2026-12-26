@@ -17,6 +17,7 @@
 - [2026-12-26-next-stage-planning.md](./drafts/2026-12-26-next-stage-planning.md)：下一阶段规划评估草案（2026-12-26 用户已选择组合 A；保留为候选/待裁定记录；N1/N3 未纳入）。
 - [2026-12-26-n2-engineering-n4-i18n-plan.md](./2026-12-26-n2-engineering-n4-i18n-plan.md)：当前阶段 N2+N4（组合 A）实施方案（切片、验收、跳过/待裁定项与门禁）。
 - [2026-12-26-user-locale-preference-design.md](./2026-12-26-user-locale-preference-design.md)：N4-2 用户 locale 偏好字段设计/契约（仅设计，待用户确认实施；未改 DB/迁移/运行代码）。
+- [2026-12-26-caomei-ui-1.9.1-upgrade.md](./2026-12-26-caomei-ui-1.9.1-upgrade.md)：caomei-ui 1.9.1 下游升级适配记录（依赖/lock 更新、workaround 核对、视觉/a11y 验证与残余）。
 - [2026-12-22-t1-security-better-auth-plan.md](./2026-12-22-t1-security-better-auth-plan.md)：T1 安全加固与账号治理（better-auth 引入、迁移/回滚、验证与部署说明）。
 - [2026-12-23-t2-engineering-release-plan.md](./2026-12-23-t2-engineering-release-plan.md)：T2 工程与发布治理（CI 测试门禁、AGENTS/docs 同步、release 无新 tag 处理、Docker/README 策略、依赖清理与可选项取舍）。
 - [2026-12-24-t4-testing-a11y-baseline-plan.md](./2026-12-24-t4-testing-a11y-baseline-plan.md)：T4 数据迁移/认证订单集成测试/axe-WCAG-移动暗色视觉/性能观测基线实施方案（2026-12-24 用户授权启动，切片 T4a–T4d、验收/风险/估算与待裁定项；T4a–T4d 已完成，T4 收口）。

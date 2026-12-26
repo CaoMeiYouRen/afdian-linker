@@ -172,7 +172,7 @@
 
 - [x] N2-1 CI 工程门禁加固：`test.yml` 增加顶层 `permissions: contents: read`，`actions/checkout`/`pnpm/action-setup`/`actions/setup-node` 钉定为与 `release.yml`/`docker.yml` 一致的 commit SHA（含版本注释）；YAML 解析与本地质量门通过；Review Gate Pass
 - [x] N4-3 caomei-ui 上游缺口只读复测：基于安装 `caomei-ui@1.9.0` 与页面用法逐项复测 N2/N3/N4/N10/N11/N13/N7，报告 `artifacts/ui-audit/caomei-ui-gap-recheck-2026-12-26.md`；N2/N3/N4/N10/N11 仍待上游，N13 部分覆盖/具体修复待核，N7 待核；无代码/基线/下游修改；Review Gate Pass
-- [ ] N4-2 用户 locale 偏好字段设计/契约（仅设计，不实施 DB/迁移，待用户确认）
+- [x] N4-2 用户 locale 偏好字段设计/契约：新增 `docs/plan/2026-12-26-user-locale-preference-design.md`（字段/独立迁移与回滚/API 与同源/优先级/可证伪验收/风险与放弃条件）；**未实施 DB/迁移/运行代码**，实施待用户确认；Review Gate Pass
 - [ ] N2-2 CI Postgres service 集成测试（待用户裁定 CI 成本/账户设置，跳过）
 - [ ] N2-3 浏览器/性能/axe/视觉门禁接入 CI/nightly（待用户裁定 CI 成本，跳过）
 - [ ] N2-4 大版本依赖（Sentry 11/TypeORM 1.1.4）/陈旧 PR #417/#353/Docker base 加固（待用户授权与 registry 可达性，跳过并登记）

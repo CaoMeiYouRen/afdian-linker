@@ -170,7 +170,7 @@
 
 状态：**已立项（用户 2026-12-26 通过 `dec_f0987720` 选择组合 A：N2+N4；N1 账号治理、N3 生产运维/外部观测未纳入/未授权；按切片推进）**；方案见 [N2+N4 实施方案](./2026-12-26-n2-engineering-n4-i18n-plan.md)。不改 `AGENTS.md`、不改下游仓库、不自动 push/发布/打 tag/触发 release、不读取真实数据/token。
 
-- [ ] N2-1 CI 工程门禁加固：最小权限 `permissions` + Actions SHA 钉定（无外部成本；首个切片）
+- [x] N2-1 CI 工程门禁加固：`test.yml` 增加顶层 `permissions: contents: read`，`actions/checkout`/`pnpm/action-setup`/`actions/setup-node` 钉定为与 `release.yml`/`docker.yml` 一致的 commit SHA（含版本注释）；YAML 解析与本地质量门通过；Review Gate Pass
 - [ ] N4-3 caomei-ui 上游缺口只读复测（无外部依赖）
 - [ ] N4-2 用户 locale 偏好字段设计/契约（仅设计，不实施 DB/迁移，待用户确认）
 - [ ] N2-2 CI Postgres service 集成测试（待用户裁定 CI 成本/账户设置，跳过）
@@ -187,7 +187,7 @@
 
 - 暗色主题 / i18n（T3）：用户 2026-12-23 已确认方案（先暗色后 i18n，其余 10 项按草案推荐）；Phase D 暗色模式与 i18n I1–I8b 已全部完成（T3 收口）；en-US 译文人工审校见 [i18n 英文审校清单](../i18n-translation-review.md)；`en` × 暗色/完整 en 矩阵与对比度等纳入 T4（见 [T4 方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)）。
 - 性能/观测工具与 CI 浏览器/axe 依赖、生产数据库备份/变更窗口、用户 locale 偏好字段等：待用户在 T4 各切片前按需裁定，见 [T4 方案 §3](./2026-12-24-t4-testing-a11y-baseline-plan.md)。
-- Docker 基础镜像固定 tag/digest、非 root USER、HEALTHCHECK、test/todo workflow Actions 完整 SHA 钉定：T2 评估为低优先可选加固，本轮未实施（Docker Hub Registry 本环境不可达，无法验证 tag/多架构 digest）；保留风险记录，后续需要时再评估。
+- Docker 基础镜像固定 tag/digest、非 root USER、HEALTHCHECK：T2 评估为低优先可选加固，本轮未实施（Docker Hub Registry 本环境不可达，无法验证 tag/多架构 digest）；保留风险记录，后续需要时再评估。`test.yml` Actions 完整 SHA 钉定已在 N2-1 完成（2026-12-26）。
 - Release/npm 发布：不手动触发 Release/npm 发布（Release 由工作流定时/手动触发其自身流程）；不合并/关闭 PR/issue。
 
 ## 切片通用门禁

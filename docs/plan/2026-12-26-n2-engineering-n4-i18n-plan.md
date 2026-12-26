@@ -16,7 +16,7 @@
 
 | 切片 | 范围 | 可证伪验收 | 依赖/前置 | 风险与放弃条件 | 状态 |
 |:---|:---|:---|:---|:---|:---|
-| **N2-1 CI 工程门禁加固** | `.github/workflows/test.yml`：补充最小权限 `permissions: contents: read`；将 `actions/checkout` / `pnpm/action-setup` / `actions/setup-node` 从版本 tag 钉定为与 `release.yml` 一致的具体 commit SHA（保留版本注释）；不新增/触发 `workflow_dispatch`、不触发 release | YAML 可解析且 workflow 结构有效；三个 Action SHA 与 `docker.yml`/`release.yml` 已钉定版本一致；本地质量门（lint/stylelint/typecheck/test/build/lint-md）通过；独立 Review Gate Pass；不引入新成本/凭据 | 无外部依赖；仅本地配置修改与静态验证（不 push 故不触发 CI/workflow） | 风险：SHA 版本与注释不一致会降低可维护性；**放弃条件**：若无法验证 SHA 对应版本或误改触发条件则回退至 tag 并登记 | **待推进（首个切片）** |
+| **N2-1 CI 工程门禁加固** | `.github/workflows/test.yml`：补充最小权限 `permissions: contents: read`；将 `actions/checkout` / `pnpm/action-setup` / `actions/setup-node` 从版本 tag 钉定为与 `release.yml` 一致的具体 commit SHA（保留版本注释）；不新增/触发 `workflow_dispatch`、不触发 release | YAML 可解析且 workflow 结构有效；三个 Action SHA 与 `docker.yml`/`release.yml` 已钉定版本一致；本地质量门（lint/stylelint/typecheck/test/build/lint-md）通过；独立 Review Gate Pass；不引入新成本/凭据 | 无外部依赖；仅本地配置修改与静态验证（不 push 故不触发 CI/workflow） | 风险：SHA 版本与注释不一致会降低可维护性；**放弃条件**：若无法验证 SHA 对应版本或误改触发条件则回退至 tag 并登记 | **已完成（2026-12-26）** |
 | **N2-2 CI Postgres service 集成测试** | 在 CI Test job 增加固定版本 Postgres service，空库执行迁移并跑真实 DB 集成测试，保留本地 fake/mock 快测 | 新 CI run 日志显示 Postgres service/迁移/集成测试通过且总时长不超过约定阈值；失败有本地复现命令 | **需用户裁定 CI 成本/时长/账户设置**；本轮未授权，不实施 | 风险：CI 时长/稳定性/成本；**放弃条件**：成本或时长超限则保留本地脚本 | **跳过/待用户裁定** |
 | **N2-3 浏览器/性能/axe/视觉门禁接入** | 将 `test:visual`/`test:a11y`/`test:perf` 或 nightly 接入 CI，上传证据并对失败阻断/告警 | 受控 workflow 运行成功并产出证据；连续 3 次稳定；不超过约定 minutes | **需用户裁定 CI 成本/时长/账户设置**；本轮未授权，不实施 | 风险：浏览器安装/运行成本与抖动；**放弃条件**：成本或稳定性不达阈值则保持本地脚本 | **跳过/待用户裁定** |
 | **N2-4 依赖/Docker/Actions 后续治理** | Sentry 11/TypeORM 1.1.4 大版本兼容评估与分步升级；陈旧 PR #417/#353 处理；Docker 基础镜像 digest/非 root/HEALTHCHECK；其余 Actions 钉定复核 | 每项单独评估/提交/回滚；大版本升级须兼容测试+产物冒烟；Docker 需 amd64/arm64 构建与运行冒烟；外部 PR 处理须用户授权 | 大版本/PR 处理需用户授权与 registry 可达性；`#417/#353` 为外部陈旧 PR；本轮未授权，不合并/关闭/升级 | 风险：大版本破坏运行/类型、Docker 固定 digest 拉取失败；**放弃条件**：上游不兼容/无 registry/用户未授权则保留现状并登记 | **跳过/待裁定**（本轮仅登记） |
@@ -24,6 +24,11 @@
 | **N4-2 用户 locale 偏好字段（设计/契约）** | 起草 locale 偏好持久化设计契约（字段、API/SSR 读取、cookie 回退、迁移与回滚、接口边界）；**不实施 schema/迁移/DB 变更** | 设计文档明确字段/接口/迁移 dry-run 与回滚/兼容策略；若用户未确认则不进入实现 | 需用户确认是否接受 schema 迁移与迁移窗口；本轮只做设计/契约（如推进） | 风险：迁移影响登录/SSR 语言回退；**放弃条件**：用户不接受迁移则继续 cookie/URL 前缀 | **设计/契约候选**（待确认） |
 | **N4-3 caomei-ui 上游缺口复测** | 对当前安装 `caomei-ui@1.9.0` 及本仓页面用法复测既有缺口（Switch loading、Textarea counter、ProgressSpinner 任意 size、Dialog busy、Toast 去重、reduced-motion/DataTable 等），只读记录仍存/已修复/不适用与建议，不改下游仓库、不引入 fork/桥接 | 复测报告逐项有当前版本证据（文件/组件源码/属性检查）与结论；不改运行代码；必要时仅更新候选/文档；独立 Review Gate Pass | 只读本仓与 `node_modules/caomei-ui@1.9.0`；不依赖外部网络/凭据 | 风险：上游版本/文档与安装包不一致，结论需注明版本；**放弃条件**：无法确认上游发布状态则标注待核，不修改本仓实现 | **待推进（非外部依赖，优先）** |
 | **N4-4 小型 UI 收口（由 N4-3/审校决定）** | 仅对 N4-3 或 en 审校确认的低风险缺陷做最小修复；UI 改动必须真实浏览器验证并留存证据，不批量更新基线 | 真实浏览器/a11y/视觉归因证据齐全；质量门与 Review Gate Pass | 依赖 N4-3/N4-1 结论；无明确缺陷则不扩大范围 | 风险：无依据扩范围/基线漂移；**放弃条件**：无确认缺陷或预算不足则不实施 | **按需（不默认启动）** |
+
+### 2.1 已执行记录 — N2-1 CI 工程门禁加固（2026-12-26）
+
+- `.github/workflows/test.yml` 增加顶层 `permissions: contents: read`，checkout 设置 `persist-credentials: false`；三个 `uses` 与 `release.yml`/`docker.yml` 保持一致 SHA 注释：`actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1`、`pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1`、`actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0`；触发条件未改。
+- 验收：YAML 解析通过；三组 Action SHA 与 `release.yml`/`docker.yml` 完全一致；本地质量门（ESLint/Stylelint/typecheck/Vitest/build/lint-md）通过；独立 Review Gate Pass（2026-12-26，含 persist-credentials 复核）。
 
 ## 3. 推进顺序与门禁
 

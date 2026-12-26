@@ -95,8 +95,8 @@ importers:
         specifier: 1.7.31
         version: 1.7.31(@opentelemetry/api@1.9.1)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(vitest@5.1.2)(vue@3.5.48(typescript@6.0.3))
       caomei-ui:
-        specifier: ^1.9.0
-        version: 1.9.0(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.159.0)(rolldown@1.5.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.62.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))))(vue@3.5.48(typescript@6.0.3))
+        specifier: ^1.9.1
+        version: 1.9.1(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.159.0)(rolldown@1.5.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.62.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))))(vue@3.5.48(typescript@6.0.3))
       dayjs:
         specifier: ^1.11.23
         version: 1.11.23
@@ -2867,15 +2867,15 @@ packages:
   '@tanstack/store@0.11.3':
     resolution: {integrity: sha512-/Mt3h2Qe67HmRMc5SJ+8jM2Fp7O4fBbwOlS0ujUvx34KgAvkvdLSHrJatv0PJG5fbvlDsACTawMMY4ptCpVI8w==}
 
-  '@tanstack/table-core@9.3.1':
-    resolution: {integrity: sha512-zQvlxSNi2qGM3L4jh85Z6hqMfdIR5qOfD9KHOU32nuKFJGN0RlJ7UvV1lsPb1fPVhpFYI0VP3jJGxLdLDpTKjQ==}
+  '@tanstack/table-core@9.3.4':
+    resolution: {integrity: sha512-yx+6ujJP8WddtCbmuMAYwtAvmkTE08H+yFShBHlAFTl0CETicjZB2mcY5hWij5sy2me+1XWNTzItvLYQ4Kic0g==}
     engines: {node: '>=20'}
 
   '@tanstack/virtual-core@3.22.2':
     resolution: {integrity: sha512-z/4l0ofpCPSTQPOlKp7BEzCr0ojvKwjJ1RYadtgILUqhTM15hsRPJ5nCKCWRiphZzqT9tBJjBD+Ol81FgK+PCg==}
 
-  '@tanstack/vue-table@9.3.1':
-    resolution: {integrity: sha512-7z7nS4UP91rLZ01suGxQBT611ogfBrs7/E+lsKeYS9XdHSRUAzclFvQ4B10F0bC/Q8BrzgXiNH3QzumK7b0Tow==}
+  '@tanstack/vue-table@9.3.4':
+    resolution: {integrity: sha512-zJ+9RapQ4D4LXZR0DdmFHzM9QhhqUV9aW2jv86k1YaJgju70aNICyWSWkn7IlXsOK3Gd3zHv3KgaLGF0rF/Trg==}
     engines: {node: '>=20'}
     peerDependencies:
       vue: '>=3.2'
@@ -3909,9 +3909,9 @@ packages:
   caniuse-lite@1.0.30001835:
     resolution: {integrity: sha512-IG9v1v4TDMba/t3JZ1D1z1N+t2WIkFg3OnHbYwKR0tgbFbDK86BjYKUF1tPV4AzSESzvrSEDCPHvNs6oL5oyww==}
 
-  caomei-ui@1.9.0:
-    resolution: {integrity: sha512-NYNC0fwGZbFL+PYvBhRCpGDVK7CO6rGAYSPbDkJwS+hfoprMReD+RZWHD/Fpe+z8l6K9NKGJSEoI2IZzMuI7aQ==}
-    engines: {node: '>=22'}
+  caomei-ui@1.9.1:
+    resolution: {integrity: sha512-AIlrq8PLnY8Mwc/s7zdxztPLqMYjdvsG+YdN9y0qU/TEI2lmcjlgt1n7aQG2OsTaTf+LySEt2g2VtWl6EpdW/A==}
+    engines: {node: ^22.13.0 || >=24}
     peerDependencies:
       '@nuxt/kit': ^4.0.0
       echarts: ^6.0.0
@@ -11331,16 +11331,16 @@ snapshots:
 
   '@tanstack/store@0.11.3': {}
 
-  '@tanstack/table-core@9.3.1':
+  '@tanstack/table-core@9.3.4':
     dependencies:
       '@tanstack/store': 0.11.3
 
   '@tanstack/virtual-core@3.22.2': {}
 
-  '@tanstack/vue-table@9.3.1(vue@3.5.48(typescript@6.0.3))':
+  '@tanstack/vue-table@9.3.4(vue@3.5.48(typescript@6.0.3))':
     dependencies:
       '@tanstack/store': 0.11.3
-      '@tanstack/table-core': 9.3.1
+      '@tanstack/table-core': 9.3.4
       vue: 3.5.48(typescript@6.0.3)
 
   '@tanstack/vue-virtual@3.14.4(vue@3.5.48(typescript@6.0.3))':
@@ -12496,12 +12496,12 @@ snapshots:
 
   caniuse-lite@1.0.30001835: {}
 
-  caomei-ui@1.9.0(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.159.0)(rolldown@1.5.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.62.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))))(vue@3.5.48(typescript@6.0.3)):
+  caomei-ui@1.9.1(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.159.0)(rolldown@1.5.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.62.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))))(vue@3.5.48(typescript@6.0.3)):
     dependencies:
       '@formkit/drag-and-drop': 0.9.0
       '@internationalized/date': 3.12.4
       '@lucide/vue': 1.94.0(vue@3.5.48(typescript@6.0.3))
-      '@tanstack/vue-table': 9.3.1(vue@3.5.48(typescript@6.0.3))
+      '@tanstack/vue-table': 9.3.4(vue@3.5.48(typescript@6.0.3))
       '@vavt/cm-extension': 2.0.0
       embla-carousel-vue: 8.6.0(vue@3.5.48(typescript@6.0.3))
       qrcode: 1.5.4

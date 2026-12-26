@@ -12,6 +12,7 @@
 | CAND-2026-12-22-NEXT-STAGE | 下一阶段规划候选（T1 安全加固与账号治理 / T2 工程与发布治理 / T3 暗色与 i18n / T4 数据测试与可访问性横切） | 用户 2026-12-22 指示 + 项目只读盘点 | T1/T2 已裁定并完成；T3 Phase D 与 i18n I1–I8b 已完成（T3 收口）；T4 已于 2026-12-24 获用户授权启动，T4a（迁移/备份/回滚）、T4b（认证/订单集成测试与关键 E2E）、T4c（axe/WCAG、移动/平板、4 矩阵视觉与对比度）与 T4d（性能预算/观测审计基线）已完成（T4 收口）（[T4 方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)） | 用户裁定按 T1→T2→T3→T4 顺序；T1b 实际引入 better-auth、T2 工程与发布治理、T3 Phase D 与 i18n I1–I8b 均已完成；T4 已于 2026-12-24 启动并完成 T4a–T4d（T4 收口） | [T1 实施方案](./2026-12-22-t1-security-better-auth-plan.md)、[T2 实施方案](./2026-12-23-t2-engineering-release-plan.md)、[T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)、[候选草案](./drafts/2026-12-22-next-stage-planning.md) |
 | CAND-2026-12-23-T3 | T3 暗色模式与 i18n 实施方案草案 | 用户 2026-12-23 指示开始规划 + 只读盘点 | 用户 2026-12-23 已确认方案（先暗色后 i18n，其余 10 项按推荐）；Phase D 与 i18n I1–I8b 已全部完成并推送（T3 收口） | 推荐先暗色后 i18n；暗色 4–6 人日、i18n 11–17 人日、合计 15–23 人日；验收见 todo.md/T3 草案 | [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md) |
 | CAND-2026-12-24-T4 | T4 数据迁移/测试/可访问性基线（横切） | 用户 2026-12-24 授权启动 | 已完成（T4a–T4d 全部完成，T4 收口） | 切片：T4a 版本化迁移与备份/恢复/回滚演练；T4b API 集成测试/关键 E2E；T4c axe/WCAG/移动平板/en×暗色视觉与对比度；T4d 性能预算与观测/审计日志基线；估算 5–10 人日；生产 DB 备份/变更窗口、CI 浏览器/axe 依赖等待裁定 | [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)、[todo.md](./todo.md) |
+| CAND-2026-12-26-NEXT-STAGE | 下一阶段规划评估（N1 账号治理增强 / N2 工程门禁与依赖治理 / N3 生产观测与演练 / N4 国际化与体验收口） | 用户 2026-12-26 指示 + 只读盘点 | 草案待用户裁定（docs-only，未立项/未启动阶段） | 现状与受阻项盘点、候选切片/可证伪验收/依赖/风险与放弃条件/粗估、4 个组合与推荐顺序（默认组合 A：N2+N4）、6 项待裁定；不自动执行真实 DB/外部服务/发布 | [2026-12-26-next-stage-planning.md](./drafts/2026-12-26-next-stage-planning.md)、[todo.md](./todo.md) |
 
 ## 已裁定进入阶段执行
 
@@ -39,9 +40,10 @@
 4. 安全治理能力范围（部分完成）：角色/封禁/审计已落地；2FA、细粒度 RBAC、OAuth 多身份/解绑/合并、用户删除待后续需要时评估。
 5. 暗色/i18n 范围（T3 已完成）：Phase D 与 i18n I1–I8b 已全部完成并推送（T3 收口），详见 [2026-12-23-t3-dark-i18n-plan.md](./drafts/2026-12-23-t3-dark-i18n-plan.md) 与 [i18n 英文审校清单](../i18n-translation-review.md)；残余 `en`×暗色/对比度等纳入 T4。
 6. Docker 发布策略（部分完成）：release 定时无新 tag 不重建/覆盖 latest、Docker Hub README 仅在 docker.yml 同步已完成；基础镜像固定 digest、非 root、HEALTHCHECK 作为可选加固暂缓（见 T2 方案）。
-7. 授权与推进方式（T3 已完成，T4 已启动）：`AGENTS.md` 与 docs 指针已在 T2 同步；T3 已完成；T4 已于 2026-12-24 获授权启动，按 [T4 方案](./2026-12-24-t4-testing-a11y-baseline-plan.md) 切片推进。
+7. 授权与推进方式（T3/T4 已完成）：`AGENTS.md` 与 docs 指针已在 T2 同步；T3/T4 均已收口；下一阶段规划评估草案见 [2026-12-26-next-stage-planning.md](./drafts/2026-12-26-next-stage-planning.md)（docs-only，待用户裁定，不创建/启动阶段）。
 
 ## 相关链接
 
 - [规划文档索引](./README.md)
+- [下一阶段规划评估草案（2026-12-26）](./drafts/2026-12-26-next-stage-planning.md)
 - [better-auth 迁移可行性评估草稿](./drafts/2026-12-20-better-auth-migration-assessment.md)

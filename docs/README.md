@@ -161,6 +161,7 @@ docker-compose up -d
 - [视觉基线与脚本说明](../tests/visual/README.md)
 - [i18n 英文文案人工审校清单](./i18n-translation-review.md)
 - [性能预算与观测/审计日志基线](./operations-observability.md)
+- [下一阶段规划评估草案（2026-12-26，待裁定）](./plan/drafts/2026-12-26-next-stage-planning.md)
 - [候选池](./plan/backlog.md)
 - [better-auth 迁移评估（候选草稿）](./plan/drafts/2026-12-20-better-auth-migration-assessment.md)
 

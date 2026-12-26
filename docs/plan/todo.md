@@ -168,7 +168,7 @@
 
 ## 下一阶段规划（T1/T2/T3 已完成；T4 已授权启动并按切片推进）
 
-- 现状/遗留/安全与体验盘点、T1–T4 候选、推荐组合与待裁定事项见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已完成；T3 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行），Phase D 暗色模式与 i18n I1–I8b 已全部完成（见 [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)），en 人工审校已登记清单；T4（数据迁移/测试/可访问性基线）已于 2026-12-24 完成全部切片（T4a–T4d），详见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md) 与 [观测基线](../operations-observability.md)。
+- 最新下一阶段规划评估草案见 [2026-12-26-next-stage-planning.md](./drafts/2026-12-26-next-stage-planning.md)（docs-only，待用户裁定；不创建/启动阶段，本轮未改当前阶段状态）；历史盘点见 [2026-12-22-next-stage-planning.md](./drafts/2026-12-22-next-stage-planning.md)；T1/T2 已完成；T3 方案用户 2026-12-23 已确认（先暗色后 i18n，其余 10 项按推荐执行），Phase D 暗色模式与 i18n I1–I8b 已全部完成（见 [T3 草案](./drafts/2026-12-23-t3-dark-i18n-plan.md)），en 人工审校已登记清单；T4（数据迁移/测试/可访问性基线）已于 2026-12-24 完成全部切片（T4a–T4d），详见 [T4 实施方案](./2026-12-24-t4-testing-a11y-baseline-plan.md) 与 [观测基线](../operations-observability.md)。
 
 ## 跳过/待用户确认
 

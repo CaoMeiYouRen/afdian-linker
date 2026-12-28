@@ -5,6 +5,10 @@ on:
       - master
   pull_request:
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # PR 连续提交时取消旧运行以节省 CI 分钟；master push 不取消，保持质量门完整
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -12,6 +16,20 @@ jobs:
     name: Test
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine@sha256:0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab
+        env:
+          POSTGRES_USER: afdian
+          POSTGRES_PASSWORD: afdian_ci_test_password
+          POSTGRES_DB: afdian_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U afdian -d afdian_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,4 +47,9 @@ jobs:
       - run: pnpm run typecheck
       - run: pnpm run lint
       - run: pnpm test
+      - name: Run PostgreSQL migration integration tests
+        env:
+          # 仅 CI 本地 service 占位凭据，不是生产密钥
+          TEST_POSTGRES_URL: postgresql://afdian:afdian_ci_test_password@127.0.0.1:5432/afdian_test
+        run: pnpm exec vitest run tests/integration/postgres-migrations.spec.ts
       - run: pnpm run build

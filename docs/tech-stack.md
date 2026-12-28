@@ -42,9 +42,9 @@
 | 测试 | Vitest 5.1.2、@vitest/coverage-v8 5.1.2、happy-dom 21.0.4 | `pnpm test` / `pnpm test:coverage`；CI Test/Docker/Release 质量门运行 `pnpm test` |
 | Lint | ESLint 10.17.0、eslint-config-cmyr 3.0.0、@nuxt/eslint 1.17.0、eslint-plugin-vue 10.14.0 | 共享配置复用；`pnpm run lint` |
 | 样式检查 | Stylelint 18.2.0、stylelint-config-cmyr 1.1.0 | `pnpm run lint:css` |
-| 视觉基线 | Playwright-core 1.66.1（Chromium 1259 本地缓存） | `pnpm test:visual` / `pnpm test:visual:update`；本地执行，不纳入 CI（见 T2 方案）；T4c 补齐 zh/en × light/dark 4 矩阵 72 张基线 |
-| 性能预算 | Node/Playwright 本地脚本（无新增依赖） | `pnpm test:perf`（需先 `pnpm build`）校验 `.output/public` 体积、最大 JS/CSS chunk、公开 API p95 与页面加载预算；输出 `artifacts/ui-audit/t4d-perf-budget.json`；不纳入 CI |
-| 无障碍审计 | axe-core 4.14.1（MPL-2.0，devDependency） | `pnpm test:a11y`（需先 `pnpm build`，本地 Playwright 注入执行 68 次 WCAG 2.2 A/AA 扫描与对比度/响应式审计）；不纳入 CI、不打入运行时产物 |
+| 视觉基线 | Playwright-core 1.66.1（Chromium 1259 本地缓存） | `pnpm test:visual` / `pnpm test:visual:update`；默认本地执行，N2-3 起由每周定时（周一 02:00 CST）+ 手动 `browser-audit.yml` 在 CI 执行（不随 push/PR，成本见 [CI 成本方案](./plan/2026-12-29-n2-2-n2-3-ci-cost-plan.md)）；T4c 补齐 zh/en × light/dark 4 矩阵 72 张基线 |
+| 性能预算 | Node/Playwright 本地脚本（无新增依赖） | `pnpm test:perf`（需先 `pnpm build`）校验 `.output/public` 体积、最大 JS/CSS chunk、公开 API p95 与页面加载预算；输出 `artifacts/ui-audit/t4d-perf-budget.json`；默认本地执行，N2-3 起每周定时/手动 `browser-audit.yml` 执行并上传证据（不随 push/PR） |
+| 无障碍审计 | axe-core 4.14.1（MPL-2.0，devDependency） | `pnpm test:a11y`（需先 `pnpm build`，本地 Playwright 注入执行 68 次 WCAG 2.2 A/AA 扫描与对比度/响应式审计）；默认本地执行，N2-3 起每周定时/手动 `browser-audit.yml` 执行并上传证据（不随 push/PR）；不打入运行时产物 |
 | 提交与发布 | semantic-release 26.0.2、semantic-release-cmyr-config 1.1.1、commitlint-config-cmyr 1.0.1、commitizen 6.1.0、husky 9.0.11、lint-staged 17.7.0 | Conventional Commits；Release 由 `.github/workflows/release.yml` 手动/定时触发 |
 | 监控 | @sentry/nuxt 10.73.0 | @sentry/nuxt 11 暂缓 |
 

@@ -5,7 +5,7 @@
 
 ## 1. 性能预算与复现方式
 
-- 复现前提：`pnpm build` 生成 `.output/`，然后执行 `pnpm test:perf`（`scripts/testing/perf-budget.mjs`，本地 Chromium；不纳入 CI，避免浏览器资源开销）。
+- 复现前提：`pnpm build` 生成 `.output/`，然后执行 `pnpm test:perf`（`scripts/testing/perf-budget.mjs`，本地 Chromium；默认本地执行；N2-3 起由每周定时（周一 02:00 CST）+ 手动 `browser-audit.yml` 在 CI 执行 a11y/perf/4 矩阵视觉并保留 14 天证据，不随 push/PR，控制浏览器成本；详见 [CI 成本方案](./plan/2026-12-29-n2-2-n2-3-ci-cost-plan.md)）。
 - 基线输出：`artifacts/ui-audit/t4d-perf-budget.json`（每次运行输出最新指标与 PASS/FAIL；超预算退出码非 0）。
 - 当前预算与 2026-12-24 基线：
 
@@ -20,7 +20,7 @@
 | 页面 load | ≤ 3500 ms | `/login` 690 ms、`/about` 265 ms | 本地 Chromium，mock API，校验无 pageerror/console error |
 | 页面 JS/CSS transfer | ≤ 2 MiB | `/login` 676,136 B、`/about` 644,769 B | performance resource transferSize |
 
-- 预算调整规则：只有经过归因与审查后才可放宽；不要把基线直接更新为超预算值。CI 不执行浏览器性能脚本；后续若需接入 CI/外部观测，需另行裁定成本与环境。
+- 预算调整规则：只有经过归因与审查后才可放宽；不要把基线直接更新为超预算值。`browser-audit.yml` 仅每周定时/手动运行，不随 push/PR；若实际成本/稳定性不达阈值则按 N2-3 放弃条件降级为本地脚本并登记。
 
 ## 2. 健康检查与关键运行指标
 
@@ -56,6 +56,6 @@
 
 ## 5. 残余与待人工/后续项
 
-- 外部 APM/集中日志/告警平台、真实流量压测与 p99 目标、性能回归接入 CI（浏览器/资源成本）待用户裁定。
+- 外部 APM/集中日志/告警平台、真实流量压测与 p99 目标仍待用户裁定；浏览器/axe/视觉/性能回归已按 2026-12-29 授权接入每周定时（周一 02:00 CST）+ 手动 `browser-audit.yml`（不随 push/PR，成本/放弃条件见 [CI 成本方案](./plan/2026-12-29-n2-2-n2-3-ci-cost-plan.md)），真实首次 CI run 待 push 后验证。
 - 审计留存周期、日志轮转与外部日志脱敏策略属于部署运维配置，需结合生产环境确定。
 - 真实数据库备份/变更窗口（T4a 演练）、真实发版仍为人工/生产变更项，不在自动化范围内。

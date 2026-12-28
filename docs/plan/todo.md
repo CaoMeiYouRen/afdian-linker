@@ -174,8 +174,8 @@
 - [x] caomei-ui 1.9.1 升级适配（2026-12-26 用户派发）：`package.json` `^1.9.0→^1.9.1`、lock `1.9.1`（上游必需 `@tanstack/vue-table`/`table-core` 9.3.4）、`minimumReleaseAgeExclude`；无源码/基线改动；workaround 按 Phase 68 M2-1 保留；frozen/lint/style/typecheck/test 38/198/build 通过，四矩阵视觉各 19/19 PASS，a11y 68 扫描 0 violations；详见 [升级记录](./2026-12-26-caomei-ui-1.9.1-upgrade.md)
 - [x] N4-3 caomei-ui 上游缺口只读复测：基于安装 `caomei-ui@1.9.0` 与页面用法逐项复测 N2/N3/N4/N10/N11/N13/N7，报告 `artifacts/ui-audit/caomei-ui-gap-recheck-2026-12-26.md`；N2/N3/N4/N10/N11 仍待上游，N13 部分覆盖/具体修复待核，N7 待核；无代码/基线/下游修改；Review Gate Pass
 - [x] N4-2 用户 locale 偏好字段设计/契约：新增 `docs/plan/2026-12-26-user-locale-preference-design.md`（字段/独立迁移与回滚/API 与同源/优先级/可证伪验收/风险与放弃条件）；**未实施 DB/迁移/运行代码**，实施待用户确认；Review Gate Pass
-- [ ] N2-2 CI Postgres service 集成测试（待用户裁定 CI 成本/账户设置，跳过）
-- [ ] N2-3 浏览器/性能/axe/视觉门禁接入 CI/nightly（待用户裁定 CI 成本，跳过）
+- [x] N2-2 CI Postgres service 集成测试（2026-12-29 授权 CI 成本方案）：`test.yml` 增加 PR-only concurrency、`postgres:16-alpine@sha256:0cefaabd...` service/health-cmd、迁移集成测试步骤；新增 `tests/integration/postgres-migrations.spec.ts`（独立 schema 最小 T1 前基线→真实迁移/约束/幂等/回滚；本地 Docker 4/4 通过，无 env 本地套件 198 passed+4 skipped）；真实 CI run 待 push 验证；详见 [CI 成本方案](./2026-12-29-n2-2-n2-3-ci-cost-plan.md)
+- [x] N2-3 浏览器/性能/axe/视觉门禁接入（2026-12-29 授权 CI 成本方案）：新增 `browser-audit.yml`（每周一 02:00 CST 定时 + 手动 dispatch 未触发，不随 push/PR；timeout 30、concurrency、Playwright/pnpm 缓存、artifact 14 天；a11y/perf/4 矩阵视觉 + 证据上传）；真实 CI run 待 push 验证；详见 [CI 成本方案](./2026-12-29-n2-2-n2-3-ci-cost-plan.md)
 - [ ] N2-4 大版本依赖（Sentry 11/TypeORM 1.1.4）/陈旧 PR #417/#353/Docker base 加固（待用户授权与 registry 可达性，跳过并登记）
 - [ ] N4-1 en-US 人工审校落地（需人工审校资源，跳过并登记）
 - [ ] N4-4 小型 UI 收口（仅按 N4-3/N4-1 确认缺陷；不默认启动）
@@ -187,7 +187,7 @@
 ## 跳过/待用户确认
 
 - 暗色主题 / i18n（T3）：用户 2026-12-23 已确认方案（先暗色后 i18n，其余 10 项按草案推荐）；Phase D 暗色模式与 i18n I1–I8b 已全部完成（T3 收口）；en-US 译文人工审校见 [i18n 英文审校清单](../i18n-translation-review.md)；`en` × 暗色/完整 en 矩阵与对比度等纳入 T4（见 [T4 方案](./2026-12-24-t4-testing-a11y-baseline-plan.md)）。
-- 性能/观测工具与 CI 浏览器/axe 依赖、生产数据库备份/变更窗口、用户 locale 偏好字段等：待用户在 T4 各切片前按需裁定，见 [T4 方案 §3](./2026-12-24-t4-testing-a11y-baseline-plan.md)。
+- CI Postgres service 与浏览器/axe/视觉/性能门禁已按 2026-12-29 授权在 N2-2/N2-3 完成本地实现（真实 CI run 待 push 后验证，见 [CI 成本方案](./2026-12-29-n2-2-n2-3-ci-cost-plan.md)）；外部 APM/观测工具、生产数据库备份/变更窗口、用户 locale 偏好字段仍待用户裁定，见 [T4 方案 §3](./2026-12-24-t4-testing-a11y-baseline-plan.md)。
 - Docker 基础镜像固定 tag/digest、非 root USER、HEALTHCHECK：T2 评估为低优先可选加固，本轮未实施（Docker Hub Registry 本环境不可达，无法验证 tag/多架构 digest）；保留风险记录，后续需要时再评估。`test.yml` Actions 完整 SHA 钉定已在 N2-1 完成（2026-12-26）。
 - Release/npm 发布：不手动触发 Release/npm 发布（Release 由工作流定时/手动触发其自身流程）；不合并/关闭 PR/issue。
 

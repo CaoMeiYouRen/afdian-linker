@@ -69,9 +69,9 @@
 
 - 检查结果：`Dockerfile` 三阶段构建（builder 安装并构建 → docker-minifier 仅复制 `.output` → runtime 运行 `node .output/server/index.mjs`），`.dockerignore` 排除 `.env`、`node_modules`、`.output`、`docs`、`tests` 等；多架构发布由 `docker.yml`/`release.yml` 的原生 amd64/arm64 runner + push-by-digest + `imagetools create` 负责；现运行正常（最近 master 推送 CI 构建/发布成功）。
 - 本轮**未实施**以下低优先可选项，理由：
-  - **基础镜像固定 tag/digest**：本轮环境无法访问 Docker Hub Registry（`docker manifest inspect caomeiyouren/alpine-nodejs:latest` 超时），无法核实远端 tag/多架构 digest 是否可用；本地缓存 tag 不足以证明生产/CI 可拉取，贸然固定可能破坏 arm64 CI 构建。保留后续在 registry 可达且完成 amd64/arm64 验证时再固定。
-  - **非 root USER / HEALTHCHECK**：基础镜像为最小化镜像，运行时依赖 `/app/logs` 卷挂载权限与既有部署习惯，需同步验证读写权限与运维健康检查方式；价值有限且不阻塞当前交付，未在本轮扩大范围；如后续采纳需补充容器启动与卷权限冒烟。
-  - **Actions 完整 SHA 钉定**：`docker.yml`/`release.yml` 已钉完整 SHA，`test.yml`/`todo.yml` 仍用 `@v7`/`@v6`/`@v5` tag（符合全局规范）；统一到 SHA 属于可选供应链加固，且需随 Dependabot 持续维护，本轮不扩大 diff，后续升级时统一处理。
+  - **基础镜像固定 tag/digest**：T2 当时因 Docker Hub 不可达未固定；**2026-12-30 N2-4 已将 `:latest` 改为固定 `26.15.1-alpine3.23` 标签**（与 caomei-auth 对齐），digest 固定与 amd64/arm64 远端验证仍待 registry 可达/CI 构建；详见 [N2-4 评估记录](./2026-12-30-n2-4-dependency-docker-assessment.md)。
+  - **非 root USER / HEALTHCHECK**：T2 当时未实施；**2026-12-30 N2-4 已按后续授权本地实现**：Dockerfile 固定 `26.15.1-alpine3.23` 基础镜像、`USER 1000:1000` 与 `HEALTHCHECK`（本地等价缓存镜像 build/run 冒烟通过；默认标签/digest/多架构 CI 待 registry 可达验证），详见 [N2-4 评估记录](./2026-12-30-n2-4-dependency-docker-assessment.md)。
+  - **Actions 完整 SHA 钉定**：T2 当时 `docker.yml`/`release.yml` 已钉完整 SHA，`test.yml` 后续已在 N2-1（2026-12-26）钉定，仓库已无 `todo.yml`；2026-12-30 N2-4 复核 4 个 workflow 共 44 处 `uses:` 全部为 40 位 SHA（0 处未钉定）；Dependabot 升级时需继续维持 SHA + 版本注释同步。
 
 ## 5. 依赖与工具链清理
 

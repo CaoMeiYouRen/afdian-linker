@@ -176,9 +176,9 @@
 - [x] N4-2 用户 locale 偏好字段设计/契约：新增 `docs/plan/2026-12-26-user-locale-preference-design.md`（字段/独立迁移与回滚/API 与同源/优先级/可证伪验收/风险与放弃条件）；**未实施 DB/迁移/运行代码**，实施待用户确认；Review Gate Pass
 - [x] N2-2 CI Postgres service 集成测试（2026-12-29 授权 CI 成本方案）：`test.yml` 增加 PR-only concurrency、`postgres:16-alpine@sha256:0cefaabd...` service/health-cmd、迁移集成测试步骤；新增 `tests/integration/postgres-migrations.spec.ts`（独立 schema 最小 T1 前基线→真实迁移/约束/幂等/回滚；本地 Docker 4/4 通过，无 env 本地套件 198 passed+4 skipped）；真实 CI run 待 push 验证；详见 [CI 成本方案](./2026-12-29-n2-2-n2-3-ci-cost-plan.md)
 - [x] N2-3 浏览器/性能/axe/视觉门禁接入（2026-12-29 授权 CI 成本方案）：新增 `browser-audit.yml`（每周一 02:00 CST 定时 + 手动 dispatch 未触发，不随 push/PR；timeout 30、concurrency、Playwright/pnpm 缓存、artifact 14 天；a11y/perf/4 矩阵视觉 + 证据上传）；真实 CI run 待 push 验证；详见 [CI 成本方案](./2026-12-29-n2-2-n2-3-ci-cost-plan.md)
-- [ ] N2-4 大版本依赖（Sentry 11/TypeORM 1.1.4）/陈旧 PR #417/#353/Docker base 加固（待用户授权与 registry 可达性，跳过并登记）
-- [ ] N4-1 en-US 人工审校落地（需人工审校资源，跳过并登记）
-- [ ] N4-4 小型 UI 收口（仅按 N4-3/N4-1 确认缺陷；不默认启动）
+- [ ] N2-4 依赖/Docker/Actions 后续治理（**部分完成 2026-12-30**）：Dockerfile 基础镜像由 latest 改为 `26.15.1-alpine3.23` 固定标签 + 非 root UID 1000 + HEALTHCHECK（本地等价缓存镜像 build/run 冒烟通过，默认标签/digest/多架构 CI 待 registry 可达验证，提交 `1e44ea1`）；Actions 44 处 `uses:` 全部 SHA 钉定；#545 Sentry 11/#544 TypeORM 1.1.4 PR 只读评估（Test 均 fail，不合并/不升级）与 #417/#353 仍冲突（需用户授权处理）；详见 [Docker/依赖评估](./2026-12-30-n2-4-dependency-docker-assessment.md)
+- [ ] N4-1 en-US 人工审校落地（需人工审校资源，AI 不替代确认，跳过并登记）
+- [ ] N4-4 小型 UI 收口（仅按 N4-3/N4-1 确认缺陷；N4-3 无确认本仓缺陷、N4-1 未完成，本轮不启动）
 
 ## 下一阶段规划（T1/T2/T3 已完成；T4 已授权启动并按切片推进）
 

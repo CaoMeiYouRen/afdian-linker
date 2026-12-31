@@ -119,8 +119,8 @@ importers:
         specifier: ^4.18.1
         version: 4.18.1
       lru-cache:
-        specifier: ^11.6.0
-        version: 11.6.0
+        specifier: ^11.6.8
+        version: 11.6.8
       ms:
         specifier: ^2.1.3
         version: 2.1.3
@@ -5876,8 +5876,8 @@ packages:
     resolution: {integrity: sha512-Ajzxb8CM6WAnFjgiloPsI3bF+WCxcvhdIG3KNA2KN962+tdBsHcuQ4k4qX/EcS/2CRkcc0iAkR956Nib6aXU/Q==}
     engines: {node: '>=0.10.0'}
 
-  lru-cache@11.6.0:
-    resolution: {integrity: sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ==}
+  lru-cache@11.6.8:
+    resolution: {integrity: sha512-i5hM0ZXY5JtjWdztpdosleuUR+K6aeGoSVFH/Z7lDjIqUnnBtE/2HtDUvlunLvWM1o/iGRUmjzV6mN1iDgtCyA==}
     engines: {node: 20 || >=22}
 
   lru-cache@5.1.1:
@@ -13909,11 +13909,11 @@ snapshots:
 
   hosted-git-info@10.1.1:
     dependencies:
-      lru-cache: 11.6.0
+      lru-cache: 11.6.8
 
   hosted-git-info@9.0.3:
     dependencies:
-      lru-cache: 11.6.0
+      lru-cache: 11.6.8
 
   html-entities@2.6.0: {}
 
@@ -14437,7 +14437,7 @@ snapshots:
       debug: 4.4.3(supports-color@10.2.2)
       jose: 6.3.1
       limiter: 1.1.5
-      lru-cache: 11.6.0
+      lru-cache: 11.6.8
       lru-memoizer: 3.0.0
     transitivePeerDependencies:
       - supports-color
@@ -14633,7 +14633,7 @@ snapshots:
 
   longest@2.0.1: {}
 
-  lru-cache@11.6.0: {}
+  lru-cache@11.6.8: {}
 
   lru-cache@5.1.1:
     dependencies:
@@ -14642,7 +14642,7 @@ snapshots:
   lru-memoizer@3.0.0:
     dependencies:
       lodash.clonedeep: 4.5.0
-      lru-cache: 11.6.0
+      lru-cache: 11.6.8
 
   lru.min@1.1.5: {}
 
@@ -15468,7 +15468,7 @@ snapshots:
 
   path-scurry@3.0.0:
     dependencies:
-      lru-cache: 11.6.0
+      lru-cache: 11.6.8
       minipass: 7.1.3
 
   path-to-regexp@6.3.0: {}
@@ -16995,7 +16995,7 @@ snapshots:
       chokidar: 5.0.0
       destr: 2.0.5
       h3: 1.15.11
-      lru-cache: 11.6.0
+      lru-cache: 11.6.8
       node-fetch-native: 1.6.7
       ofetch: 1.5.1
       ufo: 1.6.4

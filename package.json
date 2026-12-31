@@ -41,7 +41,7 @@
     "auth0": "^7.11.0",
     "await-to-js": "^3.0.0",
     "bcrypt": "^6.0.0",
-    "better-auth": "1.7.31",
+    "better-auth": "1.7.32",
     "caomei-ui": "^1.9.1",
     "dayjs": "^1.11.23",
     "fs-extra": "^11.4.1",

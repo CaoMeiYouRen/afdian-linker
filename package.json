@@ -100,7 +100,7 @@
     "semantic-release": "26.0.2",
     "semantic-release-cmyr-config": "^1.1.1",
     "stylelint": "^18.2.0",
-    "stylelint-config-cmyr": "1.1.0",
+    "stylelint-config-cmyr": "1.1.1",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
     "vite": "^8.3.7",

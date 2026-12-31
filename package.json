@@ -105,7 +105,7 @@
     "typescript": "^6.0.3",
     "vite": "^8.3.7",
     "vitest": "5.1.2",
-    "vue-tsc": "^3.4.3"
+    "vue-tsc": "^3.4.5"
   },
   "author": "CaoMeiYouRen",
   "description": "爱发电 API 集成，提供统一订单管理和外部查询能力",

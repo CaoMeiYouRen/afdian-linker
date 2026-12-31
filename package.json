@@ -103,7 +103,7 @@
     "stylelint-config-cmyr": "1.1.1",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
-    "vite": "^8.3.7",
+    "vite": "^8.4.6",
     "vitest": "5.1.2",
     "vue-tsc": "^3.4.5"
   },

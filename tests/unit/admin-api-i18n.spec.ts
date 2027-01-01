@@ -200,11 +200,11 @@ describe('后台方案/用户/验证码 API 本地化', () => {
         mocks.getQuery.mockReturnValueOnce({ page: '0', role: 'BAD', email: 'bad' })
         await expect(adminUsersHandler(makeEvent({ headers: { 'accept-language': 'en' } }))).rejects.toMatchObject({
             statusCode: 400,
-            message: 'Page must be a number of at least 1, Invalid user role, Invalid email format',
+            message: 'Page must be a number greater than or equal to 1, Invalid user role, Invalid email format',
             data: expect.objectContaining({
                 code: 'VALIDATION_ERROR',
                 issues: [
-                    expect.objectContaining({ path: ['page'], message: 'Page must be a number of at least 1' }),
+                    expect.objectContaining({ path: ['page'], message: 'Page must be a number greater than or equal to 1' }),
                     expect.objectContaining({ path: ['role'], message: 'Invalid user role' }),
                     expect.objectContaining({ path: ['email'], message: 'Invalid email format' }),
                 ],

@@ -201,11 +201,11 @@ describe('边界中间件/健康检查/清理日志/审计/限流本地化', () 
         mocks.getQuery.mockReturnValueOnce({ page: '0', startDate: 'bad' })
         await expect(webhookLogsHandler(makeEvent({ headers: { 'accept-language': 'en' } }))).rejects.toMatchObject({
             statusCode: 400,
-            message: 'Page must be a number of at least 1, Invalid date format',
+            message: 'Page must be a number greater than or equal to 1, Invalid date format',
             data: expect.objectContaining({
                 code: 'VALIDATION_ERROR',
                 issues: [
-                    expect.objectContaining({ path: ['page'], message: 'Page must be a number of at least 1' }),
+                    expect.objectContaining({ path: ['page'], message: 'Page must be a number greater than or equal to 1' }),
                     expect.objectContaining({ path: ['startDate'], message: 'Invalid date format' }),
                 ],
             }),
@@ -218,7 +218,7 @@ describe('边界中间件/健康检查/清理日志/审计/限流本地化', () 
         mocks.getQuery.mockReturnValueOnce({ page: '0', perPage: '101' })
         await expect(auditLogsHandler(makeEvent({ headers: { cookie: 'afdian_locale=en' } }))).rejects.toMatchObject({
             statusCode: 400,
-            message: 'Page must be a number of at least 1, Items per page must be between 1 and 100',
+            message: 'Page must be a number greater than or equal to 1, Items per page must be between 1 and 100',
             data: expect.objectContaining({ code: 'VALIDATION_ERROR' }),
         })
         mocks.getQuery.mockReturnValueOnce({})

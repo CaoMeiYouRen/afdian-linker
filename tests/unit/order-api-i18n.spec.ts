@@ -151,10 +151,10 @@ describe('订单/方案/公共/同步 API 本地化', () => {
         mocks.getQuery.mockReturnValueOnce({ page: '0' })
         await expect(ordersListHandler(makeEvent({ auth: { id: 'u1', role: 'USER' }, headers: { 'accept-language': 'en' } }))).rejects.toMatchObject({
             statusCode: 400,
-            message: 'Page must be a number of at least 1',
+            message: 'Page must be a number greater than or equal to 1',
             data: expect.objectContaining({
                 code: 'VALIDATION_ERROR',
-                issues: [expect.objectContaining({ path: ['page'], message: 'Page must be a number of at least 1' })],
+                issues: [expect.objectContaining({ path: ['page'], message: 'Page must be a number greater than or equal to 1' })],
             }),
         })
         mocks.getQuery.mockReturnValueOnce({ status: 'BAD', sort: 'bad' })
@@ -176,7 +176,7 @@ describe('订单/方案/公共/同步 API 本地化', () => {
         mocks.getQuery.mockReturnValueOnce({ page: '0' })
         await expect(plansListHandler(makeEvent({ headers: { 'accept-language': 'en' } }))).rejects.toMatchObject({
             statusCode: 400,
-            message: 'Page must be a number of at least 1',
+            message: 'Page must be a number greater than or equal to 1',
             data: expect.objectContaining({ code: 'VALIDATION_ERROR' }),
         })
         mocks.getQuery.mockReturnValueOnce({})
@@ -248,7 +248,7 @@ describe('订单/方案/公共/同步 API 本地化', () => {
         mocks.getQuery.mockReturnValue({})
         await expect(syncHandler(makeEvent({ body: { page: 0, per_page: 101 }, headers: { 'accept-language': 'en' } }))).rejects.toMatchObject({
             statusCode: 400,
-            message: 'Page must be a number of at least 1, Items per page must be between 1 and 100',
+            message: 'Page must be a number greater than or equal to 1, Items per page must be between 1 and 100',
             data: expect.objectContaining({ code: 'VALIDATION_ERROR' }),
         })
 
@@ -290,11 +290,11 @@ describe('订单/方案/公共/同步 API 本地化', () => {
         mocks.getQuery.mockReturnValueOnce({ page: '0', sort: 'bad' })
         await expect(adminOrdersHandler(makeEvent({ headers: { 'accept-language': 'en' } }))).rejects.toMatchObject({
             statusCode: 400,
-            message: 'Page must be a number of at least 1, Invalid sort field',
+            message: 'Page must be a number greater than or equal to 1, Invalid sort field',
             data: expect.objectContaining({
                 code: 'VALIDATION_ERROR',
                 issues: [
-                    expect.objectContaining({ path: ['page'], message: 'Page must be a number of at least 1' }),
+                    expect.objectContaining({ path: ['page'], message: 'Page must be a number greater than or equal to 1' }),
                     expect.objectContaining({ path: ['sort'], message: 'Invalid sort field' }),
                 ],
             }),

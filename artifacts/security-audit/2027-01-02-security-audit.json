@@ -1,0 +1,187 @@
+{
+  "generatedAt": "2027-01-02T12:05:00Z",
+  "auditDate": "2027-01-02",
+  "auditBaseCommit": "0c0ccd28b3d5e8a533f281e1bfc77a2c74ad4c81",
+  "localFixCommit": "ff06ddfc72c4a590b2893180325889320307918e",
+  "tierAssessment": {
+    "recommended": "important",
+    "reason": "public-web + auth/session + orders/payment + email + admin",
+    "agentsAuditPolicyDeclared": false
+  },
+  "dependencyAudit": {
+    "before": {
+      "full": {
+        "low": 1,
+        "moderate": 1,
+        "high": 0,
+        "critical": 0
+      },
+      "prod": {
+        "low": 1,
+        "moderate": 1,
+        "high": 0,
+        "critical": 0
+      },
+      "advisories": [
+        "GHSA-ph72-6qx5-m2gq",
+        "GHSA-w4g8-mp59-hhc3"
+      ]
+    },
+    "after": {
+      "full": {
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0
+      },
+      "prod": {
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0
+      }
+    },
+    "fix": "override glob ^14.0.6 -> ^15.0.14 (glob@15.0.21, path-scurry@4.1.8, minimatch@11.0.33)"
+  },
+  "github": {
+    "dependabotOpen": [
+      {
+        "number": 368,
+        "package": "glob",
+        "severity": "moderate",
+        "ghsa": "GHSA-ph72-6qx5-m2gq"
+      },
+      {
+        "number": 373,
+        "package": "glob",
+        "severity": "low",
+        "ghsa": "GHSA-w4g8-mp59-hhc3"
+      }
+    ],
+    "dependabotDismissed": 0,
+    "codeScanning": {
+      "status": 404,
+      "message": "no analysis found",
+      "failClosed": true
+    },
+    "secretScanningOpen": 0,
+    "openPrs": 0,
+    "branchProtected": true,
+    "secretScanningEnabled": true,
+    "pushProtectionEnabled": true,
+    "branchRuleset": {
+      "id": 9002957,
+      "name": "保护分支规则集",
+      "enforcement": "active",
+      "rules": [
+        "deletion",
+        "non_fast_forward"
+      ],
+      "classicProtection": false,
+      "requiredStatusChecks": false
+    }
+  },
+  "secretScan": {
+    "trackedPrivateKeys": 0,
+    "awsKeyPatterns": 0,
+    "githubTokenPatterns": 0,
+    "trackedEnvFiles": [
+      ".env.example"
+    ]
+  },
+  "headers": {
+    "login200": {
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "referrer-policy": "strict-origin-when-cross-origin"
+    },
+    "health200": {
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "referrer-policy": "strict-origin-when-cross-origin"
+    },
+    "oauthConfig200": {
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "referrer-policy": "strict-origin-when-cross-origin"
+    },
+    "orders401": {
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "referrer-policy": "no-referrer",
+      "content-security-policy": "script-src 'none'; frame-ancestors 'none';"
+    },
+    "evidenceFile": "/tmp/opencode/pre-release-2027-01-02/curl-headers.log"
+  },
+  "recentChangesSinceV160": {
+    "runtimeSourceFiles": [
+      "server/middleware/0-security-headers.ts",
+      "server/utils/i18n-messages.ts",
+      "i18n/locales/en-US.json"
+    ],
+    "other": [
+      "Dockerfile",
+      ".github/workflows/test.yml",
+      ".github/workflows/browser-audit.yml",
+      "package.json",
+      "pnpm-workspace.yaml",
+      "pnpm-lock.yaml"
+    ],
+    "authOrderPermissionLogicChanged": false
+  },
+  "findings": [
+    {
+      "id": "SEC-W02",
+      "severity": "deferred",
+      "summary": "AGENTS audit policy undeclared"
+    },
+    {
+      "id": "SEC-W03",
+      "severity": "moderate",
+      "status": "deferred",
+      "summary": "Code Scanning API 404 fail-closed"
+    },
+    {
+      "id": "SEC-W04",
+      "severity": "moderate",
+      "status": "partially-fixed",
+      "summary": "Docker base tag/non-root/healthcheck done; digest not pinned"
+    },
+    {
+      "id": "SEC-W05",
+      "severity": "moderate+low",
+      "status": "verified-locally",
+      "summary": "glob advisories fixed by override; pending push/Dependabot closure"
+    },
+    {
+      "id": "SEC-S02",
+      "severity": "suggest",
+      "status": "open"
+    },
+    {
+      "id": "SEC-S03",
+      "severity": "suggest",
+      "status": "open"
+    },
+    {
+      "id": "SEC-S04",
+      "severity": "suggest",
+      "status": "open"
+    }
+  ],
+  "releaseGate": {
+    "pushed": false,
+    "released": false,
+    "tagged": false,
+    "releaseTriggered": false,
+    "latestTag": "v1.6.0",
+    "scheduledReleaseRunCanceled": {
+      "runId": 53294591242,
+      "headSha": "0c0ccd2",
+      "event": "schedule",
+      "conclusion": "cancelled"
+    },
+    "status": "尚未发布；本地提交待用户确认 push 与正式 release 授权"
+  },
+  "conclusion": "Pass with deferred items"
+}

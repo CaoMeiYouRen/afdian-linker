@@ -19,6 +19,7 @@
 - [2026-12-26-user-locale-preference-design.md](./2026-12-26-user-locale-preference-design.md)：N4-2 用户 locale 偏好字段设计/契约（仅设计，待用户确认实施；未改 DB/迁移/运行代码）。
 - [2026-12-26-caomei-ui-1.9.1-upgrade.md](./2026-12-26-caomei-ui-1.9.1-upgrade.md)：caomei-ui 1.9.1 下游升级适配记录（依赖/lock 更新、workaround 核对、视觉/a11y 验证与残余）。
 - [2027-01-02-caomei-ui-1.9.2-upgrade.md](./2027-01-02-caomei-ui-1.9.2-upgrade.md)：caomei-ui 1.9.2 下游升级适配记录（依赖/lock 更新、变更与 workaround 核对、四矩阵视觉/a11y/性能说明与残余）。
+- [2027-01-02-pre-release-check.md](./2027-01-02-pre-release-check.md)：2027-01-02 发布前周回归/UI/安全审计与发布预备记录（glob 安全修复、预期 v1.6.1、门禁与待确认项）。
 - [2026-12-29-n2-2-n2-3-ci-cost-plan.md](./2026-12-29-n2-2-n2-3-ci-cost-plan.md)：N2-2/N2-3 CI 成本方案与实施记录（Postgres 集成测试、每周浏览器/axe/性能/视觉门禁与成本证据）。
 - [2026-12-30-n2-4-dependency-docker-assessment.md](./2026-12-30-n2-4-dependency-docker-assessment.md)：N2-4 Docker 加固与依赖/PR 只读评估（本地冒烟、Actions 钉定复核与残余清单）。
 - [2026-12-22-t1-security-better-auth-plan.md](./2026-12-22-t1-security-better-auth-plan.md)：T1 安全加固与账号治理（better-auth 引入、迁移/回滚、验证与部署说明）。

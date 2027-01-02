@@ -208,6 +208,11 @@
 - 证据：[UI 审计报告](../../artifacts/ui-audit/weekly-2026-12-26-ui-audit.md) / [JSON](../../artifacts/ui-audit/weekly-2026-12-26-ui-audit.json)、[安全审计报告](../../artifacts/security-audit/2026-12-26-security-audit.md) / [JSON](../../artifacts/security-audit/2026-12-26-security-audit.json)；原始日志 `/tmp/opencode/weekly-2026-12-26/`（不纳入提交）。
 - 发布状态：未 push、未发布、未触发 release、未打 tag；正式发版仍需用户人工确认并按发布门禁完成 git log 审计与 SEC-W03/SEC-W04 处置确认。
 
+### 2027-01-02 发布前周回归 / UI 审查 / 安全审查
+
+- 结论：周回归 **Pass**（frozen-lockfile、ESLint/Stylelint 无 `--fix`、typecheck、Vitest 38 passed+1 skipped 文件/198 passed+4 skipped 用例、coverage 78.58%/68.71%/73.97%/79.30%、build、docs lint-md 22 文档 0 error）；UI **Pass（deep）**（四矩阵视觉各 19/19 diff 0、68 axe 0 violations、对比度 4.60–21、390/768 响应式、88 项真实浏览器探针 0 失败、性能预算全 PASS）；安全 **Pass（含本地修复与 deferred）**：`pnpm audit` 修复前 2 条 glob（moderate/low）→ `ff06ddf` override `glob ^15.0.14`（15.0.21）后 full/prod 0，安全头实测通过、secret scanning 0、跟踪密钥 0、open PR 0、分支保护开启；SEC-W02/W03/W04 仍需发布前用户确认/豁免。
+- 修复提交：`ff06ddf fix(security): 升级 glob 覆盖以修复依赖安全告警`（2 文件 +33/−28；Review Gate Pass）；审计报告与发布预备记录见 [发布前检查记录](./2027-01-02-pre-release-check.md)、[UI 审计](../../artifacts/ui-audit/weekly-2027-01-02-ui-audit.md)、[安全审计](../../artifacts/security-audit/2027-01-02-security-audit.md)。
+- 发布状态：**尚未发布**（最新 tag/Release `v1.6.0`）；未打 tag、未触发 release/npm/Docker 发布类 workflow_dispatch；定时 Release run `53294591242` 已取消以遵守本轮不发布；预期下一版本 `v1.6.1`（patch）；本地提交待用户确认 push（push 将触发 Test 与 Publish Docker Image）；正式发布需再次授权。
 ## 相关链接
 
 - [规划文档索引](./README.md)

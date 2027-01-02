@@ -1,0 +1,156 @@
+{
+  "generatedAt": "2027-01-02T12:05:00Z",
+  "auditDate": "2027-01-02",
+  "auditDepth": "deep",
+  "auditBaseCommit": "0c0ccd28b3d5e8a533f281e1bfc77a2c74ad4c81",
+  "localFixCommit": "ff06ddfc72c4a590b2893180325889320307918e",
+  "qualityGates": {
+    "frozenLockfile": "pass",
+    "eslint": "pass",
+    "stylelint": "pass",
+    "typecheck": "pass",
+    "test": "38 passed + 1 skipped files / 198 passed + 4 skipped tests",
+    "coverage": "pass",
+    "coverageSummary": {
+      "statements": 78.58,
+      "branches": 68.71,
+      "functions": 73.97,
+      "lines": 79.3
+    },
+    "build": "pass",
+    "lintMd": "22 docs / 0 errors"
+  },
+  "visualMatrices": [
+    {
+      "theme": "light",
+      "locale": "zh-CN",
+      "captures": 18,
+      "themeTokens": true,
+      "diffPixels": 0
+    },
+    {
+      "theme": "light",
+      "locale": "en",
+      "captures": 18,
+      "themeTokens": true,
+      "diffPixels": 0
+    },
+    {
+      "theme": "dark",
+      "locale": "zh-CN",
+      "captures": 18,
+      "themeTokens": true,
+      "diffPixels": 0
+    },
+    {
+      "theme": "dark",
+      "locale": "en",
+      "captures": 18,
+      "themeTokens": true,
+      "diffPixels": 0
+    }
+  ],
+  "a11y": {
+    "axeScans": 68,
+    "violations": 0,
+    "contrastFailures": 0,
+    "pageErrors": 0,
+    "tokenContrastMin": 4.6,
+    "tokenContrastMax": 21,
+    "responsive": [
+      {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "locale": "zh-CN",
+        "passed": true,
+        "routeCount": 6
+      },
+      {
+        "name": "tablet",
+        "width": 768,
+        "height": 1024,
+        "theme": "dark",
+        "locale": "en",
+        "passed": true,
+        "routeCount": 6
+      }
+    ]
+  },
+  "perf": {
+    "passed": true,
+    "output": {
+      "publicBytes": 981960,
+      "maxJsChunkBytes": 475600,
+      "maxCssChunkBytes": 52446,
+      "budgets": {
+        "publicBytes": 4194304,
+        "maxJsChunkBytes": 614400,
+        "maxCssChunkBytes": 81920
+      }
+    },
+    "apiP95Ms": {
+      "/api/health": 3.5,
+      "/api/auth/oauth-config": 2.6,
+      "/api/auth/auth0-connections": 26.6
+    },
+    "pages": [
+      {
+        "route": "/login",
+        "ttfbMs": 386,
+        "dclMs": 585,
+        "loadMs": 599,
+        "resourceBytes": 651587,
+        "pass": true
+      },
+      {
+        "route": "/about",
+        "ttfbMs": 73,
+        "dclMs": 219,
+        "loadMs": 219,
+        "resourceBytes": 643468,
+        "pass": true
+      }
+    ]
+  },
+  "probe": {
+    "commit": "0c0ccd28b3d5e8a533f281e1bfc77a2c74ad4c81",
+    "checks": 88,
+    "failed": 0,
+    "overflowEntries": 0,
+    "pageErrorEntries": 0,
+    "consoleErrorEntries": 0,
+    "matrix": "11 routes x 320x640/1920x1080 x light/dark x zh-CN/en",
+    "treeNote": "run against build from working tree with local glob override; committed as ff06ddf"
+  },
+  "staticScan": {
+    "transitionAll": 0,
+    "outlineNone": 0,
+    "userScalableNo": 0
+  },
+  "findings": [
+    {
+      "id": "UI-W01",
+      "severity": "warning",
+      "status": "deferred"
+    },
+    {
+      "id": "UI-W02",
+      "severity": "warning",
+      "status": "deferred",
+      "note": "not reproduced in 2027-01-02 run"
+    },
+    {
+      "id": "UI-S01",
+      "severity": "suggest",
+      "status": "deferred"
+    },
+    {
+      "id": "UI-S02",
+      "severity": "suggest",
+      "status": "deferred"
+    }
+  ],
+  "conclusion": "Pass"
+}

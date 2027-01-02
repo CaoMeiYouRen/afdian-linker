@@ -1,5 +1,14 @@
 # afdian-linker
 
+## [1.6.1](https://github.com/CaoMeiYouRen/afdian-linker/compare/v1.6.0...v1.6.1) (2027-01-02)
+
+
+### 🐛 Bug 修复
+
+* **i18n:** 完成 en-US 审校修正并记录 PR 处置 ([6d941f5](https://github.com/CaoMeiYouRen/afdian-linker/commit/6d941f5))
+* **security:** 升级 glob 覆盖以修复依赖安全告警 ([ff06ddf](https://github.com/CaoMeiYouRen/afdian-linker/commit/ff06ddf))
+* **security:** 增加基础安全响应头 ([ad18ea3](https://github.com/CaoMeiYouRen/afdian-linker/commit/ad18ea3))
+
 # [1.6.0](https://github.com/CaoMeiYouRen/afdian-linker/compare/v1.5.0...v1.6.0) (2026-12-26)
 
 

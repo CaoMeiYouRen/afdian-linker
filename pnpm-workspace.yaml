@@ -7,6 +7,7 @@ allowBuilds:
   unrs-resolver: true
 minimumReleaseAgeExclude:
   - caomei-ui@1.9.1
+  - caomei-ui@1.9.2
 onlyBuiltDependencies:
   - "@parcel/watcher"
   - "@sentry/cli"

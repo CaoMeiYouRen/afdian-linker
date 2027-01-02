@@ -64,5 +64,6 @@ overrides:
   vite: ^8.3.7
   valibot: ^1.4.2
   katex: ^0.18.2
-  glob: ^14.0.6
+  # 安全修复：glob GHSA-ph72-6qx5-m2gq（moderate）与 GHSA-w4g8-mp59-hhc3（low），抬升至 >=15.0.14
+  glob: ^15.0.14
   semver: ^7.8.6

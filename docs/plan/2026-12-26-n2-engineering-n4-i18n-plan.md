@@ -67,6 +67,13 @@
 - N4-1 en-US 审校检查：详见 [i18n 英文审校清单执行记录](../i18n-translation-review.md)。535 key 与 zh-CN 一一对应、占位符一致、无 CJK 残留；修复 12 项明确问题（术语统一 `sign-in`/`sign-in page`、`common.remark`=Remark、`pageInvalid` 语法、`syncDone`/`cleanupDesc` 语义、`verifyFallback` 补全、`checkout.note4` 自然度、`canceled` 拼写等），同步服务端镜像与 3 个单测断言；en 关于页 4 张基线因 `about.feature5` 单行文案变化归因更新，连续两次 light/dark 3/3 PASS；人工签署未完成已如实标注。
 - 未改 zh-CN 源/功能/依赖/CI；质量门与 Review Gate 见任务回执；推送按用户授权在 git log 审计后执行（未手动触发 release/tag/workflow_dispatch）。
 
+### 2.8 已执行记录 — caomei-ui 1.9.2 升级适配（2027-01-02，用户派发升级）
+
+- 详情/证据见 [2027-01-02-caomei-ui-1.9.2-upgrade.md](./2027-01-02-caomei-ui-1.9.2-upgrade.md)。
+- 依赖升级提交 `0ddc18e build(deps): 升级 caomei-ui 至 1.9.2`：`package.json` `caomei-ui ^1.9.1→^1.9.2`、`pnpm-lock.yaml` `1.9.2`（上游必需 `@tanstack/vue-table`/`table-core` 9.3.8、`reka-ui` 2.13.1）、`pnpm-workspace.yaml` 追加 `minimumReleaseAgeExclude: caomei-ui@1.9.2`；无源码/基线/CI 改动。
+- 变更核对：1.9.2 修复 FormItem 标签点击跳过隐藏控件并聚焦可见控件、SelectButton/Slider 窄屏边界；本仓无 SelectButton/Slider 用法，FormItem+Select 用法受益且无需源码适配；既有 workaround（Switch/Textarea/ProgressSpinner/Select 全宽）保留。
+- 验证：frozen install、ESLint/Stylelint、typecheck、Vitest 38 文件/198 例、build 通过；四矩阵视觉各 18 captures + theme tokens（19 项）PASS（72 基线 0 diff）；a11y 68 扫描 0 violations；构建体积 981,960 / 475,600 / 52,446 B 低于预算且较 1.9.1 无回归；性能脚本体积/API 通过，`/login` TTFB 在宿主高负载下抖动登记残余（未改阈值）；Review Gate Pass。
+
 ## 3. 推进顺序与门禁
 
 1. **N2-1 CI 工程门禁加固**（首个可落地切片，无外部依赖）：只改 `test.yml` 权限与 Action SHA 钉定；静态校验 YAML/SHA 一致性；运行质量门；独立 Review Gate Pass；本地中文 Conventional Commit。
@@ -88,6 +95,7 @@
 - [下一阶段规划评估草案（2026-12-26）](./drafts/2026-12-26-next-stage-planning.md)
 - [用户 locale 偏好字段设计/契约（N4-2）](./2026-12-26-user-locale-preference-design.md)
 - [caomei-ui 1.9.1 升级适配记录](./2026-12-26-caomei-ui-1.9.1-upgrade.md)
+- [caomei-ui 1.9.2 升级适配记录](./2027-01-02-caomei-ui-1.9.2-upgrade.md)
 - [N2-2 / N2-3 CI 成本方案与实施记录](./2026-12-29-n2-2-n2-3-ci-cost-plan.md)
 - [N2-4 Docker 加固与依赖/PR 评估（2026-12-30）](./2026-12-30-n2-4-dependency-docker-assessment.md)
 - [当前待办](./todo.md)

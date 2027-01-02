@@ -1,6 +1,6 @@
 # afdian-linker 技术栈与版本
 
-> 更新日期：2026-12-26（caomei-ui 1.9.1 升级）
+> 更新日期：2027-01-02（caomei-ui 1.9.2 升级）
 > 说明：本文记录当前实际使用的主要技术栈与版本；`AGENTS.md` 只保留大版本/链接，不写细粒度 patch 版本号。版本以 `package.json`、`pnpm-lock.yaml` 与 `node_modules` 为准，升级后请同步更新本文。
 
 ## 运行时与包管理
@@ -18,8 +18,8 @@
 
 | 项目 | 当前版本 | 说明 |
 |:---|:---|:---|
-| caomei-ui | 1.9.1 | 唯一 UI 组件库（Nuxt 模块，prefix `Caomei`）；1.9.1 含 DataTable 非受控分页回写修复与 Button reduced-motion 加载指示，无公共 API 变更 |
-| @lucide/vue | 1.94.0 | 图标 |
+| caomei-ui | 1.9.2 | 唯一 UI 组件库（Nuxt 模块，prefix `Caomei`）；1.9.2 含 FormItem 标签点击跳过隐藏控件修复与 SelectButton/Slider 移动端窄屏边界修复，无公共 API/BREAKING 变更；运行时传递依赖 reka-ui 2.13.1、@tanstack/vue-table 9.3.8、@lucide/vue 1.96.0 |
+| @lucide/vue | 1.96.0 | 图标（caomei-ui 1.9.2 依赖 ^1.48.0，lock 解析 1.96.0） |
 | 状态/工具 | Pinia 4.1.1、@pinia/nuxt 1.0.3、@vueuse/core 15.1.0、dayjs | 状态与组合式工具 |
 | 旧 UI 栈 | 已移除 | Vuetify/PrimeVue/@mdi/font/primeicons 及相关配置已清理（S6） |
 
